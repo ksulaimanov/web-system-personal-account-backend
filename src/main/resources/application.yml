@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: web-system-personal-account
+
+server:
+  port: ${SERVER_PORT:8080}
+
+logging:
+  level:
+    root: ${LOGGING_LEVEL_ROOT:INFO}
+    kg.nurtelecom.web_system_personal_account: ${LOGGING_LEVEL:INFO}

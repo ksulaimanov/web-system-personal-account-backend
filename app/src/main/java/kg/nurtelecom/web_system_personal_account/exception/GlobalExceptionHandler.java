@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -61,4 +62,20 @@ public class GlobalExceptionHandler {
                 "Внутренняя ошибка сервера", ex);
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException exception,
+                                                               HttpServletRequest request) {
+        String message = exception.getMessage();
+        if (message == null) {
+            message = "Некорректный запрос";
+        }
+        return respond(request, HttpStatus.BAD_REQUEST, ErrorCode.BAD_REQUEST, message, null);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleBadJson(HttpMessageNotReadableException exception,
+                                                       HttpServletRequest request) {
+        return respond(request, HttpStatus.BAD_REQUEST, ErrorCode.BAD_REQUEST,
+                "Некорректное тело запроса", null);
+    }
 }

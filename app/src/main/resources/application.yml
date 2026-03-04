@@ -1,6 +1,9 @@
 spring:
   application:
     name: web-system-personal-account
+  web:
+    resources:
+      add-mappings: false
 
 server:
   port: ${SERVER_PORT:8080}

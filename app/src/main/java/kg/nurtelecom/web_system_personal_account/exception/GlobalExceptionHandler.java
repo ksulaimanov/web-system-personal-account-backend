@@ -13,6 +13,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.NoHandlerFoundException;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -102,5 +103,11 @@ public class GlobalExceptionHandler {
             return "Ошибка валидации";
         }
         return String.join("; ", messages);
+    }
+
+    @ExceptionHandler(NoHandlerFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNotFound(NoHandlerFoundException exception,
+                                                        HttpServletRequest request) {
+        return respond(request, HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Ресурс не найден", null);
     }
 }

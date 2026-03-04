@@ -13,7 +13,8 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: validate  # validate, update, create, create-drop
+      # validate, update, create, create-drop
+      ddl-auto: validate
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQL10Dialect
@@ -23,9 +24,7 @@ spring:
 
   sql:
     init:
-      mode: always
-      platform: postgresql
-
+      mode: never
 
 server:
   port: ${SERVER_PORT:8080}
@@ -37,3 +36,6 @@ logging:
     org.springframework.security: DEBUG
     org.hibernate.SQL: DEBUG
     org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%clr(%d{HH:mm:ss}){green} %clr(%5p) %clr([%thread]){yellow} %clr([trace=%X{traceId}]){magenta} %clr(%logger{36}){cyan} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} : %msg%n"

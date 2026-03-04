@@ -8,8 +8,14 @@ import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.util.List;
+import java.util.ArrayList;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -77,5 +83,24 @@ public class GlobalExceptionHandler {
                                                        HttpServletRequest request) {
         return respond(request, HttpStatus.BAD_REQUEST, ErrorCode.BAD_REQUEST,
                 "Некорректное тело запроса", null);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException exception,
+                                                          HttpServletRequest request) {
+        String message = buildValidationErrorMessage(exception.getBindingResult());
+        return respond(request, HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_ERROR, message, null);
+    }
+
+    private String buildValidationErrorMessage(BindingResult bindingResult) {
+        List<String> messages = new ArrayList<>();
+        for (FieldError fieldError : bindingResult.getFieldErrors()) {
+            messages.add(fieldError.getField() + ": " + fieldError.getDefaultMessage());
+        }
+
+        if (messages.isEmpty()) {
+            return "Ошибка валидации";
+        }
+        return String.join("; ", messages);
     }
 }

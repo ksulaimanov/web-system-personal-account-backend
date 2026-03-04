@@ -2,30 +2,6 @@ spring:
   application:
     name: web-system-personal-account
 
-  profiles:
-    active: local
-
-#  datasource:
-#    url: jdbc:postgresql://localhost:5432/web_system_personal_account
-#    username: postgres
-#    password: postgres
-#    driver-class-name: org.postgresql.Driver
-
-  jpa:
-    hibernate:
-      # validate, update, create, create-drop
-      ddl-auto: validate
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.PostgreSQL10Dialect
-        format_sql: true
-        use_sql_comments: true
-    show-sql: false
-
-  sql:
-    init:
-      mode: never
-
 server:
   port: ${SERVER_PORT:8080}
 

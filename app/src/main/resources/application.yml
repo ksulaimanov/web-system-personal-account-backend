@@ -11,10 +11,16 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD}}
     driver-class-name: org.postgresql.Driver
 
+  flyway:
+    enabled: ${SPRING_FLYWAY_ENABLED}
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+
   jpa:
+    open-in-view: false
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
-      ddl-auto: update
+      ddl-auto: none
 
 server:
   port: ${SERVER_PORT:8080}

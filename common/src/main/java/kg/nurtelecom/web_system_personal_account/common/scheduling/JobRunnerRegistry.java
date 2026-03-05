@@ -33,4 +33,14 @@ public class JobRunnerRegistry {
         for (ScheduledJob job : jobs) {
         }
     }
+
+    private boolean isEnabled(ScheduledJob job) {
+        String enabledEnvKey = job.getJobNamePrefix() + "_JOB_ENABLED";
+        String enabledValue = envProvider.getEnv(enabledEnvKey);
+        if (enabledValue == null) {
+            return false;
+        }
+        boolean enabled = enabledValue.equalsIgnoreCase("true");
+        return enabled;
+    }
 }

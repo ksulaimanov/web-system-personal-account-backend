@@ -10,6 +10,7 @@ import jakarta.annotation.PostConstruct;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 @Component
 public class JobRunnerRegistry {
@@ -79,5 +80,22 @@ public class JobRunnerRegistry {
             logger.error("{}: ошибка за {} мс, тип: {}", jobDisplayName, durationMillis,
                     error.getClass().getSimpleName(), error);
         }
+    }
+
+    private void runWithGuardAndLog(ScheduledJob job) {
+        String jobPrefix = job.getJobNamePrefix();
+        Object jobLock = getLock(jobPrefix);
+        synchronized (jobLock) {
+            runJobAndLog(job);
+        }
+    }
+
+    private Object getLock(String jobPrefix) {
+        return locksByJobPrefix.computeIfAbsent(jobPrefix, new Function<String, Object>() {
+            @Override
+            public Object apply(String key) {
+                return new Object();
+            }
+        });
     }
 }

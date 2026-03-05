@@ -43,4 +43,10 @@ public class JobRunnerRegistry {
         boolean enabled = enabledValue.equalsIgnoreCase("true");
         return enabled;
     }
+
+    private String getCron(ScheduledJob job) {
+        String cronEnvKey = job.getJobNamePrefix() + "_CRON";
+        String cronExpression = envProvider.getEnv(cronEnvKey);
+        return cronExpression;
+    }
 }

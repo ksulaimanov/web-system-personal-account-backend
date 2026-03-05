@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: web-system-personal-account
+  web:
+    resources:
+      add-mappings: false
+
+server:
+  port: ${SERVER_PORT:8080}
+
+logging:
+  level:
+    root: ${LOGGING_LEVEL_ROOT:INFO}
+    kg.nurtelecom.web_system_personal_account: ${LOGGING_LEVEL:INFO}
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%clr(%d{HH:mm:ss}){green} %clr(%5p) %clr([%thread]){yellow} %clr([trace=%X{traceId}]){magenta} %clr(%logger{36}){cyan} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} : %msg%n"

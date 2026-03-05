@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+		 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>kg.nurtelecom</groupId>
+        <artifactId>web-system-personal-account</artifactId>
+        <version>1.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>web-system-personal-account-app</artifactId>
+    <name>Web-System-Personal-Account-Application</name>
+
+    <dependencies>
+        <dependency>
+            <groupId>kg.nurtelecom</groupId>
+            <artifactId>web-system-personal-account-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>kg.nurtelecom</groupId>
+            <artifactId>web-system-personal-account-auth</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>kg.nurtelecom</groupId>
+            <artifactId>web-system-personal-account-profile</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>kg.nurtelecom</groupId>
+            <artifactId>web-system-personal-account-services</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>kg.nurtelecom</groupId>
+            <artifactId>web-system-personal-account-support</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>kg.nurtelecom</groupId>
+            <artifactId>web-system-personal-account-billing</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>kg.nurtelecom</groupId>
+            <artifactId>web-system-personal-account-settings</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>kg.nurtelecom</groupId>
+            <artifactId>web-system-personal-account-job-processor</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>${spring-boot.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

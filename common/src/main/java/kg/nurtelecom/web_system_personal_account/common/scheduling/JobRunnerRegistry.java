@@ -1,6 +1,9 @@
 package kg.nurtelecom.web_system_personal_account.common.scheduling;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.TaskScheduler;
+import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
@@ -59,5 +62,22 @@ public class JobRunnerRegistry {
             }
         }
         return result;
+    }
+
+    private void runJobAndLog(ScheduledJob job) {
+        Logger logger = LoggerFactory.getLogger(job.getClass());
+        String jobDisplayName = job.getJobNamePrefix() + " job";
+        long startTimeMillis = System.currentTimeMillis();
+
+        logger.info("{}: начало выполнения", jobDisplayName);
+        try {
+            job.run();
+            long durationMillis = System.currentTimeMillis() - startTimeMillis;
+            logger.info("{}: завершено успешно, длительность {} мс", jobDisplayName, durationMillis);
+        } catch (Throwable error) {
+            long durationMillis = System.currentTimeMillis() - startTimeMillis;
+            logger.error("{}: ошибка за {} мс, тип: {}", jobDisplayName, durationMillis,
+                    error.getClass().getSimpleName(), error);
+        }
     }
 }

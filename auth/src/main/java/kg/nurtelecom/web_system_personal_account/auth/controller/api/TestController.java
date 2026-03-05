@@ -1,4 +1,4 @@
-package kg.nurtelecom.web_system_personal_account.auth;
+package kg.nurtelecom.web_system_personal_account.auth.controller.api;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,7 +11,7 @@ import java.util.Map;
 @RequestMapping("/api")
 public class TestController {
 
-    @GetMapping
+    @GetMapping("/security")
     public Map<Integer, String> test() {
         Map<Integer, String> test = new HashMap<>();
         test.put(1, "Test");

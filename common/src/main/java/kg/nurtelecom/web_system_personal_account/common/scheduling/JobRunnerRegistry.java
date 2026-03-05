@@ -98,4 +98,15 @@ public class JobRunnerRegistry {
             }
         });
     }
+
+    private void scheduleJob(ScheduledJob job, String cronExpression) {
+        Runnable runnable = new Runnable() {
+            @Override
+            public void run() {
+                runWithGuardAndLog(job);
+            }
+        };
+        CronTrigger trigger = new CronTrigger(cronExpression);
+        taskScheduler.schedule(runnable, trigger);
+    }
 }

@@ -49,4 +49,15 @@ public class JobRunnerRegistry {
         String cronExpression = envProvider.getEnv(cronEnvKey);
         return cronExpression;
     }
+
+    private String getCronIfEnabled(ScheduledJob job) {
+        String result = null;
+        if (isEnabled(job)) {
+            String cron = getCron(job);
+            if (cron != null && !cron.isBlank()) {
+                result = cron;
+            }
+        }
+        return result;
+    }
 }

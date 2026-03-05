@@ -1,0 +1,36 @@
+package kg.nurtelecom.web_system_personal_account.common.scheduling;
+
+import org.springframework.scheduling.TaskScheduler;
+import org.springframework.stereotype.Component;
+
+import jakarta.annotation.PostConstruct;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+@Component
+public class JobRunnerRegistry {
+
+    private final TaskScheduler taskScheduler;
+    private final List<ScheduledJob> jobs;
+    private final EnvProvider envProvider;
+    private Map<String, Object> locksByJobPrefix;
+
+    public JobRunnerRegistry(TaskScheduler taskScheduler, List<ScheduledJob> jobs, EnvProvider envProvider) {
+        this.taskScheduler = taskScheduler;
+        this.jobs = jobs;
+        this.envProvider = envProvider;
+    }
+
+    @PostConstruct
+    public void registerEnabledJobs() {
+        if (jobs == null) {
+            return;
+        }
+        if (locksByJobPrefix == null) {
+            locksByJobPrefix = new ConcurrentHashMap<>();
+        }
+        for (ScheduledJob job : jobs) {
+        }
+    }
+}

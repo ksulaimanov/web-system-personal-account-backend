@@ -3,3 +3,5 @@ target/
 *.iml
 *.ipr
 HELP.md
+.env.dev
+.env.local

@@ -35,7 +35,16 @@ public class JobRunnerRegistry {
             locksByJobPrefix = new ConcurrentHashMap<>();
         }
         for (ScheduledJob job : jobs) {
+            registerJobIfEnabled(job);
         }
+    }
+
+    private void registerJobIfEnabled(ScheduledJob job) {
+        String cronExpression = getCronIfEnabled(job);
+        if (cronExpression == null) {
+            return;
+        }
+        scheduleJob(job, cronExpression);
     }
 
     private boolean isEnabled(ScheduledJob job) {

@@ -4,4 +4,4 @@ target/
 *.ipr
 HELP.md
 .env.dev
-.env.local
+.env

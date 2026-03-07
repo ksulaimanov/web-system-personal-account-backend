@@ -61,7 +61,7 @@ public class OutboxProcessorService {
         if (batchSizeEnv != null && !batchSizeEnv.isBlank()) {
             try {
                 result = Integer.parseInt(batchSizeEnv.trim());
-        } catch (NumberFormatException numberFormatException) {
+            } catch (NumberFormatException numberFormatException) {
             }
         }
         return result;
@@ -70,7 +70,7 @@ public class OutboxProcessorService {
     private Duration getLockDuration() {
         String lockDurationEnv = envProvider.getEnv("OUTBOX_LOCK_DURATION");
         if (lockDurationEnv == null || lockDurationEnv.isBlank()) {
-            Duration.ofSeconds(60);
+            return Duration.ofSeconds(60);
         }
 
         String raw = lockDurationEnv.trim();

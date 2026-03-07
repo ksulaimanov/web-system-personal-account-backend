@@ -30,7 +30,7 @@ spring:
       connect-timeout: 2s
 
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${SERVER_PORT:8141}
 
 logging:
   level:

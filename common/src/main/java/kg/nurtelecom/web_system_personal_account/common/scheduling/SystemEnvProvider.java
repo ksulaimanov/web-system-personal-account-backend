@@ -23,4 +23,18 @@ public class SystemEnvProvider implements EnvProvider {
             return defaultValue;
         }
     }
+
+    @Override
+    public long parseLongFromEnv(String key, long defaultValue) {
+        String value = getEnv(key);
+        if (value == null || value.isBlank()) {
+            return defaultValue;
+        }
+        try {
+            long parsedValue = Long.parseLong(value.trim());
+            return parsedValue;
+        } catch (NumberFormatException numberFormatException) {
+            return defaultValue;
+        }
+    }
 }

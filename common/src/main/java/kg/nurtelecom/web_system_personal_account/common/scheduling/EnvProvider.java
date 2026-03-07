@@ -4,4 +4,6 @@ public interface EnvProvider {
     String getEnv(String key);
 
     int parseIntFromEnv(String key, int defaultValue);
+
+    long parseLongFromEnv(String key, long defaultValue);
 }

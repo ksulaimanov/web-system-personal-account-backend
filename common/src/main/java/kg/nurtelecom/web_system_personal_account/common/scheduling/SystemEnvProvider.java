@@ -9,4 +9,18 @@ public class SystemEnvProvider implements EnvProvider {
     public String getEnv(String key) {
         return System.getenv(key);
     }
+
+    @Override
+    public int parseIntFromEnv(String key, int defaultValue) {
+        String value = getEnv(key);
+        if (value == null || value.isBlank()) {
+            return defaultValue;
+        }
+        try {
+            int parsedValue = Integer.parseInt(value.trim());
+            return parsedValue;
+        } catch (NumberFormatException numberFormatException) {
+            return defaultValue;
+        }
+    }
 }

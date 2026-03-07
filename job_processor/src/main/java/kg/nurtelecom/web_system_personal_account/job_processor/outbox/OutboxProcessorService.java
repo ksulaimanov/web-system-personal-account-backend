@@ -3,6 +3,8 @@ package kg.nurtelecom.web_system_personal_account.job_processor.outbox;
 import kg.nurtelecom.web_system_personal_account.common.scheduling.EnvProvider;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
+
 @Service
 public class OutboxProcessorService {
 
@@ -27,5 +29,19 @@ public class OutboxProcessorService {
             }
         }
         return result;
+    }
+
+    private Duration getLockDuration() {
+        String lockDurationEnv = envProvider.getEnv("OUTBOX_LOCK_DURATION");
+        if (lockDurationEnv == null || lockDurationEnv.isBlank()) {
+            Duration.ofSeconds(60);
+        }
+
+        String raw = lockDurationEnv.trim();
+        try {
+            return Duration.ofSeconds(Long.parseLong(raw));
+        } catch (NumberFormatException numberFormatException) {
+            return Duration.ofSeconds(60);
+        }
     }
 }

@@ -3,6 +3,8 @@ package kg.nurtelecom.web_system_personal_account.job_processor.outbox;
 import kg.nurtelecom.web_system_personal_account.common.scheduling.EnvProvider;
 import org.springframework.stereotype.Service;
 
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.time.Duration;
 
@@ -22,6 +24,17 @@ public class OutboxProcessorService {
         List<OutboxEvent> candidates = repository.findEligible(batchSize);
         if (candidates.isEmpty()) {
             return;
+        }
+
+        Duration lockDuration = getLockDuration();
+        OffsetDateTime lockedUntil = OffsetDateTime.now().plus(lockDuration);
+        List<OutboxEvent> toProcess = new ArrayList<>();
+
+        for (OutboxEvent event : candidates) {
+            int updated = repository.claim(event.getEventId(), lockedUntil);
+            if (updated == 1) {
+                toProcess.add(event);
+            }
         }
     }
 

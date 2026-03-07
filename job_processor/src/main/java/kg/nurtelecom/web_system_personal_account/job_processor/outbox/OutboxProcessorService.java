@@ -1,6 +1,8 @@
 package kg.nurtelecom.web_system_personal_account.job_processor.outbox;
 
 import kg.nurtelecom.web_system_personal_account.common.scheduling.EnvProvider;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.OffsetDateTime;
@@ -11,12 +13,16 @@ import java.time.Duration;
 @Service
 public class OutboxProcessorService {
 
+    private static final Logger log =  LoggerFactory.getLogger(OutboxProcessorService.class);
+
     private final OutboxEventRepository repository;
     private final EnvProvider envProvider;
+    private final OutboxEventHandler eventHandler;
 
-    public OutboxProcessorService(OutboxEventRepository repository, EnvProvider envProvider) {
+    public OutboxProcessorService(OutboxEventRepository repository, EnvProvider envProvider, OutboxEventHandler eventHandler) {
         this.repository = repository;
         this.envProvider = envProvider;
+        this.eventHandler = eventHandler;
     }
 
     public void processBatch() {
@@ -38,7 +44,14 @@ public class OutboxProcessorService {
         }
 
         for (OutboxEvent event : toProcess) {
-            repository.markSucceeded(event.getEventId());
+            try {
+                eventHandler.handleOutboxEvent(event);
+                repository.markSucceeded(event.getEventId());
+            } catch (Exception exception) {
+                log.warn("Outbox event handling failed, eventId={}, error={}", event.getEventId(), exception.getMessage());
+                OffsetDateTime nextRetry = OffsetDateTime.now().plus(Duration.ofMinutes(3));
+                repository.markRetryableError(event.getEventId(), nextRetry, exception.getMessage());
+            }
         }
     }
 

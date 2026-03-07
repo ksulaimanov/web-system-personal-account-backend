@@ -12,30 +12,36 @@ public class SystemEnvProvider implements EnvProvider {
 
     @Override
     public int parseIntFromEnv(String key, int defaultValue) {
-        String value = getEnv(key);
-        if (value == null || value.isBlank()) {
+        String value = getTrimmedEnvOrNull(key);
+        if (value == null) {
             return defaultValue;
         }
         try {
-            int parsedValue = Integer.parseInt(value.trim());
-            return parsedValue;
-        } catch (NumberFormatException numberFormatException) {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
             return defaultValue;
         }
     }
 
     @Override
     public long parseLongFromEnv(String key, long defaultValue) {
-        String value = getEnv(key);
-        if (value == null || value.isBlank()) {
+        String value = getTrimmedEnvOrNull(key);
+        if (value == null) {
             return defaultValue;
         }
         try {
-            long parsedValue = Long.parseLong(value.trim());
-            return parsedValue;
-        } catch (NumberFormatException numberFormatException) {
+            return Long.parseLong(value);
+        } catch (NumberFormatException e) {
             return defaultValue;
         }
+    }
+
+    private String getTrimmedEnvOrNull(String key) {
+        String value = getEnv(key);
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
     }
 
     @Override

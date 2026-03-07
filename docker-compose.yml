@@ -11,6 +11,12 @@ services:
     env_file:
       - .env
 
+    environment:
+      OUTBOX_BATCH_SIZE: "20"
+      OUTBOX_LOCK_DURATION: "60"
+      OUTBOX_JOB_ENABLED: "true"
+      OUTBOX_CRON: "0 0 0,12 * * *"
+
     depends_on:
       - postgres
       - redis

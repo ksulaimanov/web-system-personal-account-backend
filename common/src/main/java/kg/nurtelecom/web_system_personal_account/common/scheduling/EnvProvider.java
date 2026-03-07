@@ -6,4 +6,6 @@ public interface EnvProvider {
     int parseIntFromEnv(String key, int defaultValue);
 
     long parseLongFromEnv(String key, long defaultValue);
+
+    int parsePositiveIntFromEnv(String key, int defaultValue);
 }

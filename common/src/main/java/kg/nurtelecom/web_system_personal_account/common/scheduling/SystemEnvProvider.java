@@ -37,4 +37,13 @@ public class SystemEnvProvider implements EnvProvider {
             return defaultValue;
         }
     }
+
+    @Override
+    public int parsePositiveIntFromEnv(String key, int defaultValue) {
+        int parsedValue = parseIntFromEnv(key, defaultValue);
+        if (parsedValue <= 0) {
+            return defaultValue;
+        }
+        return parsedValue;
+    }
 }

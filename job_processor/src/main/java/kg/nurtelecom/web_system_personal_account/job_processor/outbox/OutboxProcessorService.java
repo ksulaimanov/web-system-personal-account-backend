@@ -36,6 +36,10 @@ public class OutboxProcessorService {
                 toProcess.add(event);
             }
         }
+
+        for (OutboxEvent event : toProcess) {
+            repository.markSucceeded(event.getEventId());
+        }
     }
 
     private int getBatchSize() {

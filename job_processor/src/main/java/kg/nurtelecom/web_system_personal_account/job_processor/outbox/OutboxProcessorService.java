@@ -34,14 +34,7 @@ public class OutboxProcessorService {
 
         Duration lockDuration = getLockDuration();
         OffsetDateTime lockedUntil = OffsetDateTime.now().plus(lockDuration);
-        List<OutboxEvent> toProcess = new ArrayList<>();
-
-        for (OutboxEvent event : candidates) {
-            int updated = repository.claim(event.getEventId(), lockedUntil);
-            if (updated == 1) {
-                toProcess.add(event);
-            }
-        }
+        List<OutboxEvent> toProcess = claimEvents(candidates, lockedUntil);
 
         for (OutboxEvent event : toProcess) {
             try {
@@ -62,5 +55,16 @@ public class OutboxProcessorService {
     private Duration getLockDuration() {
         long seconds = envProvider.parseLongFromEnv("OUTBOX_LOCK_DURATION", 60L);
         return Duration.ofSeconds(seconds);
+    }
+
+    private List<OutboxEvent> claimEvents(List<OutboxEvent> candidates, OffsetDateTime lockedUntil) {
+        List<OutboxEvent> claimed = new ArrayList<>();
+        for (OutboxEvent event : candidates) {
+            int updated = repository.claim(event.getEventId(), lockedUntil);
+            if (updated == 1) {
+                claimed.add(event);
+            }
+        }
+        return claimed;
     }
 }

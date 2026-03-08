@@ -12,6 +12,7 @@ public class OutboxConfig {
         return new OutboxBackoffConfig(envProvider);
     }
 
+    @Bean
     public OutboxBackoffCalculator outboxBackoffCalculator(OutboxBackoffConfig outboxBackoffConfig) {
         return new OutboxBackoffCalculator(outboxBackoffConfig);
     }

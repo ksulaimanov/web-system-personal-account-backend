@@ -15,6 +15,8 @@ public class OutboxProcessorService {
 
     private static final Logger log =  LoggerFactory.getLogger(OutboxProcessorService.class);
 
+    private static final int MAX_LAST_ERROR_LENGTH = 500;
+
     private final OutboxEventRepository repository;
     private final EnvProvider envProvider;
     private final OutboxEventHandler eventHandler;
@@ -66,5 +68,16 @@ public class OutboxProcessorService {
             }
         }
         return claimed;
+    }
+
+    private static String shortenMessage(Exception exception) {
+        String message = exception.getMessage();
+        if (message == null) {
+            message = exception.getClass().getSimpleName();
+        }
+        if (message.length() > MAX_LAST_ERROR_LENGTH) {
+            return message.substring(0, MAX_LAST_ERROR_LENGTH);
+        }
+        return message;
     }
 }

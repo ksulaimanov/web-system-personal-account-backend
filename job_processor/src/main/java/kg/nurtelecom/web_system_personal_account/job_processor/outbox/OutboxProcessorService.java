@@ -20,11 +20,14 @@ public class OutboxProcessorService {
     private final OutboxEventRepository repository;
     private final EnvProvider envProvider;
     private final OutboxEventHandler eventHandler;
+    private final OutboxBackoffCalculator backoffCalculator;
 
-    public OutboxProcessorService(OutboxEventRepository repository, EnvProvider envProvider, OutboxEventHandler eventHandler) {
+    public OutboxProcessorService(OutboxEventRepository repository, EnvProvider envProvider,
+                                  OutboxEventHandler eventHandler, OutboxBackoffCalculator backoffCalculator) {
         this.repository = repository;
         this.envProvider = envProvider;
         this.eventHandler = eventHandler;
+        this.backoffCalculator = backoffCalculator;
     }
 
     public void processBatch() {
@@ -44,8 +47,7 @@ public class OutboxProcessorService {
                 repository.markSucceeded(event.getEventId());
             } catch (Exception exception) {
                 log.warn("Outbox event handling failed, eventId={}, error={}", event.getEventId(), exception.getMessage());
-                OffsetDateTime nextRetry = OffsetDateTime.now().plus(Duration.ofMinutes(3));
-                repository.markRetryableError(event.getEventId(), nextRetry, exception.getMessage());
+                handleProcessingFailure(event, exception);
             }
         }
     }
@@ -79,5 +81,16 @@ public class OutboxProcessorService {
             return message.substring(0, MAX_LAST_ERROR_LENGTH);
         }
         return message;
+    }
+
+    private void handleProcessingFailure(OutboxEvent event, Exception exception) {
+        String lastError = shortenMessage(exception);
+        if (OutboxErrorClassifier.isPermanent(exception)) {
+            repository.markFailed(event.getEventId(), lastError);
+        } else {
+            int nextAttempt = event.getAttemptCount() + 1;
+            OffsetDateTime nextRetryAt = backoffCalculator.computeNextRetryAt(OffsetDateTime.now(), nextAttempt);
+            repository.markRetryableError(event.getEventId(), nextRetryAt, lastError);
+        }
     }
 }

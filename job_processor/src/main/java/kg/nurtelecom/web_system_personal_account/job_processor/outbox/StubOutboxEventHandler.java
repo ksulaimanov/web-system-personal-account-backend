@@ -4,6 +4,12 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class StubOutboxEventHandler implements OutboxEventHandler {
+
+    @Override
+    public String getEventType() {
+        return "stub";
+    }
+
     @Override
     public void handleOutboxEvent(OutboxEvent outboxEvent) {
 

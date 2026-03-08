@@ -12,6 +12,9 @@ public final class OutboxErrorClassifier {
         if (throwable instanceof PermanentOutboxException) {
             return true;
         }
+        if (throwable instanceof JiraPermanentException) {
+            return true;
+        }
         if (throwable instanceof IllegalArgumentException) {
             return true;
         }

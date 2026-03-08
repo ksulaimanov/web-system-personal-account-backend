@@ -1,0 +1,23 @@
+package kg.nurtelecom.web_system_personal_account.support.repository;
+
+import kg.nurtelecom.web_system_personal_account.support.entity.SupportTicket;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.UUID;
+
+public interface SupportTicketRepository  extends JpaRepository<SupportTicket, UUID> {
+
+    @Modifying
+    @Query("""
+        update SupportTicket t
+           set t.jiraIssueKey = :jiraIssueKey
+         where t.ticketId = :ticketId
+           and t.jiraIssueKey is null
+    """)
+    int setJiraIssueKeyIfAbsent(@Param("ticketId") UUID ticketId,
+                                @Param("jiraIssueKey") String jiraIssueKey);
+
+}

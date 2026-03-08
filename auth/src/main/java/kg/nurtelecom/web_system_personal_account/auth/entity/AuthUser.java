@@ -39,31 +39,23 @@ public class AuthUser {
     }
 
     public AuthUser(
-            UUID id,
             String phone,
             String email,
             String passwordHash,
             boolean isEmailVerified,
             String billingAccountId,
-            OffsetDateTime createdAt,
             OffsetDateTime updatedAt
     ) {
-        this.id = id;
         this.phone = phone;
         this.email = email;
         this.passwordHash = passwordHash;
         this.isEmailVerified = isEmailVerified;
         this.billingAccountId = billingAccountId;
-        this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
 
     public UUID getId() {
         return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
     }
 
     public String getPhone() {
@@ -110,8 +102,9 @@ public class AuthUser {
         return createdAt;
     }
 
-    public void setCreatedAt(OffsetDateTime createdAt) {
-        this.createdAt = createdAt;
+    @PrePersist
+    protected void onCreateAt() {
+        this.createdAt = OffsetDateTime.now();
     }
 
     public OffsetDateTime getUpdatedAt() {

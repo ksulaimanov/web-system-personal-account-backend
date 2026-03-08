@@ -2,6 +2,7 @@ package kg.nurtelecom.web_system_personal_account.auth.entity;
 
 import jakarta.persistence.*;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthEventType;
+import kg.nurtelecom.web_system_personal_account.auth.enums.AuthMethod;
 import org.hibernate.annotations.UuidGenerator;
 
 import java.time.OffsetDateTime;
@@ -23,8 +24,9 @@ public class AuthSecurityEvent {
     @JoinColumn(name = "user_id", nullable = false)
     private AuthUser user;
 
-    @Column(name = "auth_method", length = 32)
-    private String authMethod;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "auth_method")
+    private AuthMethod authMethod;
 
     @Column(name = "is_success")
     private boolean isSuccess;
@@ -48,18 +50,15 @@ public class AuthSecurityEvent {
     }
 
     public AuthSecurityEvent(
-            UUID eventId,
             AuthEventType eventType,
             AuthUser user,
-            String authMethod,
+            AuthMethod authMethod,
             boolean isSuccess,
             String failReason,
             String meta,
             String ipAddress,
-            String userAgent,
-            OffsetDateTime createdAt
+            String userAgent
     ) {
-        this.eventId = eventId;
         this.eventType = eventType;
         this.user = user;
         this.authMethod = authMethod;
@@ -68,15 +67,10 @@ public class AuthSecurityEvent {
         this.meta = meta;
         this.ipAddress = ipAddress;
         this.userAgent = userAgent;
-        this.createdAt = createdAt;
     }
 
     public UUID getEventId() {
         return eventId;
-    }
-
-    public void setEventId(UUID eventId) {
-        this.eventId = eventId;
     }
 
     public AuthEventType getEventType() {
@@ -95,11 +89,11 @@ public class AuthSecurityEvent {
         this.user = user;
     }
 
-    public String getAuthMethod() {
+    public AuthMethod getAuthMethod() {
         return authMethod;
     }
 
-    public void setAuthMethod(String authMethod) {
+    public void setAuthMethod(AuthMethod authMethod) {
         this.authMethod = authMethod;
     }
 
@@ -147,7 +141,8 @@ public class AuthSecurityEvent {
         return createdAt;
     }
 
-    public void setCreatedAt(OffsetDateTime createdAt) {
-        this.createdAt = createdAt;
+    @PrePersist
+    protected void onCreateAt() {
+        this.createdAt = OffsetDateTime.now();
     }
 }

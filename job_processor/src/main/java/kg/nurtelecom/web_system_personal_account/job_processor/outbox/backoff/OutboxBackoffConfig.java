@@ -1,4 +1,4 @@
-package kg.nurtelecom.web_system_personal_account.job_processor.outbox;
+package kg.nurtelecom.web_system_personal_account.job_processor.outbox.backoff;
 
 import kg.nurtelecom.web_system_personal_account.common.scheduling.EnvProvider;
 

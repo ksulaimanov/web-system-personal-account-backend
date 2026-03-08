@@ -1,6 +1,7 @@
 package kg.nurtelecom.web_system_personal_account.job_processor.outbox;
 
 import kg.nurtelecom.web_system_personal_account.common.scheduling.EnvProvider;
+import kg.nurtelecom.web_system_personal_account.job_processor.outbox.backoff.OutboxBackoffCalculator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

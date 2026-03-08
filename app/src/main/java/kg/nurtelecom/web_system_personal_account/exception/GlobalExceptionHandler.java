@@ -1,6 +1,7 @@
 package kg.nurtelecom.web_system_personal_account.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import kg.nurtelecom.web_system_personal_account.common.exception.RedisUnavailableException;
 import kg.nurtelecom.web_system_personal_account.dto.ErrorResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,6 +18,7 @@ import org.springframework.web.servlet.NoHandlerFoundException;
 
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -109,5 +111,16 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleNotFound(NoHandlerFoundException exception,
                                                         HttpServletRequest request) {
         return respond(request, HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Ресурс не найден", null);
+    }
+
+    @ExceptionHandler(RedisUnavailableException.class)
+    public ResponseEntity<Map<String, String>> redisUnavailable() {
+        Map<String, String> body = Map.of(
+                "code", "temporarily_unavailable"
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(body);
     }
 }

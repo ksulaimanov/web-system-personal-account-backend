@@ -56,28 +56,11 @@ public class OutboxProcessorService {
     }
 
     private int getBatchSize() {
-        String batchSizeEnv = envProvider.getEnv("OUTBOX_BATCH_SIZE");
-        int result = 20;
-        if (batchSizeEnv != null && !batchSizeEnv.isBlank()) {
-            try {
-                result = Integer.parseInt(batchSizeEnv.trim());
-            } catch (NumberFormatException numberFormatException) {
-            }
-        }
-        return result;
+        return envProvider.parseIntFromEnv("OUTBOX_BATCH_SIZE", 20);
     }
 
     private Duration getLockDuration() {
-        String lockDurationEnv = envProvider.getEnv("OUTBOX_LOCK_DURATION");
-        if (lockDurationEnv == null || lockDurationEnv.isBlank()) {
-            return Duration.ofSeconds(60);
-        }
-
-        String raw = lockDurationEnv.trim();
-        try {
-            return Duration.ofSeconds(Long.parseLong(raw));
-        } catch (NumberFormatException numberFormatException) {
-            return Duration.ofSeconds(60);
-        }
+        long seconds = envProvider.parseLongFromEnv("OUTBOX_LOCK_DURATION", 60L);
+        return Duration.ofSeconds(seconds);
     }
 }

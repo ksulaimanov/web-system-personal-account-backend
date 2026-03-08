@@ -38,7 +38,8 @@ public interface OutboxEventRepository extends JpaRepository<OutboxEvent, UUID> 
         UPDATE events_outbox
         SET status       = 'SUCCEEDED',
             published_at = now(),
-            locked_until = NULL
+            locked_until = NULL,
+            last_error   = NULL
         WHERE event_id = :eventId
         """, nativeQuery = true)
     void markSucceeded(@Param("eventId") UUID eventId);

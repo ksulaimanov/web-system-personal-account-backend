@@ -29,6 +29,12 @@ spring:
       timeout: 2s
       connect-timeout: 2s
 
+otp:
+  ttl: ${OTP_TTL_SECONDS}
+
+session:
+  ttl: ${SESSION_TTL_SECONDS}
+
 server:
   port: ${SERVER_PORT:8141}
 

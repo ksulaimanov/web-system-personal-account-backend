@@ -1,27 +1,28 @@
 package kg.nurtelecom.web_system_personal_account.auth.redis.model;
 
 import java.io.Serializable;
+import java.util.UUID;
 
 public class SessionEntry implements Serializable {
 
-    private String userId;
+    private UUID userId;
     private String phone;
     private long createdAt;
 
     public SessionEntry() {
     }
 
-    public SessionEntry(String userId, String phone, long createdAt) {
+    public SessionEntry(UUID userId, String phone, long createdAt) {
         this.userId = userId;
         this.phone = phone;
         this.createdAt = createdAt;
     }
 
-    public String getUserId() {
+    public UUID getUserId() {
         return userId;
     }
 
-    public void setUserId(String userId) {
+    public void setUserId(UUID userId) {
         this.userId = userId;
     }
 

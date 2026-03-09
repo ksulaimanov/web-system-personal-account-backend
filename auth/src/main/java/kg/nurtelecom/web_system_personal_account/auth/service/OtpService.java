@@ -33,6 +33,14 @@ public class OtpService {
         return savedOtp.get().getCode().equals(code);
     }
 
+    public Optional<OtpEntry> getOtp(String phone, String channel) {
+        return otpStorage.getOtp(phone, channel);
+    }
+
+    public void deleteOtp(String phone, String channel) {
+        otpStorage.deleteOtp(phone, channel);
+    }
+
     public String buildOtp() {
         return String.format("%06d", new Random().nextInt(999999));
     }

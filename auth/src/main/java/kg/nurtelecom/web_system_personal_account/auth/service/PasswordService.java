@@ -4,11 +4,19 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
-public class AuthUserPasswordService {
+public class PasswordService {
 
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
 
-    public AuthUserPasswordService() {
+    public PasswordService() {
         this.bCryptPasswordEncoder = new BCryptPasswordEncoder(12);
+    }
+
+    public String generatePasswordHash(String password){
+        return bCryptPasswordEncoder.encode(password);
+    }
+
+    public boolean verifyPasswordHash(String password, String hashedPassword){
+        return bCryptPasswordEncoder.matches(password, hashedPassword);
     }
 }

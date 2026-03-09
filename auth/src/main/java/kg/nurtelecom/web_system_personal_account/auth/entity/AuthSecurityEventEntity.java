@@ -10,7 +10,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "auth_security_events")
-public class AuthSecurityEvent {
+public class AuthSecurityEventEntity {
     @Id
     @UuidGenerator
     @Column(name = "event_id", nullable = false)
@@ -22,7 +22,7 @@ public class AuthSecurityEvent {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    private AuthUser user;
+    private AuthUserEntity user;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "auth_method")
@@ -46,12 +46,12 @@ public class AuthSecurityEvent {
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 
-    public AuthSecurityEvent() {
+    public AuthSecurityEventEntity() {
     }
 
-    public AuthSecurityEvent(
+    public AuthSecurityEventEntity(
             AuthEventType eventType,
-            AuthUser user,
+            AuthUserEntity user,
             AuthMethod authMethod,
             boolean isSuccess,
             String failReason,
@@ -81,11 +81,11 @@ public class AuthSecurityEvent {
         this.eventType = eventType;
     }
 
-    public AuthUser getUser() {
+    public AuthUserEntity getUser() {
         return user;
     }
 
-    public void setUser(AuthUser user) {
+    public void setUser(AuthUserEntity user) {
         this.user = user;
     }
 

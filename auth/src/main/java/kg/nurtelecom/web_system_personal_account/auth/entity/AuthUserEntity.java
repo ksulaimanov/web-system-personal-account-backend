@@ -8,7 +8,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "auth_users")
-public class AuthUser {
+public class AuthUserEntity {
     @Id
     @UuidGenerator
     @Column(name = "user_id", nullable = false)
@@ -35,10 +35,10 @@ public class AuthUser {
     @Column(name = "updated_at")
     private OffsetDateTime updatedAt;
 
-    public AuthUser() {
+    public AuthUserEntity() {
     }
 
-    public AuthUser(
+    public AuthUserEntity(
             String phone,
             String email,
             String passwordHash,

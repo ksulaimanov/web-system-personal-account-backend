@@ -23,6 +23,16 @@ public class OtpService {
         return code;
     }
 
+    public boolean validateOtp(String phone, String channel, String code) {
+        Optional<OtpEntry> savedOtp = otpStorage.getOtp(phone, channel);
+
+        if (savedOtp.isEmpty()) {
+            return false;
+        }
+
+        return savedOtp.get().getCode().equals(code);
+    }
+
     public String buildOtp() {
         return String.format("%06d", new Random().nextInt(999999));
     }

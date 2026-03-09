@@ -2,6 +2,7 @@ package kg.nurtelecom.web_system_personal_account.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import kg.nurtelecom.web_system_personal_account.common.exception.RedisUnavailableException;
+import kg.nurtelecom.web_system_personal_account.common.exception.UserNotFoundException;
 import kg.nurtelecom.web_system_personal_account.dto.ErrorResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -122,5 +123,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(body);
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<String> handleUserNotFound(UserNotFoundException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ex.getMessage());
     }
 }

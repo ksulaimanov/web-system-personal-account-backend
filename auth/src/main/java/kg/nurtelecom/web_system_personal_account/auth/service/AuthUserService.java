@@ -16,7 +16,7 @@ public class AuthUserService {
         this.passwordService = passwordService;
     }
 
-    public AuthUserEntity createAuthUser(String phone, String email) {
+    public AuthUserEntity createUser(String phone, String email) {
         AuthUserEntity authUserEntity = new AuthUserEntity();
         authUserEntity.setPhone(phone);
         authUserEntity.setEmail(email);
@@ -33,5 +33,19 @@ public class AuthUserService {
         authUserEntity.setPasswordHash(userPasswordHash);
 
         repository.save(authUserEntity);
+    }
+
+    public boolean verifyUserPassword(String phone, String password) {
+        AuthUserEntity authUserEntity = repository.findByPhone(phone)
+                .orElseThrow(() -> new UserNotFoundException(phone));
+
+        if (authUserEntity.getPasswordHash() == null) {
+            return false;
+        }
+
+        return passwordService.verifyPasswordHash(
+                password,
+                authUserEntity.getPasswordHash()
+        );
     }
 }

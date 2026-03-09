@@ -1,8 +1,10 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
+import kg.nurtelecom.web_system_personal_account.auth.redis.model.OtpEntry;
 import kg.nurtelecom.web_system_personal_account.auth.storage.OtpStorage;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
 import java.util.Random;
 
 @Service
@@ -11,6 +13,14 @@ public class OtpService {
 
     public OtpService(OtpStorage otpStorage) {
         this.otpStorage = otpStorage;
+    }
+
+    public String generateOtp(String phone, String channel) {
+        String code = buildOtp();
+        OtpEntry otpEntry = new OtpEntry(code, 0, System.currentTimeMillis());
+        otpStorage.saveOtp(phone, channel, otpEntry);
+
+        return code;
     }
 
     public String buildOtp() {

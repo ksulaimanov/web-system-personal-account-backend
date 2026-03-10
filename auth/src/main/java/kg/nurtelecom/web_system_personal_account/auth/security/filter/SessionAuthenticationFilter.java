@@ -10,11 +10,16 @@ import kg.nurtelecom.web_system_personal_account.auth.redis.model.SessionEntry;
 import kg.nurtelecom.web_system_personal_account.auth.security.handler.JsonAuthenticationEntryPoint;
 import kg.nurtelecom.web_system_personal_account.auth.service.SessionService;
 import lombok.AllArgsConstructor;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import java.util.List;
 import java.io.IOException;
+import java.util.Collections;
 import java.util.Optional;
 
 @Component
@@ -23,6 +28,7 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 
     private static final String SESSION_HEADER = "X-Session-Id";
     private static final String SESSION_COOKIE = "SESSION_ID";
+    private static final String ROLE_USER = "ROLE_USER";
 
     private final SessionService sessionService;
     private final JsonAuthenticationEntryPoint entryPoint;
@@ -47,7 +53,7 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
             sendUnauthorized(request, response);
             return;
         }
-        filterChain.doFilter(request, response);
+        setAuthenticationAndContinue(sessionOpt.get(), request, response, filterChain);
     }
 
     private boolean shouldSkipRequest(HttpServletRequest request) {
@@ -74,6 +80,18 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
             }
         }
         return null;
+    }
+
+    private void setAuthenticationAndContinue(SessionEntry entry,
+                                              HttpServletRequest request,
+                                              HttpServletResponse response,
+                                              FilterChain filterChain) throws IOException, ServletException {
+        List<SimpleGrantedAuthority> authorities = Collections.singletonList(
+                new SimpleGrantedAuthority(ROLE_USER));
+        UsernamePasswordAuthenticationToken auth =
+                new UsernamePasswordAuthenticationToken(entry.getUserId(), null, authorities);
+        SecurityContextHolder.getContext().setAuthentication(auth);
+        filterChain.doFilter(request, response);
     }
 
     private void sendUnauthorized(HttpServletRequest request, HttpServletResponse response)

@@ -1,16 +1,15 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
-import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserTelegramEntity;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthStatus;
+import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserTelegramRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -81,9 +80,5 @@ public class AuthFlowService {
         AuthUserEntity user = userRepository.findByPhone(phone).orElseThrow();
         String sessionId = sessionService.createSession(user.getId(), user.getPhone());
         return new AuthResult(AuthStatus.SUCCESS, sessionId, user.getId());
-    }
-
-    private String createSession(UUID userId, String phone) {
-        return sessionService.createSession(userId, phone);
     }
 }

@@ -66,8 +66,7 @@ public class AuthFlowService {
             authUser = userOptional.get();
         }
 
-        String sessionId = createSession(authUser.getId(), authUser.getPhone());
-        otpService.deleteOtp(phone, channel);
+        String sessionId = sessionService.createSession(authUser.getId(), authUser.getPhone());        otpService.deleteOtp(phone, channel);
 
         return new AuthResult(AuthStatus.SUCCESS, sessionId, authUser.getId());
     }
@@ -80,8 +79,7 @@ public class AuthFlowService {
         }
 
         AuthUserEntity user = userRepository.findByPhone(phone).orElseThrow();
-        String sessionId = createSession(user.getId(), user.getPhone());
-
+        String sessionId = sessionService.createSession(user.getId(), user.getPhone());
         return new AuthResult(AuthStatus.SUCCESS, sessionId, user.getId());
     }
 

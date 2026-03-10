@@ -85,6 +85,19 @@ public class AuthFlowService {
         return new AuthResult(AuthStatus.SUCCESS, sessionId, authUser.getId());
     }
 
+    public AuthResult verifyPassword(String phone, String password) {
+        boolean isValid = userService.verifyUserPassword(phone, password);
+
+        if (!isValid) {
+            return new AuthResult(AuthStatus.FAILED, "invalid_password", true);
+        }
+
+        AuthUserEntity user = userRepository.findByPhone(phone).orElseThrow();
+        String sessionId = createSession(user.getId(), user.getPhone());
+
+        return new AuthResult(AuthStatus.SUCCESS, sessionId, user.getId());
+    }
+
     private String createSession(UUID userId, String phone) {
         String sessionId = UUID.randomUUID().toString();
         SessionEntry session = new SessionEntry(

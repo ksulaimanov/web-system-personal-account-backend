@@ -18,7 +18,6 @@ import java.util.UUID;
 public class OutboxProcessorService {
 
     private static final Logger log = LoggerFactory.getLogger(OutboxProcessorService.class);
-
     private static final int MAX_LAST_ERROR_LENGTH = 500;
 
     private final OutboxEventRepository repository;
@@ -41,16 +40,14 @@ public class OutboxProcessorService {
         MDC.put("instance_id", instanceId);
         try {
             long startTime = System.currentTimeMillis();
-
             log.info("Outbox job started");
 
             int batchSize = getBatchSize();
             List<OutboxEvent> candidates = repository.findEligible(batchSize);
             int selectedCount = candidates.size();
+
             if (selectedCount == 0) {
-                long durationMs = System.currentTimeMillis() - startTime;
-                log.info("Outbox job finished, duration_ms={}, selected_count={}, processed_count=0, succeeded_count=0, retry_count=0, failed_count=0",
-                        durationMs, selectedCount);
+                logBatchFinished(startTime, 0, 0, 0, 0, 0);
                 return;
             }
 
@@ -65,26 +62,7 @@ public class OutboxProcessorService {
 
             for (OutboxEvent event : toProcess) {
                 try {
-                    OutboxEventHandler handler = handlerRegistry.getHandler(event.getEventType());
-
-                    if (handler == null) {
-                        throw new PermanentOutboxException(
-                                "No handler for event type " + event.getEventType()
-                        );
-                    }
-
-                    handler.handleOutboxEvent(event);
-
-                    repository.markSucceeded(event.getEventId());
-
-                    log.info(
-                            "Outbox transition PENDING->SUCCEEDED eventId={}, eventType={}, aggregateType={}, attempt_count={}",
-                            event.getEventId(),
-                            event.getEventType(),
-                            event.getAggregateType(),
-                            event.getAttemptCount()
-                    );
-
+                    processEvent(event);
                     succeededCount++;
                 } catch (Exception exception) {
                     log.warn("Outbox event handling failed, eventId={}, eventType={}, error={}",
@@ -100,12 +78,48 @@ public class OutboxProcessorService {
                 }
             }
 
-            long durationMs = System.currentTimeMillis() - startTime;
-            log.info("Outbox job finished, duration_ms={}, selected_count={}, processed_count={}, succeeded_count={}, retry_count={}, failed_count={}",
-                    durationMs, selectedCount, processedCount, succeededCount, retryCount, failedCount);
+            logBatchFinished(startTime, selectedCount, processedCount, succeededCount, retryCount, failedCount);
+
         } finally {
             MDC.remove("instance_id");
         }
+    }
+
+    private void processEvent(OutboxEvent event) throws Exception {
+        OutboxEventHandler handler = handlerRegistry.getHandler(event.getEventType());
+
+        if (handler == null) {
+            throw new PermanentOutboxException(
+                    "No handler for event type " + event.getEventType()
+            );
+        }
+
+        handler.handleOutboxEvent(event);
+
+        recordSuccess(event);
+    }
+
+    private void recordSuccess(OutboxEvent event) {
+        repository.markSucceeded(event.getEventId());
+
+        log.info(
+                "Outbox transition PENDING->SUCCEEDED eventId={}, eventType={}, aggregateType={}, attempt_count={}",
+                event.getEventId(),
+                event.getEventType(),
+                event.getAggregateType(),
+                event.getAttemptCount()
+        );
+    }
+
+    private void logBatchFinished(long startTime,
+                                  int selectedCount,
+                                  int processedCount,
+                                  int succeededCount,
+                                  int retryCount,
+                                  int failedCount) {
+        long durationMs = System.currentTimeMillis() - startTime;
+        log.info("Outbox job finished, duration_ms={}, selected_count={}, processed_count={}, succeeded_count={}, retry_count={}, failed_count={}",
+                durationMs, selectedCount, processedCount, succeededCount, retryCount, failedCount);
     }
 
     private int getBatchSize() {

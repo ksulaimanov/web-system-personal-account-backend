@@ -58,6 +58,11 @@ public class AuthFlowService {
         return new AuthResult(AuthStatus.NEED_OTP, "email");
     }
 
+    public AuthResult sendOtpToEmail(String phone, String email) {
+        otpService.generateOtp(phone, "email");
+        return new AuthResult(AuthStatus.NEED_OTP, "email");
+    }
+
     private String createSession(UUID userId, String phone) {
         String sessionId = UUID.randomUUID().toString();
         SessionEntry session = new SessionEntry(

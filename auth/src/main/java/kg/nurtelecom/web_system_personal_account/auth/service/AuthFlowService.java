@@ -1,8 +1,8 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
-import kg.nurtelecom.web_system_personal_account.auth.dto.AuthResult;
+import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
-import kg.nurtelecom.web_system_personal_account.auth.entity.TelegramEntity;
+import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserTelegramEntity;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthStatus;
 import kg.nurtelecom.web_system_personal_account.auth.redis.model.SessionEntry;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
@@ -43,7 +43,7 @@ public class AuthFlowService {
         }
 
         AuthUserEntity authUser = authUserOptional.get();
-        Optional<TelegramEntity> telegramEntity = telegramRepository.findByUserId(authUser.getId());
+        Optional<AuthUserTelegramEntity> telegramEntity = telegramRepository.findByUserId(authUser.getId());
 
         if (telegramEntity.isPresent() && telegramEntity.get().isActive()) {
             otpService.generateOtp(phone, "telegram");

@@ -5,6 +5,7 @@ import kg.nurtelecom.web_system_personal_account.job_processor.outbox.backoff.Ou
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -20,17 +21,18 @@ public class OutboxProcessorService {
 
     private final OutboxEventRepository repository;
     private final EnvProvider envProvider;
-    private final OutboxEventHandler eventHandler;
     private final OutboxBackoffCalculator backoffCalculator;
+    private final OutboxHandlerRegistry handlerRegistry;
 
     public OutboxProcessorService(OutboxEventRepository repository, EnvProvider envProvider,
-                                  OutboxEventHandler eventHandler, OutboxBackoffCalculator backoffCalculator) {
+                        OutboxBackoffCalculator backoffCalculator, OutboxHandlerRegistry handlerRegistry) {
         this.repository = repository;
         this.envProvider = envProvider;
-        this.eventHandler = eventHandler;
         this.backoffCalculator = backoffCalculator;
+        this.handlerRegistry = handlerRegistry;
     }
 
+    @Transactional
     public void processBatch() {
         int batchSize = getBatchSize();
         List<OutboxEvent> candidates = repository.findEligible(batchSize);
@@ -44,10 +46,30 @@ public class OutboxProcessorService {
 
         for (OutboxEvent event : toProcess) {
             try {
-                eventHandler.handleOutboxEvent(event);
+                OutboxEventHandler handler =
+                        handlerRegistry.getHandler(event.getEventType());
+
+                if (handler == null) {
+                    throw new PermanentOutboxException(
+                            "No handler for event type " + event.getEventType()
+                    );
+                }
+
+                handler.handleOutboxEvent(event);
+
                 repository.markSucceeded(event.getEventId());
+
+                log.info(
+                        "Outbox transition PENDING->SUCCEEDED eventId={}, eventType={}, aggregateType={}, attempts={}",
+                        event.getEventId(),
+                        event.getEventType(),
+                        event.getAggregateType(),
+                        event.getAttemptCount()
+                );
+
             } catch (Exception exception) {
-                log.warn("Outbox event handling failed, eventId={}, error={}", event.getEventId(), exception.getMessage());
+                log.warn("Outbox event handling failed, eventId={},eventType={}, error={}", event.getEventId(), event.getEventType(), exception.getMessage());
+
                 handleProcessingFailure(event, exception);
             }
         }
@@ -86,12 +108,34 @@ public class OutboxProcessorService {
 
     private void handleProcessingFailure(OutboxEvent event, Exception exception) {
         String lastError = shortenMessage(exception);
+
         if (OutboxErrorClassifier.isPermanent(exception)) {
             repository.markFailed(event.getEventId(), lastError);
+
+            log.warn(
+                    "Outbox transition PENDING->FAILED eventId={}, eventType={}, errorClass={}, errorMessage={}",
+                    event.getEventId(),
+                    event.getEventType(),
+                    exception.getClass().getSimpleName(),
+                    lastError
+            );
+
         } else {
             int nextAttempt = event.getAttemptCount() + 1;
+
             OffsetDateTime nextRetryAt = backoffCalculator.computeNextRetryAt(OffsetDateTime.now(), nextAttempt);
+
             repository.markRetryableError(event.getEventId(), nextRetryAt, lastError);
+
+            log.warn(
+                    "Outbox retry scheduled eventId={}, eventType={}, nextRetryAt={}, attempt={}, errorClass={}, errorMessage={}",
+                    event.getEventId(),
+                    event.getEventType(),
+                    nextRetryAt,
+                    nextAttempt,
+                    exception.getClass().getSimpleName(),
+                    lastError
+            );
         }
     }
 }

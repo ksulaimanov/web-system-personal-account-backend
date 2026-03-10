@@ -9,7 +9,7 @@ public class BillingTariffChangeHandler implements OutboxEventHandler {
 
     @Override
     public String getEventType() {
-        return "tariff.change.requested";
+        return OutboxEventType.TARIFF_CHANGE_REQUESTED.getValue();
     }
 
     @Override

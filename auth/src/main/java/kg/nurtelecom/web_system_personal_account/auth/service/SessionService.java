@@ -5,6 +5,7 @@ import kg.nurtelecom.web_system_personal_account.auth.storage.SessionStorage;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -24,5 +25,9 @@ public class SessionService {
         SessionEntry entry = new SessionEntry(userId, phone, System.currentTimeMillis());
         storage.save(sessionId, entry, sessionTtlSeconds);
         return sessionId;
+    }
+
+    public Optional<SessionEntry> getSession(String sessionId) {
+        return storage.find(sessionId);
     }
 }

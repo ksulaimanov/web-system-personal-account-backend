@@ -5,19 +5,17 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import kg.nurtelecom.web_system_personal_account.auth.service.SessionService;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
 @Component
+@AllArgsConstructor
 public class SessionAuthenticationFilter extends OncePerRequestFilter {
 
     private final SessionService sessionService;
-
-    public SessionAuthenticationFilter(SessionService sessionService) {
-        this.sessionService = sessionService;
-    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,

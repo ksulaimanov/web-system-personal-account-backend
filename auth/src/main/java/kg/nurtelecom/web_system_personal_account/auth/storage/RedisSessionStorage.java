@@ -2,20 +2,18 @@ package kg.nurtelecom.web_system_personal_account.auth.storage;
 
 import kg.nurtelecom.web_system_personal_account.auth.redis.RedisService;
 import kg.nurtelecom.web_system_personal_account.auth.redis.model.SessionEntry;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
 @Component
+@AllArgsConstructor
 public class RedisSessionStorage implements SessionStorage {
 
     private static final String KEY_PREFIX = "session:";
 
     private final RedisService redisService;
-
-    public RedisSessionStorage(RedisService redisService) {
-        this.redisService = redisService;
-    }
 
     @Override
     public void save(String sessionId, SessionEntry payload, long ttlSeconds) {

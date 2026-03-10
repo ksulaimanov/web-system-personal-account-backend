@@ -4,36 +4,23 @@ import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResul
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserTelegramEntity;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthStatus;
-import kg.nurtelecom.web_system_personal_account.auth.redis.model.SessionEntry;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserTelegramRepository;
-import kg.nurtelecom.web_system_personal_account.auth.storage.SessionStorage;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class AuthFlowService {
+
     private final AuthUserRepository userRepository;
     private final AuthUserTelegramRepository telegramRepository;
     private final OtpService otpService;
     private final AuthUserService userService;
-    private final SessionStorage sessionStorage;
-
-    public AuthFlowService(
-            AuthUserRepository userRepository,
-            AuthUserTelegramRepository telegramRepository,
-            OtpService otpService,
-            AuthUserService userService,
-            SessionStorage sessionStorage
-    ) {
-        this.userRepository = userRepository;
-        this.telegramRepository = telegramRepository;
-        this.otpService = otpService;
-        this.userService = userService;
-        this.sessionStorage = sessionStorage;
-    }
+    private final SessionService sessionService;
 
     public AuthResult startAuth(String phone) {
         Optional<AuthUserEntity> authUserOptional = userRepository.findByPhone(phone);
@@ -99,14 +86,6 @@ public class AuthFlowService {
     }
 
     private String createSession(UUID userId, String phone) {
-        String sessionId = UUID.randomUUID().toString();
-        SessionEntry session = new SessionEntry(
-                userId,
-                phone,
-                System.currentTimeMillis()
-        );
-
-        sessionStorage.saveSession(sessionId, session);
-        return sessionId;
+        return sessionService.createSession(userId, phone);
     }
 }

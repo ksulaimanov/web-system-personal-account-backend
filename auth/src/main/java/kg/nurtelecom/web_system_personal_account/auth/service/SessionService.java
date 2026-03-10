@@ -30,4 +30,8 @@ public class SessionService {
     public Optional<SessionEntry> getSession(String sessionId) {
         return storage.find(sessionId);
     }
+
+    public boolean validateSession(String sessionId) {
+        return getSession(sessionId).isPresent();
+    }
 }

@@ -1,4 +1,3 @@
-
 package kg.nurtelecom.web_system_personal_account.auth.repository;
 
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;

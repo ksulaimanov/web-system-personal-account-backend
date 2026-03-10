@@ -34,4 +34,8 @@ public class SessionService {
     public boolean validateSession(String sessionId) {
         return getSession(sessionId).isPresent();
     }
+
+    public void invalidateSession(String sessionId) {
+        storage.delete(sessionId);
+    }
 }

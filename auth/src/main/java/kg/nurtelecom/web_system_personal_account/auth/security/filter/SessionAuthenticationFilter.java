@@ -6,6 +6,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import kg.nurtelecom.web_system_personal_account.auth.redis.model.SessionEntry;
 import kg.nurtelecom.web_system_personal_account.auth.security.handler.JsonAuthenticationEntryPoint;
 import kg.nurtelecom.web_system_personal_account.auth.service.SessionService;
 import lombok.AllArgsConstructor;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Optional;
 
 @Component
 @AllArgsConstructor
@@ -36,6 +38,12 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 
         String sessionId = extractSessionId(request);
         if (sessionId == null || sessionId.isBlank()) {
+            sendUnauthorized(request, response);
+            return;
+        }
+
+        Optional<SessionEntry> sessionOpt = sessionService.getSession(sessionId);
+        if (sessionOpt.isEmpty()) {
             sendUnauthorized(request, response);
             return;
         }
@@ -70,7 +78,12 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 
     private void sendUnauthorized(HttpServletRequest request, HttpServletResponse response)
             throws IOException, ServletException {
-        AuthenticationException authException = new AuthenticationException("Session invalid or missing") {};
-        entryPoint.commence(request, response, authException);
+        entryPoint.commence(request, response, new SessionInvalidException());
+    }
+
+    private static final class SessionInvalidException extends AuthenticationException {
+        SessionInvalidException() {
+            super("Session invalid or missing");
+        }
     }
 }

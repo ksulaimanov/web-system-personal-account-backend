@@ -1,4 +1,4 @@
-package kg.nurtelecom.web_system_personal_account.auth.filter;
+package kg.nurtelecom.web_system_personal_account.auth.security.filter;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

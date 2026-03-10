@@ -1,8 +1,8 @@
-package kg.nurtelecom.web_system_personal_account.auth.config;
+package kg.nurtelecom.web_system_personal_account.auth.security;
 
-import kg.nurtelecom.web_system_personal_account.auth.handler.JsonAccessDeniedHandler;
-import kg.nurtelecom.web_system_personal_account.auth.handler.JsonAuthenticationEntryPoint;
-import kg.nurtelecom.web_system_personal_account.auth.filter.JwtAuthenticationFilter;
+import kg.nurtelecom.web_system_personal_account.auth.security.handler.JsonAccessDeniedHandler;
+import kg.nurtelecom.web_system_personal_account.auth.security.handler.JsonAuthenticationEntryPoint;
+import kg.nurtelecom.web_system_personal_account.auth.security.filter.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;

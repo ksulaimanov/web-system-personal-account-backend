@@ -5,3 +5,4 @@ target/
 HELP.md
 .env.dev
 .env.local
+.env

@@ -1,4 +1,4 @@
-package kg.nurtelecom.web_system_personal_account.auth.config;
+package kg.nurtelecom.web_system_personal_account.auth.redis;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

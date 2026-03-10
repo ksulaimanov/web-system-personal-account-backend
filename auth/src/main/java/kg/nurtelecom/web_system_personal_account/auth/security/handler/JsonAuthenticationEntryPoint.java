@@ -1,4 +1,4 @@
-package kg.nurtelecom.web_system_personal_account.auth.handler;
+package kg.nurtelecom.web_system_personal_account.auth.security.handler;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.ServletException;

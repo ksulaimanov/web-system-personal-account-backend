@@ -13,7 +13,6 @@ import org.springframework.stereotype.Component;
 public class TariffChangeHandler implements OutboxEventHandler {
 
     private static final Logger log = LoggerFactory.getLogger(TariffChangeHandler.class);
-    private static final String SUPPORTED_EVENT_TYPE = "tariff.change.requested";
 
     private final BillingAdapter billingAdapter;
     private final ObjectMapper objectMapper;
@@ -24,9 +23,14 @@ public class TariffChangeHandler implements OutboxEventHandler {
     }
 
     @Override
+    public String getEventType() {
+        return OutboxEventType.SUPPORTED_EVENT_TYPE.getValue();
+    }
+
+    @Override
     public void handleOutboxEvent(OutboxEvent event) throws Exception {
 
-        if (!SUPPORTED_EVENT_TYPE.equals(event.getEventType())) {
+        if (!OutboxEventType.SUPPORTED_EVENT_TYPE.getValue().equals(event.getEventType())) {
             log.warn("Unsupported event type, eventId={}, eventType={}",
                     event.getEventId(), event.getEventType());
             throw new PermanentOutboxException(

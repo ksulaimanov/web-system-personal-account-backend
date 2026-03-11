@@ -1,9 +1,8 @@
 package kg.nurtelecom.web_system_personal_account.config;
 
-
 import jakarta.annotation.PostConstruct;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
@@ -11,18 +10,15 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 @Component
+@Log4j2
+@RequiredArgsConstructor
 public class DatabaseStartupCheck {
 
     private final DataSource dataSource;
-    private static final Logger log = LoggerFactory.getLogger(DatabaseStartupCheck.class);
-
-    public DatabaseStartupCheck(DataSource dataSource) {
-        this.dataSource = dataSource;
-    }
 
     @PostConstruct
-    public void checkConnection() {
-        try (Connection connection = dataSource.getConnection()) {
+    public void initialize() {
+        try (Connection currentConnection = dataSource.getConnection()) {
             log.info("Database connection established successfully");
 
         } catch (SQLException ex) {
@@ -50,3 +46,4 @@ public class DatabaseStartupCheck {
         }
     }
 }
+

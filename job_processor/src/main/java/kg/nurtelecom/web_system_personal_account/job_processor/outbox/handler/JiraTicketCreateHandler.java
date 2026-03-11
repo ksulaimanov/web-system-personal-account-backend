@@ -1,4 +1,4 @@
-package kg.nurtelecom.web_system_personal_account.job_processor.outbox.handlers;
+package kg.nurtelecom.web_system_personal_account.job_processor.outbox.handler;
 
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.JiraAdapter;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.JiraCreateIssueRequest;
@@ -21,7 +21,6 @@ public class JiraTicketCreateHandler implements OutboxEventHandler {
 
     private static final Logger log = LoggerFactory.getLogger(JiraTicketCreateHandler.class);
 
-    private static final String EVENT_TYPE = "ticket.create_in_jira";
     private static final String AGGREGATE_TYPE = "support_ticket";
 
     private final SupportTicketRepository supportTicketRepository;
@@ -91,7 +90,7 @@ public class JiraTicketCreateHandler implements OutboxEventHandler {
             throw new PermanentOutboxException("Outbox event is null");
         }
 
-        if (!EVENT_TYPE.equals(event.getEventType())) {
+        if (!getEventType().equals(event.getEventType())) {
             throw new PermanentOutboxException(
                     "Unsupported event type: " + event.getEventType()
             );

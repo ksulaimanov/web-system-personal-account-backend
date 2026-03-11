@@ -11,15 +11,18 @@ import java.util.Random;
 public class OtpService {
 
     private final OtpStorage otpStorage;
+    private final OtpSender otpSender;
 
-    public OtpService(OtpStorage otpStorage) {
+    public OtpService(OtpStorage otpStorage, OtpSender otpSender) {
         this.otpStorage = otpStorage;
+        this.otpSender = otpSender;
     }
 
     public String generateOtp(String phone, String channel) {
         String code = buildOtp();
         OtpEntry otpEntry = new OtpEntry(code, 0, System.currentTimeMillis());
         otpStorage.saveOtp(phone, channel, otpEntry);
+        otpSender.sendOtp(phone, channel, code);
         return code;
     }
 
@@ -33,13 +36,15 @@ public class OtpService {
         if (!savedOtp.get().getCode().equals(code)) {
             savedOtp.get().setAttempts(savedOtp.get().getAttempts() + 1);
             otpStorage.saveOtp(phone, channel, savedOtp.get());
-        }
 
-        if (savedOtp.get().getAttempts() >= 5) {
-            deleteOtp(phone, channel);
+            if (savedOtp.get().getAttempts() >= 5) {
+                deleteOtp(phone, channel);
+                return false;
+            }
             return false;
         }
 
+        deleteOtp(phone, channel);
         return true;
     }
 

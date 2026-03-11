@@ -35,7 +35,7 @@ public class JiraTicketCreateHandler implements OutboxEventHandler {
 
     @Override
     public String getEventType() {
-        return EVENT_TYPE;
+        return OutboxEventType.TICKET_CREATE_IN_JIRA.getValue();
     }
 
     @Override

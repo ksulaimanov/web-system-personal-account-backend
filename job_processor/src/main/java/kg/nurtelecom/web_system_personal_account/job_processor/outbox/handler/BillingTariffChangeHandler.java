@@ -1,15 +1,15 @@
-package kg.nurtelecom.web_system_personal_account.job_processor.outbox.handlers;
+package kg.nurtelecom.web_system_personal_account.job_processor.outbox.handler;
 
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEvent;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEventHandler;
 import org.springframework.stereotype.Component;
 
 @Component
-public class JiraCommentSyncHandler implements OutboxEventHandler {
+public class BillingTariffChangeHandler implements OutboxEventHandler {
 
     @Override
     public String getEventType() {
-        return "comment.sync_to_jira";
+        return OutboxEventType.TARIFF_CHANGE_REQUESTED.getValue();
     }
 
     @Override

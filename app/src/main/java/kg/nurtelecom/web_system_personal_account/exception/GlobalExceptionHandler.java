@@ -1,7 +1,8 @@
 package kg.nurtelecom.web_system_personal_account.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
-import kg.nurtelecom.web_system_personal_account.dto.ErrorResponse;
+import kg.nurtelecom.web_system_personal_account.common.error.ErrorCode;
+import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;

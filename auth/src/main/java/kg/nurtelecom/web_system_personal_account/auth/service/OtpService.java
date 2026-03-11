@@ -9,6 +9,7 @@ import java.util.Random;
 
 @Service
 public class OtpService {
+
     private final OtpStorage otpStorage;
 
     public OtpService(OtpStorage otpStorage) {
@@ -19,7 +20,6 @@ public class OtpService {
         String code = buildOtp();
         OtpEntry otpEntry = new OtpEntry(code, 0, System.currentTimeMillis());
         otpStorage.saveOtp(phone, channel, otpEntry);
-
         return code;
     }
 
@@ -30,7 +30,17 @@ public class OtpService {
             return false;
         }
 
-        return savedOtp.get().getCode().equals(code);
+        if (!savedOtp.get().getCode().equals(code)) {
+            savedOtp.get().setAttempts(savedOtp.get().getAttempts() + 1);
+            otpStorage.saveOtp(phone, channel, savedOtp.get());
+        }
+
+        if (savedOtp.get().getAttempts() >= 5) {
+            deleteOtp(phone, channel);
+            return false;
+        }
+
+        return true;
     }
 
     public Optional<OtpEntry> getOtp(String phone, String channel) {

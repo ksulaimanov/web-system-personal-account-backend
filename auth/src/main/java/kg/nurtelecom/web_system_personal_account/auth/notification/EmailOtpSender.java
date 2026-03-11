@@ -143,11 +143,6 @@ public class EmailOtpSender implements OtpSender {
             return traceIdFromMdc;
         }
 
-        String traceFromMdc = MDC.get("trace");
-        if (traceFromMdc != null && !traceFromMdc.isBlank()) {
-            return traceFromMdc;
-        }
-
         if (meta != null) {
             Object traceId = meta.get("traceId");
             if (traceId != null) {

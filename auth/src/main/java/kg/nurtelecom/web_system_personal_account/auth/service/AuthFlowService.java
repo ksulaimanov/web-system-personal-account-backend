@@ -1,39 +1,25 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
-import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserTelegramEntity;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthStatus;
-import kg.nurtelecom.web_system_personal_account.auth.redis.model.SessionEntry;
+import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserTelegramRepository;
-import kg.nurtelecom.web_system_personal_account.auth.storage.SessionStorage;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class AuthFlowService {
+
     private final AuthUserRepository userRepository;
     private final AuthUserTelegramRepository telegramRepository;
     private final OtpService otpService;
     private final AuthUserService userService;
-    private final SessionStorage sessionStorage;
-
-    public AuthFlowService(
-            AuthUserRepository userRepository,
-            AuthUserTelegramRepository telegramRepository,
-            OtpService otpService,
-            AuthUserService userService,
-            SessionStorage sessionStorage
-    ) {
-        this.userRepository = userRepository;
-        this.telegramRepository = telegramRepository;
-        this.otpService = otpService;
-        this.userService = userService;
-        this.sessionStorage = sessionStorage;
-    }
+    private final SessionService sessionService;
 
     public AuthResult startAuth(String phone) {
         Optional<AuthUserEntity> authUserOptional = userRepository.findByPhone(phone);
@@ -79,8 +65,7 @@ public class AuthFlowService {
             authUser = userOptional.get();
         }
 
-        String sessionId = createSession(authUser.getId(), authUser.getPhone());
-        otpService.deleteOtp(phone, channel);
+        String sessionId = sessionService.createSession(authUser.getId(), authUser.getPhone());        otpService.deleteOtp(phone, channel);
 
         return new AuthResult(AuthStatus.SUCCESS, sessionId, authUser.getId());
     }
@@ -93,20 +78,7 @@ public class AuthFlowService {
         }
 
         AuthUserEntity user = userRepository.findByPhone(phone).orElseThrow();
-        String sessionId = createSession(user.getId(), user.getPhone());
-
+        String sessionId = sessionService.createSession(user.getId(), user.getPhone());
         return new AuthResult(AuthStatus.SUCCESS, sessionId, user.getId());
-    }
-
-    private String createSession(UUID userId, String phone) {
-        String sessionId = UUID.randomUUID().toString();
-        SessionEntry session = new SessionEntry(
-                userId,
-                phone,
-                System.currentTimeMillis()
-        );
-
-        sessionStorage.saveSession(sessionId, session);
-        return sessionId;
     }
 }

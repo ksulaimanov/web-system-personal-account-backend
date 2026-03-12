@@ -18,12 +18,11 @@ public class OtpService {
         this.otpSender = otpSender;
     }
 
-    public String generateOtp(String phone, String channel) {
+    public void generateOtp(String phone, String channel) {
         String code = buildOtp();
         OtpEntry otpEntry = new OtpEntry(code, 0, System.currentTimeMillis());
         otpStorage.saveOtp(phone, channel, otpEntry);
         otpSender.sendOtp(phone, channel, code);
-        return code;
     }
 
     public boolean validateOtp(String phone, String channel, String code) {
@@ -46,10 +45,6 @@ public class OtpService {
 
         deleteOtp(phone, channel);
         return true;
-    }
-
-    public Optional<OtpEntry> getOtp(String phone, String channel) {
-        return otpStorage.getOtp(phone, channel);
     }
 
     public void deleteOtp(String phone, String channel) {

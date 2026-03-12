@@ -78,18 +78,18 @@ public class AuthFlowService {
             return new AuthResult(AuthStatus.FAILED, "invalid_otp", true);
         }
 
-        Optional<AuthUserEntity> userOptional = userRepository.findByPhone(phone);
+        AuthUserEntity userEntity = userService.findUserByPhone(phone).orElse(null);
 
-        AuthUserEntity authUser;
-        if (userOptional.isEmpty()) {
-            authUser = userService.createUser(phone, email);
-        } else {
-            authUser = userOptional.get();
+        if (userEntity == null) {
+            userEntity = userService.createUser(phone, email);
         }
 
-        String sessionId = sessionService.createSession(authUser.getId(), authUser.getPhone());        otpService.deleteOtp(phone, channel);
+        String sessionId = sessionService.createSession(
+                userEntity.getId(),
+                userEntity.getPhone()
+        );
 
-        return new AuthResult(AuthStatus.SUCCESS, sessionId, authUser.getId());
+        return new AuthResult(AuthStatus.SUCCESS, sessionId, userEntity.getId());
     }
 
     public AuthResult verifyPassword(String phone, String password) {

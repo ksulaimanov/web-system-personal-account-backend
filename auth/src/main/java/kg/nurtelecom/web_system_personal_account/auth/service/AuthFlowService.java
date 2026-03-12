@@ -105,6 +105,18 @@ public class AuthFlowService {
         return new AuthResult(AuthStatus.SUCCESS, sessionId, userEntity.getId());
     }
 
+    public AuthResult changePassword(String phone, String oldPassword, String newPassword) {
+        AuthUserEntity userEntity = userService.getUserByPhone(phone);
+
+        boolean isChanged = userService.changeUserPassword(userEntity, oldPassword, newPassword);
+
+        if (!isChanged) {
+            return new AuthResult(AuthStatus.FAILED, "invalid_password", true);
+        }
+
+        return new AuthResult(AuthStatus.SUCCESS);
+    }
+
     public AuthResult verifyPassword(String phone, String password) {
         boolean isValid = userService.verifyUserPassword(phone, password);
 

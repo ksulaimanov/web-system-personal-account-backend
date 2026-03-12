@@ -65,17 +65,14 @@ public class AuthUserService {
         return true;
     }
 
-    public boolean verifyUserPassword(String phone, String password) {
-        AuthUserEntity authUserEntity = repository.findByPhone(phone)
-                .orElseThrow(() -> new UserNotFoundException(phone));
-
-        if (authUserEntity.getPasswordHash() == null) {
+    public boolean verifyUserPassword(AuthUserEntity userEntity, String password) {
+        if (userEntity.getPasswordHash() == null) {
             return false;
         }
 
         return passwordService.verifyPasswordHash(
                 password,
-                authUserEntity.getPasswordHash()
+                userEntity.getPasswordHash()
         );
     }
 }

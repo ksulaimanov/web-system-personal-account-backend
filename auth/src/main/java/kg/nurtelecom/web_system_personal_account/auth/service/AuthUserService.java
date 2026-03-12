@@ -43,6 +43,28 @@ public class AuthUserService {
         repository.save(userEntity);
     }
 
+    public boolean changeUserPassword(AuthUserEntity userEntity, String oldPassword, String newPassword) {
+        String currentPasswordHash = userEntity.getPasswordHash();
+
+        if (currentPasswordHash == null) {
+            return false;
+        }
+
+        if (!passwordService.verifyPasswordHash(oldPassword, currentPasswordHash)) {
+            return false;
+        }
+
+        if (passwordService.verifyPasswordHash(newPassword, currentPasswordHash)) {
+            return false;
+        }
+
+        String newPasswordHash = passwordService.generatePasswordHash(newPassword);
+        userEntity.setPasswordHash(newPasswordHash);
+        repository.save(userEntity);
+
+        return true;
+    }
+
     public boolean verifyUserPassword(String phone, String password) {
         AuthUserEntity authUserEntity = repository.findByPhone(phone)
                 .orElseThrow(() -> new UserNotFoundException(phone));

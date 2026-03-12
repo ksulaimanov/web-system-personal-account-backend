@@ -4,43 +4,47 @@ import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserTelegramEntity;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthStatus;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
-import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
-import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserTelegramRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
 @Service
-@RequiredArgsConstructor
 public class AuthFlowService {
 
-    private final AuthUserRepository userRepository;
-    private final AuthUserTelegramRepository telegramRepository;
+    private final AuthTelegramService telegramService;
     private final OtpService otpService;
     private final AuthUserService userService;
     private final SessionService sessionService;
 
-    public AuthResult startAuth(String phone) {
-        Optional<AuthUserEntity> authUserOptional = userRepository.findByPhone(phone);
+    public AuthFlowService(
+            AuthTelegramService telegramService,
+            OtpService otpService,
+            AuthUserService userService,
+            SessionService sessionService
+    ) {
+        this.telegramService = telegramService;
+        this.otpService = otpService;
+        this.userService = userService;
+        this.sessionService = sessionService;
+    }
 
-        if (authUserOptional.isEmpty()) {
+    public AuthResult startAuth(String phone) {
+        AuthUserEntity userEntity = userService.findUserByPhone(phone).orElse(null);
+
+        if (userEntity == null) {
             return new AuthResult(AuthStatus.NEED_EMAIL);
         }
 
-        AuthUserEntity authUser = authUserOptional.get();
-        Optional<AuthUserTelegramEntity> telegramEntity = telegramRepository.findByUserId(authUser.getId());
+        AuthUserTelegramEntity telegramEntity = telegramService.getActiveByUserId(userEntity.getId());
 
-        if (telegramEntity.isPresent() && telegramEntity.get().isActive()) {
-            otpService.generateOtp(phone, "telegram");
+        if (telegramEntity != null) {
             return new AuthResult(AuthStatus.NEED_OTP, "telegram");
         }
 
-        if (authUser.getPasswordHash() != null) {
+        if (userEntity.getPasswordHash() != null) {
             return new AuthResult(AuthStatus.SELECT_METHOD);
         }
 
-        otpService.generateOtp(phone, "email");
         return new AuthResult(AuthStatus.NEED_OTP, "email");
     }
 

@@ -79,6 +79,10 @@ public class AuthFlowService {
         AuthUserEntity userEntity = userService.findUserByPhone(phone).orElse(null);
 
         if (userEntity == null) {
+            if ("email".equals(channel) && (email == null || email.isBlank())) {
+                return new AuthResult(AuthStatus.FAILED, "email_required", true);
+            }
+
             userEntity = userService.createUser(phone, email);
         }
 

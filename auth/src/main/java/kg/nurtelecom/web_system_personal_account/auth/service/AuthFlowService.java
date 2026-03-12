@@ -6,8 +6,6 @@ import kg.nurtelecom.web_system_personal_account.auth.enums.AuthStatus;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
 @Service
 public class AuthFlowService {
 
@@ -118,14 +116,16 @@ public class AuthFlowService {
     }
 
     public AuthResult verifyPassword(String phone, String password) {
-        boolean isValid = userService.verifyUserPassword(phone, password);
+        AuthUserEntity userEntity = userService.getUserByPhone(phone);
+
+        boolean isValid = userService.verifyUserPassword(userEntity, password);
 
         if (!isValid) {
             return new AuthResult(AuthStatus.FAILED, "invalid_password", true);
         }
 
-        AuthUserEntity user = userRepository.findByPhone(phone).orElseThrow();
-        String sessionId = sessionService.createSession(user.getId(), user.getPhone());
-        return new AuthResult(AuthStatus.SUCCESS, sessionId, user.getId());
+        String sessionId = sessionService.createSession(userEntity.getId(), userEntity.getPhone());
+
+        return new AuthResult(AuthStatus.SUCCESS, sessionId, userEntity.getId());
     }
 }

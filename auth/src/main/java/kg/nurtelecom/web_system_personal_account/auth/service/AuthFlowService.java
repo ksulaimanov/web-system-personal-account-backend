@@ -49,7 +49,12 @@ public class AuthFlowService {
     }
 
     public AuthResult sendOtpToEmail(String phone, String email) {
+        if (email == null || email.isBlank()) {
+            return new AuthResult(AuthStatus.FAILED, "email_required", true);
+        }
+
         otpService.generateOtp(phone, "email");
+
         return new AuthResult(AuthStatus.NEED_OTP, "email");
     }
 

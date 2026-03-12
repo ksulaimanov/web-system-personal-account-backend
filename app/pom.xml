@@ -26,6 +26,10 @@
         </dependency>
         <dependency>
             <groupId>kg.nurtelecom</groupId>
+            <artifactId>web-system-personal-account-notification</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>kg.nurtelecom</groupId>
             <artifactId>web-system-personal-account-profile</artifactId>
         </dependency>
         <dependency>
@@ -96,6 +100,7 @@
                         <path>
                             <groupId>org.projectlombok</groupId>
                             <artifactId>lombok</artifactId>
+                            <version>1.18.32</version>
                         </path>
                     </annotationProcessorPaths>
                 </configuration>

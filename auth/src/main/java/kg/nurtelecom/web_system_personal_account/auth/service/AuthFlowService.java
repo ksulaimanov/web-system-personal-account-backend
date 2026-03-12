@@ -92,6 +92,19 @@ public class AuthFlowService {
         return new AuthResult(AuthStatus.SUCCESS, sessionId, userEntity.getId());
     }
 
+    public AuthResult setPassword(String phone, String password) {
+        AuthUserEntity userEntity = userService.getUserByPhone(phone);
+
+        userService.setUserPassword(userEntity, password);
+
+        String sessionId = sessionService.createSession(
+                userEntity.getId(),
+                userEntity.getPhone()
+        );
+
+        return new AuthResult(AuthStatus.SUCCESS, sessionId, userEntity.getId());
+    }
+
     public AuthResult verifyPassword(String phone, String password) {
         boolean isValid = userService.verifyUserPassword(phone, password);
 

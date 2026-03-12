@@ -11,18 +11,18 @@ import java.util.Random;
 public class OtpService {
 
     private final OtpStorage otpStorage;
-    private final OtpSender otpSender;
+    private final NotificationService notificationService;
 
-    public OtpService(OtpStorage otpStorage, OtpSender otpSender) {
+    public OtpService(OtpStorage otpStorage, NotificationService notificationService) {
         this.otpStorage = otpStorage;
-        this.otpSender = otpSender;
+        this.notificationService = notificationService;
     }
 
     public void generateOtp(String phone, String channel) {
         String code = buildOtp();
         OtpEntry otpEntry = new OtpEntry(code, 0, System.currentTimeMillis());
         otpStorage.saveOtp(phone, channel, otpEntry);
-        otpSender.sendOtp(phone, channel, code);
+        notificationService.sendOtp(phone, channel, code);
     }
 
     public boolean validateOtp(String phone, String channel, String code) {

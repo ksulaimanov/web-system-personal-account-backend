@@ -5,6 +5,8 @@ import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserReposit
 import kg.nurtelecom.web_system_personal_account.common.exception.UserNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 @Service
 public class AuthUserService {
 
@@ -14,6 +16,10 @@ public class AuthUserService {
     public AuthUserService(AuthUserRepository repository, PasswordService passwordService) {
         this.repository = repository;
         this.passwordService = passwordService;
+    }
+
+    public Optional<AuthUserEntity> findUserByPhone(String phone) {
+        return repository.findByPhone(phone);
     }
 
     public AuthUserEntity createUser(String phone, String email) {

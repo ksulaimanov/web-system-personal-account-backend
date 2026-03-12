@@ -9,17 +9,32 @@
         <groupId>kg.nurtelecom</groupId>
         <artifactId>web-system-personal-account</artifactId>
         <version>1.0.0</version>
-        <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <artifactId>web-system-personal-account-services</artifactId>
-    <name>Web-System-Personal-Account-Services-Module</name>
+    <artifactId>web-system-personal-account-notification</artifactId>
+    <name>Web-System-Personal-Account-Notification-Module</name>
     <description> </description>
 
     <dependencies>
         <dependency>
             <groupId>kg.nurtelecom</groupId>
             <artifactId>web-system-personal-account-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>kg.nurtelecom</groupId>
+            <artifactId>web-system-personal-account-auth</artifactId>
+        </dependency>
+
+
+        <dependency>
+            <groupId>org.telegram</groupId>
+            <artifactId>telegrambots-longpolling</artifactId>
+            <version>9.3.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.telegram</groupId>
+            <artifactId>telegrambots-client</artifactId>
+            <version>9.3.0</version>
         </dependency>
     </dependencies>
 

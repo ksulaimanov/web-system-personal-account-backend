@@ -22,6 +22,11 @@ public class AuthUserService {
         return repository.findByPhone(phone);
     }
 
+    public AuthUserEntity getUserByPhone(String phone) {
+        return repository.findByPhone(phone)
+                .orElseThrow(() -> new UserNotFoundException(phone));
+    }
+
     public AuthUserEntity createUser(String phone, String email) {
         AuthUserEntity authUserEntity = new AuthUserEntity();
         authUserEntity.setPhone(phone);

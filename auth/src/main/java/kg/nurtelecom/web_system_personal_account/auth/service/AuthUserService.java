@@ -36,14 +36,11 @@ public class AuthUserService {
         return authUserEntity;
     }
 
-    public void setUserPassword(String phone, String password) {
-        AuthUserEntity authUserEntity = repository.findByPhone(phone)
-                .orElseThrow(() -> new UserNotFoundException(phone));
-
+    public void setUserPassword(AuthUserEntity userEntity, String password) {
         String userPasswordHash = passwordService.generatePasswordHash(password);
-        authUserEntity.setPasswordHash(userPasswordHash);
+        userEntity.setPasswordHash(userPasswordHash);
 
-        repository.save(authUserEntity);
+        repository.save(userEntity);
     }
 
     public boolean verifyUserPassword(String phone, String password) {

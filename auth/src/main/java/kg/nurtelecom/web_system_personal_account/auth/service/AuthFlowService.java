@@ -58,6 +58,19 @@ public class AuthFlowService {
         return new AuthResult(AuthStatus.NEED_OTP, "email");
     }
 
+    public AuthResult sendOtpToTelegram(String phone, String telegram) {
+        AuthUserEntity userEntity = userService.getUserByPhone(phone);
+        AuthUserTelegramEntity telegramEntity = telegramService.getActiveByUserId(userEntity.getId());
+
+        if (telegramEntity == null) {
+            return new AuthResult(AuthStatus.FAILED, "telegram_is_not_linked", true);
+        }
+
+        otpService.generateOtp(phone, "telegram");
+
+        return new AuthResult(AuthStatus.NEED_OTP, "telegram");
+    }
+
     public AuthResult verifyOtp(String phone, String channel, String otp, String email) {
         boolean isOtpValid = otpService.validateOtp(phone, channel, otp);
 

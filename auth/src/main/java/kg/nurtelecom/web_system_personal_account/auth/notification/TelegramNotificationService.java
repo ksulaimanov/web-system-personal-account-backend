@@ -21,7 +21,7 @@ public class TelegramNotificationService implements NotificationService {
     @Override
     public void sendOtp(String phone, String channel, String code) {
 
-        if ("telegram".equals(channel)) {
+        if (!"telegram".equals(channel)) {
             return;
         }
 

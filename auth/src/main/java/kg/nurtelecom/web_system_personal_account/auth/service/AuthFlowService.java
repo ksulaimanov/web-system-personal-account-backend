@@ -43,7 +43,7 @@ public class AuthFlowService {
             return new AuthResult(AuthStatus.SELECT_METHOD);
         }
 
-        return new AuthResult(AuthStatus.NEED_OTP, "email");
+        return new AuthResult(AuthStatus.NEED_EMAIL, "email");
     }
 
     public AuthResult sendOtpToEmail(String phone, String email) {

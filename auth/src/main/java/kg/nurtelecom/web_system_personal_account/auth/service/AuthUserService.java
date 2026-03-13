@@ -3,20 +3,18 @@ package kg.nurtelecom.web_system_personal_account.auth.service;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
 import kg.nurtelecom.web_system_personal_account.common.exception.UserNotFoundException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class AuthUserService {
 
     private final AuthUserRepository repository;
+    private final NormalizePhoneService normalizePhoneService;
     private final PasswordService passwordService;
-
-    public AuthUserService(AuthUserRepository repository, PasswordService passwordService) {
-        this.repository = repository;
-        this.passwordService = passwordService;
-    }
 
     public Optional<AuthUserEntity> findUserByPhone(String phone) {
         return repository.findByPhone(phone);

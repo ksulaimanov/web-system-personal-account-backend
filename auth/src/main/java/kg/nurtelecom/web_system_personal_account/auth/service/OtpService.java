@@ -1,22 +1,20 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
+import kg.nurtelecom.web_system_personal_account.auth.notification.NotificationService;
 import kg.nurtelecom.web_system_personal_account.auth.redis.model.OtpEntry;
 import kg.nurtelecom.web_system_personal_account.auth.storage.OtpStorage;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 import java.util.Random;
 
 @Service
+@RequiredArgsConstructor
 public class OtpService {
 
     private final OtpStorage otpStorage;
     private final NotificationService notificationService;
-
-    public OtpService(OtpStorage otpStorage, NotificationService notificationService) {
-        this.otpStorage = otpStorage;
-        this.notificationService = notificationService;
-    }
 
     public void generateOtp(String phone, String channel) {
         String code = buildOtp();

@@ -13,7 +13,6 @@ import java.util.Optional;
 public class AuthUserService {
 
     private final AuthUserRepository repository;
-    private final NormalizePhoneService normalizePhoneService;
     private final PasswordService passwordService;
 
     public Optional<AuthUserEntity> findUserByPhone(String phone) {

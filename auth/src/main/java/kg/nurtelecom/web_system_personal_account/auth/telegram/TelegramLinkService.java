@@ -8,6 +8,7 @@ import kg.nurtelecom.web_system_personal_account.auth.service.NormalizePhoneServ
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -32,5 +33,29 @@ public class TelegramLinkService {
         return telegramRepository.findByUserId(id)
                 .filter(AuthUserTelegramEntity::isActive)
                 .orElse(null);
+    }
+
+    public void linkTelegramToUser(String phone, long chatId) {
+        String normalizedPhone = normalizePhoneService.normalizePhone(phone);
+
+        AuthUserEntity user = userRepository.findByPhone(normalizedPhone).orElseThrow();
+
+        Optional<AuthUserTelegramEntity> existingUser = telegramRepository.findByUserId(user.getId());
+
+        AuthUserTelegramEntity telegramEntity;
+
+        if (existingUser.isPresent()) {
+            telegramEntity = existingUser.get();
+            telegramEntity.setChatId(chatId);
+            telegramEntity.setActive(true);
+        } else {
+            telegramEntity = new AuthUserTelegramEntity();
+            telegramEntity.setUser(user);
+            telegramEntity.setChatId(chatId);
+            telegramEntity.setActive(true);
+            telegramEntity.setLinkedAt(OffsetDateTime.now());
+        }
+
+        telegramRepository.save(telegramEntity);
     }
 }

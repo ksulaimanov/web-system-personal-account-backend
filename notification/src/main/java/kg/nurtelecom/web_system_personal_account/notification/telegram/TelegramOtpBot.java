@@ -46,6 +46,10 @@ public class TelegramOtpBot implements LongPollingSingleThreadUpdateConsumer {
         Message message = update.getMessage();
         long chatId = message.getChatId();
 
+        if (message.hasContact()) {
+            sendLinkSuccessMessage(message, chatId);
+            return;
+        }
         if (message.hasText()) {
             sendInstructionMessage(message,chatId);
         }
@@ -86,6 +90,26 @@ public class TelegramOtpBot implements LongPollingSingleThreadUpdateConsumer {
             } catch (TelegramApiException ex) {
                 log.error("Can't send instruction message", ex);
             }
+        }
+    }
+
+    public void sendLinkSuccessMessage(Message message, long chatId) {
+        String rawPhone = message.getContact().getPhoneNumber();
+        String normalizedPhoneNumber = "+" + rawPhone;
+
+        telegramLinkService.linkTelegramToUser(normalizedPhoneNumber, chatId);
+        SendMessage reply = SendMessage.builder()
+                .chatId(chatId)
+                .text("""
+                        Вы успешно привязали телеграм\uD83E\uDD16\s
+                        
+                        Вернитесь на сайт и нажмите кнопку <pre>Получить код</pre>""")
+                .parseMode("HTML")
+                .build();
+        try {
+            telegramClient.execute(reply);
+        } catch (TelegramApiException ex) {
+            log.error("Can't send success message", ex);
         }
     }
 }

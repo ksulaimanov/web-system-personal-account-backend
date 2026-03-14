@@ -22,7 +22,7 @@ public class TelegramNotificationService implements NotificationService {
     @Override
     public void sendOtp(String phone, AuthChannel channel, String code) {
 
-        if (channel == AuthChannel.TELEGRAM) {
+        if (channel != AuthChannel.TELEGRAM) {
             return;
         }
 

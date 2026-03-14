@@ -4,15 +4,16 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record PasswordChangeRequest(
+
         @NotBlank
         String phone,
 
         @NotBlank
         @Size(min = 8)
-        String oldPassword,
+        String currentPassword,
 
         @NotBlank
         @Size(min = 8)
         String newPassword
-) {
-}
+
+) {}

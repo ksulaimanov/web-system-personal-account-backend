@@ -3,6 +3,9 @@ package kg.nurtelecom.web_system_personal_account.auth.entity;
 import jakarta.persistence.*;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthEventType;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthMethod;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.UuidGenerator;
 
 import java.time.OffsetDateTime;
@@ -10,6 +13,9 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "auth_security_events")
+@Getter
+@Setter
+@NoArgsConstructor
 public class AuthSecurityEventEntity {
     @Id
     @UuidGenerator
@@ -45,101 +51,6 @@ public class AuthSecurityEventEntity {
 
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
-
-    public AuthSecurityEventEntity() {
-    }
-
-    public AuthSecurityEventEntity(
-            AuthEventType eventType,
-            AuthUserEntity user,
-            AuthMethod authMethod,
-            boolean isSuccess,
-            String failReason,
-            String meta,
-            String ipAddress,
-            String userAgent
-    ) {
-        this.eventType = eventType;
-        this.user = user;
-        this.authMethod = authMethod;
-        this.isSuccess = isSuccess;
-        this.failReason = failReason;
-        this.meta = meta;
-        this.ipAddress = ipAddress;
-        this.userAgent = userAgent;
-    }
-
-    public UUID getEventId() {
-        return eventId;
-    }
-
-    public AuthEventType getEventType() {
-        return eventType;
-    }
-
-    public void setEventType(AuthEventType eventType) {
-        this.eventType = eventType;
-    }
-
-    public AuthUserEntity getUser() {
-        return user;
-    }
-
-    public void setUser(AuthUserEntity user) {
-        this.user = user;
-    }
-
-    public AuthMethod getAuthMethod() {
-        return authMethod;
-    }
-
-    public void setAuthMethod(AuthMethod authMethod) {
-        this.authMethod = authMethod;
-    }
-
-    public boolean isSuccess() {
-        return isSuccess;
-    }
-
-    public void setSuccess(boolean success) {
-        isSuccess = success;
-    }
-
-    public String getFailReason() {
-        return failReason;
-    }
-
-    public void setFailReason(String failReason) {
-        this.failReason = failReason;
-    }
-
-    public String getMeta() {
-        return meta;
-    }
-
-    public void setMeta(String meta) {
-        this.meta = meta;
-    }
-
-    public String getIpAddress() {
-        return ipAddress;
-    }
-
-    public void setIpAddress(String ipAddress) {
-        this.ipAddress = ipAddress;
-    }
-
-    public String getUserAgent() {
-        return userAgent;
-    }
-
-    public void setUserAgent(String userAgent) {
-        this.userAgent = userAgent;
-    }
-
-    public OffsetDateTime getCreatedAt() {
-        return createdAt;
-    }
 
     @PrePersist
     protected void onCreateAt() {

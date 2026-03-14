@@ -29,6 +29,11 @@ spring:
       timeout: 2s
       connect-timeout: 2s
 
+app:
+  bot:
+    api: ${TELEGRAM_BOT_API}
+
+
 otp:
   ttl: ${OTP_TTL_SECONDS}
 

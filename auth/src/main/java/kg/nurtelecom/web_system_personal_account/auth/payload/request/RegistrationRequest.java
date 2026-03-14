@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Pattern;
 public record RegistrationRequest(
 
         @NotBlank
-        @Pattern(regexp = "^\\+[1-9]\\d{12}$", message = "Phone must be like +996XXXXXXXXX")
+        @Pattern(regexp = "^\\+996\\d{9}$", message = "Phone must be like +996XXXXXXXXX")
         String phone,
 
         @NotBlank

@@ -1,112 +1,193 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
-import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserTelegramEntity;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthStatus;
-import kg.nurtelecom.web_system_personal_account.auth.redis.model.SessionEntry;
-import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
-import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserTelegramRepository;
-import kg.nurtelecom.web_system_personal_account.auth.storage.SessionStorage;
+import kg.nurtelecom.web_system_personal_account.auth.notification.NotificationChannel;
+import kg.nurtelecom.web_system_personal_account.auth.notification.SendResult;
+import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
+import kg.nurtelecom.web_system_personal_account.auth.telegram.TelegramLinkService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-import java.util.UUID;
+import java.util.Map;
 
 @Service
+@RequiredArgsConstructor
 public class AuthFlowService {
-    private final AuthUserRepository userRepository;
-    private final AuthUserTelegramRepository telegramRepository;
+
+    private final NormalizePhoneService normalizePhoneService;
     private final OtpService otpService;
     private final AuthUserService userService;
-    private final SessionStorage sessionStorage;
-
-    public AuthFlowService(
-            AuthUserRepository userRepository,
-            AuthUserTelegramRepository telegramRepository,
-            OtpService otpService,
-            AuthUserService userService,
-            SessionStorage sessionStorage
-    ) {
-        this.userRepository = userRepository;
-        this.telegramRepository = telegramRepository;
-        this.otpService = otpService;
-        this.userService = userService;
-        this.sessionStorage = sessionStorage;
-    }
+    private final TelegramLinkService telegramService;
+    private final SessionService sessionService;
 
     public AuthResult startAuth(String phone) {
-        Optional<AuthUserEntity> authUserOptional = userRepository.findByPhone(phone);
+        String normalizedPhone = this.normalizePhoneService.normalizePhone(phone);
 
-        if (authUserOptional.isEmpty()) {
+        if (normalizedPhone == null) {
+            return this.invalidPhone();
+        }
+
+        AuthUserEntity userEntity = this.userService.findUserByPhone(normalizedPhone).orElse(null);
+
+        if (userEntity == null) {
             return new AuthResult(AuthStatus.NEED_EMAIL);
         }
 
-        AuthUserEntity authUser = authUserOptional.get();
-        Optional<AuthUserTelegramEntity> telegramEntity = telegramRepository.findByUserId(authUser.getId());
+        AuthUserTelegramEntity telegramEntity = this.telegramService.getActiveByUserId(userEntity.getId());
 
-        if (telegramEntity.isPresent() && telegramEntity.get().isActive()) {
-            otpService.generateOtp(phone, "telegram");
+        if (telegramEntity != null) {
             return new AuthResult(AuthStatus.NEED_OTP, "telegram");
         }
 
-        if (authUser.getPasswordHash() != null) {
+        if (userEntity.getPasswordHash() != null) {
             return new AuthResult(AuthStatus.SELECT_METHOD);
         }
 
-        otpService.generateOtp(phone, "email");
-        return new AuthResult(AuthStatus.NEED_OTP, "email");
+        return new AuthResult(AuthStatus.NEED_EMAIL, "email");
     }
 
     public AuthResult sendOtpToEmail(String phone, String email) {
-        otpService.generateOtp(phone, "email");
+        String normalizedPhone = this.normalizePhoneService.normalizePhone(phone);
+
+        if (normalizedPhone == null) {
+            return this.invalidPhone();
+        }
+
+        if (email == null || email.isBlank()) {
+            return new AuthResult(AuthStatus.FAILED, "email_required", true);
+        }
+
+        SendResult sendResult = this.otpService.generateOtp(
+                normalizedPhone,
+                NotificationChannel.EMAIL.name(),
+                email,
+                Map.of()
+        );
+
+        if (sendResult == SendResult.FAILED_PERMANENT) {
+            return new AuthResult(AuthStatus.FAILED, "delivery_failed", true);
+        }
+
+        if (sendResult == SendResult.FAILED_TEMPORARY) {
+            return new AuthResult(AuthStatus.FAILED, "temporarily_unavailable", true);
+        }
+
         return new AuthResult(AuthStatus.NEED_OTP, "email");
     }
 
+    public AuthResult sendOtpToTelegram(String phone) {
+        String normalizedPhone = normalizePhoneService.normalizePhone(phone);
+
+        if (normalizedPhone == null) {
+            return invalidPhone();
+        }
+
+        AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
+        AuthUserTelegramEntity telegramEntity = telegramService.getActiveByUserId(userEntity.getId());
+
+        if (telegramEntity == null) {
+            return new AuthResult(AuthStatus.FAILED, "telegram_is_not_linked", true);
+        }
+
+        this.otpService.generateOtp(
+                normalizedPhone,
+                NotificationChannel.TELEGRAM.name()
+        );
+
+        return new AuthResult(AuthStatus.NEED_OTP, "telegram");
+    }
+
     public AuthResult verifyOtp(String phone, String channel, String otp, String email) {
-        boolean isOtpValid = otpService.validateOtp(phone, channel, otp);
+        String normalizedPhone = normalizePhoneService.normalizePhone(phone);
+
+        if (normalizedPhone == null) {
+            return invalidPhone();
+        }
+
+        boolean isOtpValid = otpService.validateOtp(normalizedPhone, channel, otp);
 
         if (!isOtpValid) {
             return new AuthResult(AuthStatus.FAILED, "invalid_otp", true);
         }
 
-        Optional<AuthUserEntity> userOptional = userRepository.findByPhone(phone);
+        AuthUserEntity userEntity = userService.findUserByPhone(normalizedPhone).orElse(null);
 
-        AuthUserEntity authUser;
-        if (userOptional.isEmpty()) {
-            authUser = userService.createUser(phone, email);
-        } else {
-            authUser = userOptional.get();
+        if (userEntity == null) {
+            if ("email".equals(channel) && (email == null || email.isBlank())) {
+                return new AuthResult(AuthStatus.FAILED, "email_required", true);
+            }
+
+            userEntity = userService.createUser(normalizedPhone, email);
         }
 
-        String sessionId = createSession(authUser.getId(), authUser.getPhone());
-        otpService.deleteOtp(phone, channel);
+        String sessionId = sessionService.createSession(
+                userEntity.getId(),
+                userEntity.getPhone()
+        );
 
-        return new AuthResult(AuthStatus.SUCCESS, sessionId, authUser.getId());
+        return new AuthResult(AuthStatus.SUCCESS, sessionId, userEntity.getId());
+    }
+
+    public AuthResult setPassword(String phone, String password) {
+        String normalizedPhone = normalizePhoneService.normalizePhone(phone);
+
+        if (normalizedPhone == null) {
+            return invalidPhone();
+        }
+
+        AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
+
+        userService.setUserPassword(userEntity, password);
+
+        String sessionId = sessionService.createSession(
+                userEntity.getId(),
+                userEntity.getPhone()
+        );
+
+        return new AuthResult(AuthStatus.SUCCESS, sessionId, userEntity.getId());
+    }
+
+    public AuthResult changePassword(String phone, String oldPassword, String newPassword) {
+        String normalizedPhone = normalizePhoneService.normalizePhone(phone);
+
+        if (normalizedPhone == null) {
+            return invalidPhone();
+        }
+
+        AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
+
+        boolean isChanged = userService.changeUserPassword(userEntity, oldPassword, newPassword);
+
+        if (!isChanged) {
+            return new AuthResult(AuthStatus.FAILED, "invalid_password", true);
+        }
+
+        return new AuthResult(AuthStatus.SUCCESS);
     }
 
     public AuthResult verifyPassword(String phone, String password) {
-        boolean isValid = userService.verifyUserPassword(phone, password);
+        String normalizedPhone = normalizePhoneService.normalizePhone(phone);
+
+        if (normalizedPhone == null) {
+            return invalidPhone();
+        }
+
+        AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
+
+        boolean isValid = userService.verifyUserPassword(userEntity, password);
 
         if (!isValid) {
             return new AuthResult(AuthStatus.FAILED, "invalid_password", true);
         }
 
-        AuthUserEntity user = userRepository.findByPhone(phone).orElseThrow();
-        String sessionId = createSession(user.getId(), user.getPhone());
+        String sessionId = sessionService.createSession(userEntity.getId(), userEntity.getPhone());
 
-        return new AuthResult(AuthStatus.SUCCESS, sessionId, user.getId());
+        return new AuthResult(AuthStatus.SUCCESS, sessionId, userEntity.getId());
     }
 
-    private String createSession(UUID userId, String phone) {
-        String sessionId = UUID.randomUUID().toString();
-        SessionEntry session = new SessionEntry(
-                userId,
-                phone,
-                System.currentTimeMillis()
-        );
-
-        sessionStorage.saveSession(sessionId, session);
-        return sessionId;
+    private AuthResult invalidPhone() {
+        return new AuthResult(AuthStatus.FAILED, "not_nurtelecom_code", true);
     }
 }

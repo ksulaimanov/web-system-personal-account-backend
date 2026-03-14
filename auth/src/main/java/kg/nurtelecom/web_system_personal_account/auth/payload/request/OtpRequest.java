@@ -6,10 +6,8 @@ import jakarta.validation.constraints.Pattern;
 public record OtpRequest(
 
         @NotBlank
-        @Pattern(regexp = "^\\+[1-9]\\d{12}$", message = "Phone must be like +996XXXXXXXXX")
-        String phone,
+        @Pattern(regexp = "^\\+996\\d{9}$", message = "Phone must be like +996XXXXXXXXX")
+        String phone
 
-        @NotBlank
-        String channel
-
-) {}
+) {
+}

@@ -1,21 +1,18 @@
 package kg.nurtelecom.web_system_personal_account.auth.payload.request;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
+import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
 
 public record OtpVerifyRequest(
 
         @NotBlank
-        @Pattern(regexp = "^\\+[1-9]\\d{12}$", message = "Phone must be like +996XXXXXXXXX")
         String phone,
 
-        @NotBlank
-        String channel,
+        @NotNull
+        AuthChannel channel,
 
         @NotBlank
-        @Size(min = 4, max = 8)
+        @Size(min = 6, max = 6)
         String otp,
 
         @Email

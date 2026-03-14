@@ -2,6 +2,7 @@ package kg.nurtelecom.web_system_personal_account.auth.notification;
 
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserTelegramEntity;
+import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
 import kg.nurtelecom.web_system_personal_account.auth.telegram.TelegramLinkService;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
@@ -19,9 +20,9 @@ public class TelegramNotificationService implements NotificationService {
     private final TelegramLinkService telegramService;
 
     @Override
-    public void sendOtp(String phone, String channel, String code) {
+    public void sendOtp(String phone, AuthChannel channel, String code) {
 
-        if (!"telegram".equals(channel)) {
+        if (channel == AuthChannel.TELEGRAM) {
             return;
         }
 

@@ -1,5 +1,7 @@
 package kg.nurtelecom.web_system_personal_account.auth.notification;
 
+import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
+
 public interface NotificationService {
-    void sendOtp(String phone, String channel, String code);
+    void sendOtp(String phone, AuthChannel channel, String code);
 }

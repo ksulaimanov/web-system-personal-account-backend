@@ -38,9 +38,9 @@ public class AuthUserController {
 
     @PostMapping("/otp/telegram")
     public ResponseEntity<AuthResult> sendOtpToTelegram(
-            @RequestBody @Valid OtpRequest request
+            @RequestBody @Valid TelegramRequest request
     ) {
-        AuthResult result = authFlowService.sendOtpToTelegram(request.phone(), request.channel());
+        AuthResult result = authFlowService.sendOtpToTelegram(request.phone());
         return ResponseEntity.ok(result);
     }
 
@@ -75,11 +75,11 @@ public class AuthUserController {
 
     @PostMapping("/password/change")
     public ResponseEntity<AuthResult> changePassword(
-            @RequestBody @Valid ChangePasswordRequest request
+            @RequestBody @Valid PasswordChangeRequest request
     ) {
         AuthResult result = authFlowService.changePassword(
                 request.phone(),
-                request.oldPassword(),
+                request.currentPassword(),
                 request.newPassword()
         );
         return ResponseEntity.ok(result);

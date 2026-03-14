@@ -1,10 +1,9 @@
 package kg.nurtelecom.web_system_personal_account.auth.storage;
 
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
-import kg.nurtelecom.web_system_personal_account.auth.redis.model.OtpEntry;
 import kg.nurtelecom.web_system_personal_account.auth.redis.RedisService;
+import kg.nurtelecom.web_system_personal_account.auth.redis.model.OtpEntry;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 

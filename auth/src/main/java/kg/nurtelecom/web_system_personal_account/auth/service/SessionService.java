@@ -38,4 +38,11 @@ public class SessionService {
     public void invalidateSession(String sessionId) {
         storage.delete(sessionId);
     }
+
+    public void logout(String sessionId) {
+        if (sessionId == null || sessionId.isBlank()) {
+            return;
+        }
+        invalidateSession(sessionId);
+    }
 }

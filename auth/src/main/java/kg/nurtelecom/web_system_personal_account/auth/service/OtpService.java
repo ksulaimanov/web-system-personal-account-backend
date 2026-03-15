@@ -18,7 +18,7 @@ public class OtpService {
     private final OtpStorage otpStorage;
     private final NotificationDispatcher notificationDispatcher;
 
-    public void generateOtp(String phone, AuthChannel channel) {
+    public void generateOtp(String key, String target, AuthChannel channel) {
         String code = buildOtp();
         OtpEntry otpEntry = new OtpEntry(
                 code,
@@ -26,8 +26,8 @@ public class OtpService {
                 System.currentTimeMillis(),
                 0
         );
-        otpStorage.saveOtp(phone, channel, otpEntry);
-        notificationDispatcher.sendOtp(phone, channel, code);
+        otpStorage.saveOtp(key, channel, otpEntry);
+        notificationDispatcher.sendOtp(target, channel, code);
     }
 
     public OtpValidationResult validateOtp(String phone, AuthChannel channel, String code) {

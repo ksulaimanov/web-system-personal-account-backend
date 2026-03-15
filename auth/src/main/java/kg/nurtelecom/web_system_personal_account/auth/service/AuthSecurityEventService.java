@@ -8,6 +8,8 @@ import kg.nurtelecom.web_system_personal_account.auth.repository.AuthSecurityEve
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Map;
+
 @Service
 @RequiredArgsConstructor
 public class AuthSecurityEventService {
@@ -31,7 +33,10 @@ public class AuthSecurityEventService {
         event.setAuthMethod(authMethod);
         event.setSuccess(success);
         event.setFailReason(failReason);
-        event.setIpAddress(ip);
+        event.setMeta(Map.of(
+                "ip", ip,
+                "userAgent", userAgent
+        ));        event.setIpAddress(ip);
         event.setUserAgent(userAgent);
 
         repository.save(event);

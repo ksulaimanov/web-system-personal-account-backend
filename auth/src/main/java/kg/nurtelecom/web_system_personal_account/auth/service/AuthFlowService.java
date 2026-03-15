@@ -8,8 +8,10 @@ import kg.nurtelecom.web_system_personal_account.auth.payload.response.OtpValida
 import kg.nurtelecom.web_system_personal_account.auth.telegram.TelegramLinkService;
 import kg.nurtelecom.web_system_personal_account.common.exception.InvalidPhoneException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthFlowService {
@@ -103,7 +105,12 @@ public class AuthFlowService {
                 .build();
     }
 
-    public AuthResult verifyOtp(String phone, AuthChannel channel, String otp, String email) {
+    public AuthResult verifyOtp(String phone, AuthChannel channel, String otp, String email, String ip, String userAgent) {
+        AuthMethod method =
+                channel == AuthChannel.EMAIL
+                        ? AuthMethod.EMAIL_OTP
+                        : AuthMethod.TELEGRAM_OTP;
+
         String normalizedPhone = requireNormalizedPhone(phone);
 
         OtpValidationResult validation = otpService.validateOtp(normalizedPhone, channel, otp);
@@ -183,7 +190,7 @@ public class AuthFlowService {
                 .build();
     }
 
-    public AuthResult changePassword(String phone, String currentPassword, String newPassword) {
+    public AuthResult changePassword(String phone, String currentPassword, String newPassword, String ip, String userAgent) {
         String normalizedPhone = requireNormalizedPhone(phone);
 
         AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
@@ -223,7 +230,7 @@ public class AuthFlowService {
                 .build();
     }
 
-    public AuthResult verifyPassword(String phone, String password) {
+    public AuthResult verifyPassword(String phone, String password, String ip, String userAgent) {
         String normalizedPhone = requireNormalizedPhone(phone);
 
         AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
@@ -286,14 +293,18 @@ public class AuthFlowService {
             String ip,
             String userAgent
     ) {
-        eventService.logEvent(
-                user,
-                eventType,
-                method,
-                success,
-                reason != null ? reason.name() : null,
-                ip,
-                userAgent
-        );
+        try {
+            eventService.logEvent(
+                    user,
+                    eventType,
+                    method,
+                    success,
+                    reason != null ? reason.name() : null,
+                    ip,
+                    userAgent
+            );
+        } catch (Exception e) {
+            log.error("Audit failed", e);
+        }
     }
 }

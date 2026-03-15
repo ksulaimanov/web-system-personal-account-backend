@@ -1,9 +1,10 @@
-package kg.nurtelecom.web_system_personal_account.auth.notification;
+package kg.nurtelecom.web_system_personal_account.auth.notification.email;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
+import kg.nurtelecom.web_system_personal_account.auth.notification.NotificationService;
 import kg.nurtelecom.web_system_personal_account.common.exception.NotificationErrorCode;
 import kg.nurtelecom.web_system_personal_account.common.exception.NotificationException;
 import lombok.extern.log4j.Log4j2;
@@ -26,7 +27,7 @@ public class EmailNotificationService implements NotificationService {
 
     public EmailNotificationService(
             JavaMailSender mailSender,
-            @Value("${notification.email.subject}") String subject,
+            @Value("${mail.subject}") String subject,
             @Value("${mail.username}") String from
     ) {
         this.mailSender = mailSender;

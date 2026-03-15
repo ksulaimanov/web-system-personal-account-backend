@@ -1,8 +1,9 @@
-package kg.nurtelecom.web_system_personal_account.auth.notification;
+package kg.nurtelecom.web_system_personal_account.auth.notification.telegram;
 
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserTelegramEntity;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
+import kg.nurtelecom.web_system_personal_account.auth.notification.NotificationService;
 import kg.nurtelecom.web_system_personal_account.auth.telegram.TelegramLinkService;
 import kg.nurtelecom.web_system_personal_account.common.exception.NotificationErrorCode;
 

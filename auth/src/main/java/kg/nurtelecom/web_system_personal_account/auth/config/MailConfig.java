@@ -13,13 +13,13 @@ public class MailConfig {
 
     @Bean
     public JavaMailSender javaMailSender(
-            @Value("${SMTP_HOST}") String host,
-            @Value("${SMTP_PORT}") int port,
-            @Value("${SMTP_USERNAME}") String username,
-            @Value("${SMTP_PASSWORD}") String password,
-            @Value("${SMTP_CONNECTION_TIMEOUT_MS:5000}") int connectionTimeout,
-            @Value("${SMTP_TIMEOUT_MS:5000}") int timeout,
-            @Value("${SMTP_WRITE_TIMEOUT_MS:5000}") int writeTimeout
+            @Value("${mail.host}") String host,
+            @Value("${mail.port}") int port,
+            @Value("${mail.username}") String username,
+            @Value("${mail.password}") String password,
+            @Value("${mail.properties.mail.smtp.connection_timeout}") int connectionTimeout,
+            @Value("${mail.properties.mail.smtp.timeout}") int timeout,
+            @Value("${mail.properties.mail.smtp.write_timeout}") int writeTimeout
     ) {
         JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
         mailSender.setHost(host);
@@ -30,9 +30,9 @@ public class MailConfig {
         Properties properties = mailSender.getJavaMailProperties();
         properties.put("mail.smtp.auth", "true");
         properties.put("mail.smtp.starttls.enable", "true");
-        properties.put("mail.smtp.connectiontimeout", String.valueOf(connectionTimeout));
+        properties.put("mail.smtp.connection_timeout", String.valueOf(connectionTimeout));
         properties.put("mail.smtp.timeout", String.valueOf(timeout));
-        properties.put("mail.smtp.writetimeout", String.valueOf(writeTimeout));
+        properties.put("mail.smtp.write_timeout", String.valueOf(writeTimeout));
 
         return mailSender;
     }

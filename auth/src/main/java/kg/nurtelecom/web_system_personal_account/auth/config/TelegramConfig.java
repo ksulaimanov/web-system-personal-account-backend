@@ -1,5 +1,6 @@
-package kg.nurtelecom.web_system_personal_account.auth.telegram;
+package kg.nurtelecom.web_system_personal_account.auth.config;
 
+import kg.nurtelecom.web_system_personal_account.auth.telegram.TelegramOtpBot;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

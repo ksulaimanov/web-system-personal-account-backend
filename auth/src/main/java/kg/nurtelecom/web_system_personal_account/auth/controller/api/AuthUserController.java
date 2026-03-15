@@ -38,9 +38,9 @@ public class AuthUserController {
 
     @PostMapping("/otp/email")
     public ResponseEntity<AuthResult> sendOtpToEmail(
-            @RequestBody @Valid RegistrationRequest request
+            @RequestBody @Valid EmailRequest request
     ) {
-        AuthResult result = authFlowService.sendOtpToEmail(request.phone(), request.email());
+        AuthResult result = authFlowService.sendOtpToEmail(request.email());
 
         if (result.getStatus() == AuthStatus.NEED_OTP) {
             return ResponseEntity.ok(result);

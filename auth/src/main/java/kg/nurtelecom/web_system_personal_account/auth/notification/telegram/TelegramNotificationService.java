@@ -4,23 +4,25 @@ import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserTelegramEntity;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
 import kg.nurtelecom.web_system_personal_account.auth.telegram.TelegramLinkService;
+import kg.nurtelecom.web_system_personal_account.common.exception.NotificationErrorCode;
+
+import kg.nurtelecom.web_system_personal_account.common.exception.NotificationException;
+import org.slf4j.MDC;
+import lombok.extern.log4j.Log4j2;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
 
 import java.util.Optional;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
-@ConditionalOnBean(TelegramClient.class)
+@Log4j2
 public class TelegramNotificationService implements NotificationService {
 
-    private static final Logger log = LoggerFactory.getLogger(TelegramNotificationService.class);
     private final TelegramClient telegramClient;
     private final TelegramLinkService telegramService;
 
@@ -29,6 +31,8 @@ public class TelegramNotificationService implements NotificationService {
         if (channel != AuthChannel.TELEGRAM) {
             return;
         }
+
+        String traceId = resolveTraceId();
 
         Optional<AuthUserEntity> userEntity = this.telegramService.findUserByPhone(phone);
         if (userEntity.isEmpty()) {
@@ -54,7 +58,24 @@ public class TelegramNotificationService implements NotificationService {
         try {
             this.telegramClient.execute(reply);
         } catch (TelegramApiException exception) {
-            log.warn("telegram otp send failed for chatId={}", chatId, exception);
+            log.warn(
+                    "traceId={} channel={} destination={} status=failed errorCode={}",
+                    traceId,
+                    AuthChannel.TELEGRAM,
+                    phone,
+                    NotificationErrorCode.DELIVERY_FAILED
+            );
+
+            throw new NotificationException(
+                    NotificationErrorCode.DELIVERY_FAILED,
+                    "Otp delivery failed",
+                    traceId
+            );
         }
+    }
+
+    private String resolveTraceId() {
+        String traceId = MDC.get("traceId");
+        return traceId != null ? traceId : UUID.randomUUID().toString();
     }
 }

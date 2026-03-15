@@ -1,12 +1,15 @@
 package kg.nurtelecom.web_system_personal_account.auth.controller.api;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthStatus;
 import kg.nurtelecom.web_system_personal_account.auth.payload.request.*;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
+import kg.nurtelecom.web_system_personal_account.auth.security.SessionIdExtractor;
 import kg.nurtelecom.web_system_personal_account.auth.service.AuthFlowService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import kg.nurtelecom.web_system_personal_account.auth.service.SessionService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,6 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthUserController {
 
     private final AuthFlowService authFlowService;
+    private final SessionService sessionService;
+    private final SessionIdExtractor sessionIdExtractor;
 
     @PostMapping("/start")
     public ResponseEntity<AuthResult> startAuth(
@@ -124,5 +129,12 @@ public class AuthUserController {
         }
 
         return new ResponseEntity<>(result, HttpStatus.UNAUTHORIZED);
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(HttpServletRequest request) {
+        String sessionId = sessionIdExtractor.extractSessionId(request);
+        sessionService.logout(sessionId);
+        return ResponseEntity.ok().build();
     }
 }

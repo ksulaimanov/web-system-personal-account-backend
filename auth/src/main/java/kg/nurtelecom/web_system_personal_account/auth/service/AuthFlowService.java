@@ -2,15 +2,14 @@ package kg.nurtelecom.web_system_personal_account.auth.service;
 
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserTelegramEntity;
+import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
+import kg.nurtelecom.web_system_personal_account.auth.enums.AuthReason;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthStatus;
-import kg.nurtelecom.web_system_personal_account.auth.notification.NotificationChannel;
-import kg.nurtelecom.web_system_personal_account.auth.notification.SendResult;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
+import kg.nurtelecom.web_system_personal_account.auth.payload.response.OtpValidationResult;
 import kg.nurtelecom.web_system_personal_account.auth.telegram.TelegramLinkService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -23,58 +22,61 @@ public class AuthFlowService {
     private final SessionService sessionService;
 
     public AuthResult startAuth(String phone) {
-        String normalizedPhone = this.normalizePhoneService.normalizePhone(phone);
+        String normalizedPhone = normalizePhoneService.normalizePhone(phone);
 
         if (normalizedPhone == null) {
-            return this.invalidPhone();
+            return invalidPhone();
         }
 
-        AuthUserEntity userEntity = this.userService.findUserByPhone(normalizedPhone).orElse(null);
+        AuthUserEntity userEntity = userService.findUserByPhone(normalizedPhone).orElse(null);
 
         if (userEntity == null) {
-            return new AuthResult(AuthStatus.NEED_EMAIL);
+            return AuthResult.builder()
+                    .status(AuthStatus.NEED_EMAIL)
+                    .build();
         }
 
-        AuthUserTelegramEntity telegramEntity = this.telegramService.getActiveByUserId(userEntity.getId());
+        AuthUserTelegramEntity telegramEntity = telegramService.getActiveByUserId(userEntity.getId());
 
         if (telegramEntity != null) {
-            return new AuthResult(AuthStatus.NEED_OTP, "telegram");
+            return AuthResult.builder()
+                    .status(AuthStatus.NEED_OTP)
+                    .channel(AuthChannel.TELEGRAM)
+                    .build();
         }
 
         if (userEntity.getPasswordHash() != null) {
-            return new AuthResult(AuthStatus.SELECT_METHOD);
+            return AuthResult.builder()
+                    .status(AuthStatus.SELECT_METHOD)
+                    .build();
         }
 
-        return new AuthResult(AuthStatus.NEED_EMAIL, "email");
+        return AuthResult.builder()
+                .status(AuthStatus.NEED_EMAIL)
+                .channel(AuthChannel.EMAIL)
+                .build();
     }
 
     public AuthResult sendOtpToEmail(String phone, String email) {
-        String normalizedPhone = this.normalizePhoneService.normalizePhone(phone);
+        String normalizedPhone = normalizePhoneService.normalizePhone(phone);
 
         if (normalizedPhone == null) {
-            return this.invalidPhone();
+            return invalidPhone();
         }
 
         if (email == null || email.isBlank()) {
-            return new AuthResult(AuthStatus.FAILED, "email_required", true);
+            return AuthResult.builder()
+                    .status(AuthStatus.FAILED)
+                    .reason(AuthReason.EMAIL_REQUIRED)
+                    .build();
         }
 
-        SendResult sendResult = this.otpService.generateOtp(
-                normalizedPhone,
-                NotificationChannel.EMAIL.name(),
-                email,
-                Map.of()
-        );
+        otpService.generateOtp(normalizedPhone, AuthChannel.EMAIL);
 
-        if (sendResult == SendResult.FAILED_PERMANENT) {
-            return new AuthResult(AuthStatus.FAILED, "delivery_failed", true);
-        }
-
-        if (sendResult == SendResult.FAILED_TEMPORARY) {
-            return new AuthResult(AuthStatus.FAILED, "temporarily_unavailable", true);
-        }
-
-        return new AuthResult(AuthStatus.NEED_OTP, "email");
+        return AuthResult.builder()
+                .status(AuthStatus.NEED_OTP)
+                .channel(AuthChannel.EMAIL)
+                .build();
     }
 
     public AuthResult sendOtpToTelegram(String phone) {
@@ -88,35 +90,45 @@ public class AuthFlowService {
         AuthUserTelegramEntity telegramEntity = telegramService.getActiveByUserId(userEntity.getId());
 
         if (telegramEntity == null) {
-            return new AuthResult(AuthStatus.FAILED, "telegram_is_not_linked", true);
+            return AuthResult.builder()
+                    .status(AuthStatus.FAILED)
+                    .reason(AuthReason.TELEGRAM_IS_NOT_LINKED)
+                    .build();
         }
 
-        this.otpService.generateOtp(
-                normalizedPhone,
-                NotificationChannel.TELEGRAM.name()
-        );
+        otpService.generateOtp(normalizedPhone, AuthChannel.TELEGRAM);
 
-        return new AuthResult(AuthStatus.NEED_OTP, "telegram");
+        return AuthResult.builder()
+                .status(AuthStatus.NEED_OTP)
+                .channel(AuthChannel.TELEGRAM)
+                .build();
     }
 
-    public AuthResult verifyOtp(String phone, String channel, String otp, String email) {
+    public AuthResult verifyOtp(String phone, AuthChannel channel, String otp, String email) {
         String normalizedPhone = normalizePhoneService.normalizePhone(phone);
 
         if (normalizedPhone == null) {
             return invalidPhone();
         }
 
-        boolean isOtpValid = otpService.validateOtp(normalizedPhone, channel, otp);
+        OtpValidationResult validation = otpService.validateOtp(normalizedPhone, channel, otp);
 
-        if (!isOtpValid) {
-            return new AuthResult(AuthStatus.FAILED, "invalid_otp", true);
+        if (!validation.isSuccess()) {
+
+            return AuthResult.builder()
+                    .status(AuthStatus.FAILED)
+                    .reason(validation.getReason())
+                    .build();
         }
 
         AuthUserEntity userEntity = userService.findUserByPhone(normalizedPhone).orElse(null);
 
         if (userEntity == null) {
-            if ("email".equals(channel) && (email == null || email.isBlank())) {
-                return new AuthResult(AuthStatus.FAILED, "email_required", true);
+            if (channel == AuthChannel.EMAIL && (email == null || email.isBlank())) {
+                return AuthResult.builder()
+                        .status(AuthStatus.FAILED)
+                        .reason(AuthReason.EMAIL_REQUIRED)
+                        .build();
             }
 
             userEntity = userService.createUser(normalizedPhone, email);
@@ -127,7 +139,11 @@ public class AuthFlowService {
                 userEntity.getPhone()
         );
 
-        return new AuthResult(AuthStatus.SUCCESS, sessionId, userEntity.getId());
+        return AuthResult.builder()
+                .status(AuthStatus.SUCCESS)
+                .sessionId(sessionId)
+                .userId(userEntity.getId())
+                .build();
     }
 
     public AuthResult setPassword(String phone, String password) {
@@ -146,7 +162,11 @@ public class AuthFlowService {
                 userEntity.getPhone()
         );
 
-        return new AuthResult(AuthStatus.SUCCESS, sessionId, userEntity.getId());
+        return AuthResult.builder()
+                .status(AuthStatus.SUCCESS)
+                .sessionId(sessionId)
+                .userId(userEntity.getId())
+                .build();
     }
 
     public AuthResult changePassword(String phone, String oldPassword, String newPassword) {
@@ -161,10 +181,15 @@ public class AuthFlowService {
         boolean isChanged = userService.changeUserPassword(userEntity, oldPassword, newPassword);
 
         if (!isChanged) {
-            return new AuthResult(AuthStatus.FAILED, "invalid_password", true);
+            return AuthResult.builder()
+                    .status(AuthStatus.FAILED)
+                    .reason(AuthReason.INVALID_PASSWORD)
+                    .build();
         }
 
-        return new AuthResult(AuthStatus.SUCCESS);
+        return AuthResult.builder()
+                .status(AuthStatus.SUCCESS)
+                .build();
     }
 
     public AuthResult verifyPassword(String phone, String password) {
@@ -179,15 +204,25 @@ public class AuthFlowService {
         boolean isValid = userService.verifyUserPassword(userEntity, password);
 
         if (!isValid) {
-            return new AuthResult(AuthStatus.FAILED, "invalid_password", true);
+            return AuthResult.builder()
+                    .status(AuthStatus.FAILED)
+                    .reason(AuthReason.INVALID_PASSWORD)
+                    .build();
         }
 
         String sessionId = sessionService.createSession(userEntity.getId(), userEntity.getPhone());
 
-        return new AuthResult(AuthStatus.SUCCESS, sessionId, userEntity.getId());
+        return AuthResult.builder()
+                .status(AuthStatus.SUCCESS)
+                .sessionId(sessionId)
+                .userId(userEntity.getId())
+                .build();
     }
 
     private AuthResult invalidPhone() {
-        return new AuthResult(AuthStatus.FAILED, "not_nurtelecom_code", true);
+        return AuthResult.builder()
+                .status(AuthStatus.FAILED)
+                .reason(AuthReason.NOT_NURTELECOM_CODE)
+                .build();
     }
 }

@@ -15,6 +15,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
+import java.util.UUID;
 
 @Component
 public class EmailOtpSender implements OtpSender {
@@ -25,11 +26,9 @@ public class EmailOtpSender implements OtpSender {
     private final String from;
     private final String subject;
 
-    public EmailOtpSender(
-            JavaMailSender mailSender,
-            @Value("${SMTP_FROM:${SMTP_USERNAME}}") String from,
-            @Value("${SMTP_OTP_SUBJECT:Your OTP code}") String subject
-    ) {
+    public EmailOtpSender(JavaMailSender mailSender,
+                          @Value("${notification.email.from}") String from,
+                          @Value("${notification.email.subject}") String subject) {
         this.mailSender = mailSender;
         this.from = from;
         this.subject = subject;
@@ -42,69 +41,82 @@ public class EmailOtpSender implements OtpSender {
 
     @Override
     public SendResult sendOtp(String destination, String otp, Map<String, Object> meta) {
-        String traceId = this.resolveTraceId(meta);
+        String traceId = resolveTraceId(meta);
         String maskedEmail = DestinationMasker.maskEmail(destination);
 
-        if (!this.isValidEmail(destination)) {
+        if (!isValidEmail(destination)) {
             log.warn(
-                    "traceId={} action=email_otp_send result=FAILED_PERMANENT channel={} destination={}",
-                    traceId,
-                    this.getChannel(),
-                    maskedEmail
+                    "email_otp_send result=FAILED_PERMANENT error_code=delivery_failed destination={} traceId={} message=invalid_email",
+                    maskedEmail,
+                    traceId
             );
             return SendResult.FAILED_PERMANENT;
         }
 
         try {
-            SimpleMailMessage message = this.buildMessage(destination, otp);
-            this.mailSender.send(message);
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(from);
+            message.setTo(destination);
+            message.setSubject(subject);
+            message.setText(buildBody(otp));
+
+            mailSender.send(message);
 
             log.info(
-                    "traceId={} action=email_otp_send result=SENT channel={} destination={}",
-                    traceId,
-                    this.getChannel(),
-                    maskedEmail
+                    "email_otp_send result=SENT channel={} destination={} traceId={}",
+                    getChannel(),
+                    maskedEmail,
+                    traceId
             );
             return SendResult.SENT;
         } catch (MailParseException | MailPreparationException exception) {
             log.warn(
-                    "traceId={} action=email_otp_send result=FAILED_PERMANENT channel={} destination={} errorClass={}",
-                    traceId,
-                    this.getChannel(),
+                    "email_otp_send result=FAILED_PERMANENT error_code=delivery_failed destination={} traceId={} error_class={} error_message={}",
                     maskedEmail,
-                    exception.getClass().getSimpleName()
+                    traceId,
+                    exception.getClass().getSimpleName(),
+                    safeMessage(exception)
             );
             return SendResult.FAILED_PERMANENT;
         } catch (MailAuthenticationException exception) {
             log.warn(
-                    "traceId={} action=email_otp_send result=FAILED_TEMPORARY channel={} destination={} errorClass={}",
-                    traceId,
-                    this.getChannel(),
+                    "email_otp_send result=FAILED_TEMPORARY error_code=temporarily_unavailable destination={} traceId={} error_class={} error_message={}",
                     maskedEmail,
-                    exception.getClass().getSimpleName()
+                    traceId,
+                    exception.getClass().getSimpleName(),
+                    safeMessage(exception)
             );
             return SendResult.FAILED_TEMPORARY;
         } catch (MailSendException exception) {
-            return this.handleMailSendException(exception, traceId, maskedEmail);
+            if (looksPermanent(exception)) {
+                log.warn(
+                        "email_otp_send result=FAILED_PERMANENT error_code=delivery_failed destination={} traceId={} error_class={} error_message={}",
+                        maskedEmail,
+                        traceId,
+                        exception.getClass().getSimpleName(),
+                        safeMessage(exception)
+                );
+                return SendResult.FAILED_PERMANENT;
+            }
+
+            log.warn(
+                    "email_otp_send result=FAILED_TEMPORARY error_code=temporarily_unavailable destination={} traceId={} error_class={} error_message={}",
+                    maskedEmail,
+                    traceId,
+                    exception.getClass().getSimpleName(),
+                    safeMessage(exception)
+            );
+            return SendResult.FAILED_TEMPORARY;
         } catch (MailException exception) {
             log.warn(
-                    "traceId={} action=email_otp_send result=FAILED_TEMPORARY channel={} destination={} errorClass={}",
-                    traceId,
-                    this.getChannel(),
+                    "email_otp_send result=FAILED_TEMPORARY error_code=temporarily_unavailable destination={} traceId={} error_class={} error_message={}",
                     maskedEmail,
-                    exception.getClass().getSimpleName()
+                    traceId,
+                    exception.getClass().getSimpleName(),
+                    safeMessage(exception)
             );
             return SendResult.FAILED_TEMPORARY;
         }
-    }
-
-    private SimpleMailMessage buildMessage(String destination, String otp) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(this.from);
-        message.setTo(destination);
-        message.setSubject(this.subject);
-        message.setText(this.buildBody(otp));
-        return message;
     }
 
     private String buildBody(String otp) {
@@ -115,27 +127,6 @@ public class EmailOtpSender implements OtpSender {
                 """.formatted(otp);
     }
 
-    private SendResult handleMailSendException(
-            MailSendException exception,
-            String traceId,
-            String maskedEmail
-    ) {
-        SendResult result = this.looksPermanent(exception)
-                ? SendResult.FAILED_PERMANENT
-                : SendResult.FAILED_TEMPORARY;
-
-        log.warn(
-                "traceId={} action=email_otp_send result={} channel={} destination={} errorClass={}",
-                traceId,
-                result,
-                this.getChannel(),
-                maskedEmail,
-                exception.getClass().getSimpleName()
-        );
-
-        return result;
-    }
-
     private boolean isValidEmail(String email) {
         try {
             InternetAddress address = new InternetAddress(email);
@@ -144,20 +135,6 @@ public class EmailOtpSender implements OtpSender {
         } catch (Exception exception) {
             return false;
         }
-    }
-
-    private boolean looksPermanent(MailSendException exception) {
-        String message = exception.getMessage();
-        if (message == null) {
-            return false;
-        }
-
-        String normalizedMessage = message.toLowerCase();
-        return normalizedMessage.contains("invalid")
-                || normalizedMessage.contains("recipient address rejected")
-                || normalizedMessage.contains("550")
-                || normalizedMessage.contains("551")
-                || normalizedMessage.contains("553");
     }
 
     private String resolveTraceId(Map<String, Object> meta) {
@@ -173,6 +150,20 @@ public class EmailOtpSender implements OtpSender {
             }
         }
 
-        return "unknown";
+        return UUID.randomUUID().toString();
+    }
+
+    private boolean looksPermanent(MailSendException exception) {
+        String message = safeMessage(exception).toLowerCase();
+        return message.contains("invalid")
+                || message.contains("recipient address rejected")
+                || message.contains("550")
+                || message.contains("551")
+                || message.contains("553");
+    }
+
+    private String safeMessage(Exception exception) {
+        String message = exception.getMessage();
+        return message == null ? "unknown_error" : message;
     }
 }

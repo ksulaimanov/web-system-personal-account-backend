@@ -1,11 +1,12 @@
 package kg.nurtelecom.web_system_personal_account.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
-import kg.nurtelecom.web_system_personal_account.common.exception.NotificationErrorCode;
-import kg.nurtelecom.web_system_personal_account.common.exception.NotificationException;
-import kg.nurtelecom.web_system_personal_account.common.exception.RedisUnavailableException;
-import kg.nurtelecom.web_system_personal_account.common.exception.UserNotFoundException;
+import kg.nurtelecom.web_system_personal_account.auth.enums.AuthReason;
+import kg.nurtelecom.web_system_personal_account.auth.enums.AuthStatus;
+import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
+import kg.nurtelecom.web_system_personal_account.common.exception.*;
 import kg.nurtelecom.web_system_personal_account.dto.ErrorResponse;
+import lombok.extern.log4j.Log4j2;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -23,9 +24,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 @RestControllerAdvice
+@Log4j2
 public class GlobalExceptionHandler {
-
-    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     private String getTraceId() {
         String traceIdValue = MDC.get("traceId");
@@ -268,6 +268,16 @@ public class GlobalExceptionHandler {
                 ErrorCode.NOT_FOUND,
                 message,
                 null
+        );
+    }
+
+    @ExceptionHandler(InvalidPhoneException.class)
+    public ResponseEntity<AuthResult> handleInvalidPhone() {
+        return ResponseEntity.badRequest().body(
+                AuthResult.builder()
+                        .status(AuthStatus.FAILED)
+                        .reason(AuthReason.NOT_NURTELECOM_CODE)
+                        .build()
         );
     }
 }

@@ -44,10 +44,13 @@ public class SessionService {
         if (sessionId == null || sessionId.isBlank()) {
             return;
         }
-        invalidateSession(sessionId);
+        storage.find(sessionId).ifPresent(session -> {
+            storage.delete(sessionId);
+            storage.clearCurrentSessionForUserIfMatch(session.getUserId(), sessionId);
+        });
     }
 
     private void terminatePreviousSessionForUser(UUID userId) {
-        storage.getCurrentSessionIdForUser(userId).ifPresent(storage::delete);
+        storage.getCurrentSessionIdForUser(userId).ifPresent(sessionId -> storage.delete(sessionId));
     }
 }

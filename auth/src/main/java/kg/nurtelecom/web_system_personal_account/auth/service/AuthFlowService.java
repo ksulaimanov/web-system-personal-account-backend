@@ -71,7 +71,18 @@ public class AuthFlowService {
                     .build();
         }
 
-        otpService.generateEmailOtp(normalizedPhone, email);
+        email = email.trim().toLowerCase();
+
+        AuthUserEntity emailOwner = userService.findUserByEmail(email).orElse(null);
+
+        if (emailOwner != null && !emailOwner.getPhone().equals(normalizedPhone)) {
+            return AuthResult.builder()
+                    .status(AuthStatus.FAILED)
+                    .reason(AuthReason.EMAIL_ALREADY_USED)
+                    .build();
+        }
+
+        otpService.generateOtp(email, AuthChannel.EMAIL);
 
         return AuthResult.builder()
                 .status(AuthStatus.NEED_OTP)
@@ -114,7 +125,6 @@ public class AuthFlowService {
         OtpValidationResult validation = otpService.validateOtp(normalizedPhone, channel, otp);
 
         if (!validation.isSuccess()) {
-
             return AuthResult.builder()
                     .status(AuthStatus.FAILED)
                     .reason(validation.getReason())
@@ -124,13 +134,16 @@ public class AuthFlowService {
         AuthUserEntity userEntity = userService.findUserByPhone(normalizedPhone).orElse(null);
 
         if (userEntity == null) {
-            if (channel == AuthChannel.EMAIL && (email == null || email.isBlank())) {
-                return AuthResult.builder()
-                        .status(AuthStatus.FAILED)
-                        .reason(AuthReason.EMAIL_REQUIRED)
-                        .build();
-            }
+            if (channel == AuthChannel.EMAIL) {
+                if (email == null || email.isBlank()) {
+                    return AuthResult.builder()
+                            .status(AuthStatus.FAILED)
+                            .reason(AuthReason.EMAIL_REQUIRED)
+                            .build();
+                }
 
+                email = email.trim().toLowerCase();
+            }
             userEntity = userService.createUser(normalizedPhone, email);
         }
 

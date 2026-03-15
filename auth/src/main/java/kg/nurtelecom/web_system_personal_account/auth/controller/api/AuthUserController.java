@@ -42,7 +42,7 @@ public class AuthUserController {
     ) {
         AuthResult result = authFlowService.sendOtpToEmail(request.phone(), request.email());
 
-        if (result.getStatus() == AuthStatus.NEED_EMAIL) {
+        if (result.getStatus() == AuthStatus.NEED_OTP) {
             return ResponseEntity.ok(result);
         }
 

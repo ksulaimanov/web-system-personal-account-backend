@@ -1,6 +1,8 @@
 package kg.nurtelecom.web_system_personal_account.auth.notification;
 
 import jakarta.mail.internet.InternetAddress;
+import kg.nurtelecom.web_system_personal_account.common.exception.NotificationErrorCode;
+import kg.nurtelecom.web_system_personal_account.common.exception.NotificationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -26,9 +28,13 @@ public class EmailOtpSender implements OtpSender {
     private final String from;
     private final String subject;
 
-    public EmailOtpSender(JavaMailSender mailSender,
-                          @Value("${notification.email.from}") String from,
-                          @Value("${notification.email.subject}") String subject) {
+    public EmailOtpSender(
+            JavaMailSender mailSender,
+            @Value("${notification.email.from:${SMTP_FROM:${SMTP_USERNAME:no-reply@example.com}}}")
+            String from,
+            @Value("${notification.email.subject:${SMTP_OTP_SUBJECT:Your OTP code}}")
+            String subject
+    ) {
         this.mailSender = mailSender;
         this.from = from;
         this.subject = subject;
@@ -41,81 +47,130 @@ public class EmailOtpSender implements OtpSender {
 
     @Override
     public SendResult sendOtp(String destination, String otp, Map<String, Object> meta) {
-        String traceId = resolveTraceId(meta);
+        String traceId = this.resolveTraceId(meta);
         String maskedEmail = DestinationMasker.maskEmail(destination);
 
-        if (!isValidEmail(destination)) {
+        if (!this.isValidEmail(destination)) {
             log.warn(
-                    "email_otp_send result=FAILED_PERMANENT error_code=delivery_failed destination={} traceId={} message=invalid_email",
+                    "traceId={} channel={} destination={} status=failed errorCode={}",
+                    traceId,
+                    this.getChannel(),
                     maskedEmail,
+                    NotificationErrorCode.INVALID_DESTINATION.name().toLowerCase()
+            );
+
+            throw new NotificationException(
+                    NotificationErrorCode.INVALID_DESTINATION,
+                    "Invalid email destination",
                     traceId
             );
-            return SendResult.FAILED_PERMANENT;
         }
 
         try {
             SimpleMailMessage message = new SimpleMailMessage();
-            message.setFrom(from);
+            message.setFrom(this.from);
             message.setTo(destination);
-            message.setSubject(subject);
-            message.setText(buildBody(otp));
+            message.setSubject(this.subject);
+            message.setText(this.buildBody(otp));
 
-            mailSender.send(message);
+            this.mailSender.send(message);
 
             log.info(
-                    "email_otp_send result=SENT channel={} destination={} traceId={}",
-                    getChannel(),
+                    "traceId={} channel={} destination={} status={}",
+                    traceId,
+                    this.getChannel(),
                     maskedEmail,
-                    traceId
+                    SendResult.SENT
             );
+
             return SendResult.SENT;
         } catch (MailParseException | MailPreparationException exception) {
             log.warn(
-                    "email_otp_send result=FAILED_PERMANENT error_code=delivery_failed destination={} traceId={} error_class={} error_message={}",
-                    maskedEmail,
+                    "traceId={} channel={} destination={} status=failed errorCode={} errorClass={} errorMessage={}",
                     traceId,
+                    this.getChannel(),
+                    maskedEmail,
+                    NotificationErrorCode.DELIVERY_FAILED.name().toLowerCase(),
                     exception.getClass().getSimpleName(),
-                    safeMessage(exception)
+                    this.safeMessage(exception)
             );
-            return SendResult.FAILED_PERMANENT;
+
+            throw new NotificationException(
+                    NotificationErrorCode.DELIVERY_FAILED,
+                    "Email delivery failed",
+                    traceId,
+                    exception
+            );
         } catch (MailAuthenticationException exception) {
             log.warn(
-                    "email_otp_send result=FAILED_TEMPORARY error_code=temporarily_unavailable destination={} traceId={} error_class={} error_message={}",
-                    maskedEmail,
+                    "traceId={} channel={} destination={} status=failed errorCode={} errorClass={} errorMessage={}",
                     traceId,
+                    this.getChannel(),
+                    maskedEmail,
+                    NotificationErrorCode.TEMPORARILY_UNAVAILABLE.name().toLowerCase(),
                     exception.getClass().getSimpleName(),
-                    safeMessage(exception)
+                    this.safeMessage(exception)
             );
-            return SendResult.FAILED_TEMPORARY;
+
+            throw new NotificationException(
+                    NotificationErrorCode.TEMPORARILY_UNAVAILABLE,
+                    "Notification service temporarily unavailable",
+                    traceId,
+                    exception
+            );
         } catch (MailSendException exception) {
-            if (looksPermanent(exception)) {
+            if (this.looksPermanent(exception)) {
                 log.warn(
-                        "email_otp_send result=FAILED_PERMANENT error_code=delivery_failed destination={} traceId={} error_class={} error_message={}",
-                        maskedEmail,
+                        "traceId={} channel={} destination={} status=failed errorCode={} errorClass={} errorMessage={}",
                         traceId,
+                        this.getChannel(),
+                        maskedEmail,
+                        NotificationErrorCode.DELIVERY_FAILED.name().toLowerCase(),
                         exception.getClass().getSimpleName(),
-                        safeMessage(exception)
+                        this.safeMessage(exception)
                 );
-                return SendResult.FAILED_PERMANENT;
+
+                throw new NotificationException(
+                        NotificationErrorCode.DELIVERY_FAILED,
+                        "Email delivery failed",
+                        traceId,
+                        exception
+                );
             }
 
             log.warn(
-                    "email_otp_send result=FAILED_TEMPORARY error_code=temporarily_unavailable destination={} traceId={} error_class={} error_message={}",
-                    maskedEmail,
+                    "traceId={} channel={} destination={} status=failed errorCode={} errorClass={} errorMessage={}",
                     traceId,
+                    this.getChannel(),
+                    maskedEmail,
+                    NotificationErrorCode.TEMPORARILY_UNAVAILABLE.name().toLowerCase(),
                     exception.getClass().getSimpleName(),
-                    safeMessage(exception)
+                    this.safeMessage(exception)
             );
-            return SendResult.FAILED_TEMPORARY;
+
+            throw new NotificationException(
+                    NotificationErrorCode.TEMPORARILY_UNAVAILABLE,
+                    "Notification service temporarily unavailable",
+                    traceId,
+                    exception
+            );
         } catch (MailException exception) {
             log.warn(
-                    "email_otp_send result=FAILED_TEMPORARY error_code=temporarily_unavailable destination={} traceId={} error_class={} error_message={}",
-                    maskedEmail,
+                    "traceId={} channel={} destination={} status=failed errorCode={} errorClass={} errorMessage={}",
                     traceId,
+                    this.getChannel(),
+                    maskedEmail,
+                    NotificationErrorCode.TEMPORARILY_UNAVAILABLE.name().toLowerCase(),
                     exception.getClass().getSimpleName(),
-                    safeMessage(exception)
+                    this.safeMessage(exception)
             );
-            return SendResult.FAILED_TEMPORARY;
+
+            throw new NotificationException(
+                    NotificationErrorCode.TEMPORARILY_UNAVAILABLE,
+                    "Notification service temporarily unavailable",
+                    traceId,
+                    exception
+            );
         }
     }
 
@@ -154,7 +209,8 @@ public class EmailOtpSender implements OtpSender {
     }
 
     private boolean looksPermanent(MailSendException exception) {
-        String message = safeMessage(exception).toLowerCase();
+        String message = this.safeMessage(exception).toLowerCase();
+
         return message.contains("invalid")
                 || message.contains("recipient address rejected")
                 || message.contains("550")
@@ -164,6 +220,9 @@ public class EmailOtpSender implements OtpSender {
 
     private String safeMessage(Exception exception) {
         String message = exception.getMessage();
-        return message == null ? "unknown_error" : message;
+        if (message == null || message.isBlank()) {
+            return "unknown_error";
+        }
+        return message;
     }
 }

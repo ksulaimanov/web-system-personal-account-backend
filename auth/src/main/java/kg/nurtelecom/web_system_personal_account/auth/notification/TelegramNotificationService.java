@@ -4,35 +4,39 @@ import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserTelegramEntity;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
 import kg.nurtelecom.web_system_personal_account.auth.telegram.TelegramLinkService;
+import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
+@ConditionalOnBean(TelegramClient.class)
 public class TelegramNotificationService implements NotificationService {
 
+    private static final Logger log = LoggerFactory.getLogger(TelegramNotificationService.class);
     private final TelegramClient telegramClient;
     private final TelegramLinkService telegramService;
 
     @Override
     public void sendOtp(String phone, AuthChannel channel, String code) {
-
         if (channel != AuthChannel.TELEGRAM) {
             return;
         }
 
-        Optional<AuthUserEntity> userEntity = telegramService.findUserByPhone(phone);
-
+        Optional<AuthUserEntity> userEntity = this.telegramService.findUserByPhone(phone);
         if (userEntity.isEmpty()) {
             return;
         }
 
-        Optional<AuthUserTelegramEntity> telegramEntity = telegramService.findUserById(userEntity.get().getId());
+        Optional<AuthUserTelegramEntity> telegramEntity =
+                this.telegramService.findUserById(userEntity.get().getId());
 
         if (telegramEntity.isEmpty()) {
             return;
@@ -46,11 +50,11 @@ public class TelegramNotificationService implements NotificationService {
                         + "\nНажав на код, вы скопируете его \uD83D\uDCDD")
                 .parseMode("HTML")
                 .build();
-        try {
-            telegramClient.execute(reply);
-        } catch (TelegramApiException e) {
-            e.printStackTrace();
-        }
 
+        try {
+            this.telegramClient.execute(reply);
+        } catch (TelegramApiException exception) {
+            log.warn("telegram otp send failed for chatId={}", chatId, exception);
+        }
     }
 }

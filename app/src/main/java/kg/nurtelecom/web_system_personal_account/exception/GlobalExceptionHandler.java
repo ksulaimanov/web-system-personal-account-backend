@@ -1,6 +1,8 @@
 package kg.nurtelecom.web_system_personal_account.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import kg.nurtelecom.web_system_personal_account.common.exception.NotificationErrorCode;
+import kg.nurtelecom.web_system_personal_account.common.exception.NotificationException;
 import kg.nurtelecom.web_system_personal_account.common.exception.RedisUnavailableException;
 import kg.nurtelecom.web_system_personal_account.common.exception.UserNotFoundException;
 import kg.nurtelecom.web_system_personal_account.dto.ErrorResponse;
@@ -17,9 +19,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.NoHandlerFoundException;
 
-import java.util.List;
 import java.util.ArrayList;
-import java.util.Map;
+import java.util.List;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -38,66 +39,180 @@ public class GlobalExceptionHandler {
         return errorCode.name().toLowerCase();
     }
 
-    private void logError(HttpServletRequest request, int statusCode, ErrorCode errorCode,
-                          String message, Throwable throwable) {
-        String logMessage = "traceId=" + getTraceId()
-                + " method=" + request.getMethod()
-                + " uri=" + request.getRequestURI()
-                + " status=" + statusCode
-                + " code=" + codeString(errorCode)
-                + " message=" + message;
-
-        if (errorCode == ErrorCode.INTERNAL_ERROR && throwable != null) {
-            log.error(logMessage, throwable);
-        } else if (errorCode == ErrorCode.VALIDATION_ERROR) {
-            log.debug(logMessage);
-        } else {
-            log.warn(logMessage);
+    private void logError(
+            HttpServletRequest request,
+            int statusCode,
+            ErrorCode errorCode,
+            String message,
+            Throwable throwable
+    ) {
+        if (throwable == null) {
+            log.warn(
+                    "traceId={} method={} uri={} status={} code={} message={}",
+                    this.getTraceId(),
+                    request.getMethod(),
+                    request.getRequestURI(),
+                    statusCode,
+                    this.codeString(errorCode),
+                    message
+            );
+            return;
         }
-    }
-    private ErrorResponse buildErrorResponse(ErrorCode code, String message) {
-        return new ErrorResponse(codeString(code), message, getTraceId());
+
+        if (errorCode == ErrorCode.INTERNAL_ERROR) {
+            log.error(
+                    "traceId={} method={} uri={} status={} code={} message={}",
+                    this.getTraceId(),
+                    request.getMethod(),
+                    request.getRequestURI(),
+                    statusCode,
+                    this.codeString(errorCode),
+                    message,
+                    throwable
+            );
+            return;
+        }
+
+        log.warn(
+                "traceId={} method={} uri={} status={} code={} message={}",
+                this.getTraceId(),
+                request.getMethod(),
+                request.getRequestURI(),
+                statusCode,
+                this.codeString(errorCode),
+                message,
+                throwable
+        );
     }
 
-    private ResponseEntity<ErrorResponse> respond(HttpServletRequest request, HttpStatus status,
-                                                  ErrorCode code, String message, Throwable t) {
-        ErrorResponse body = buildErrorResponse(code, message);
-        logError(request, status.value(), code, message, t);
+    private ErrorResponse buildErrorResponse(ErrorCode code, String message) {
+        return new ErrorResponse(this.codeString(code), message, this.getTraceId());
+    }
+
+    private ResponseEntity<ErrorResponse> respond(
+            HttpServletRequest request,
+            HttpStatus status,
+            ErrorCode code,
+            String message,
+            Throwable throwable
+    ) {
+        ErrorResponse body = this.buildErrorResponse(code, message);
+        this.logError(request, status.value(), code, message, throwable);
         return ResponseEntity.status(status).body(body);
     }
 
+    @ExceptionHandler(NotificationException.class)
+    public ResponseEntity<ErrorResponse> handleNotificationException(
+            NotificationException exception,
+            HttpServletRequest request
+    ) {
+        NotificationErrorCode notificationErrorCode = exception.getErrorCode();
+
+        if (notificationErrorCode == NotificationErrorCode.TEMPORARILY_UNAVAILABLE) {
+            return this.respond(
+                    request,
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    ErrorCode.SERVICE_UNAVAILABLE,
+                    "Сервис временно недоступен",
+                    exception
+            );
+        }
+
+        if (notificationErrorCode == NotificationErrorCode.INVALID_DESTINATION) {
+            return this.respond(
+                    request,
+                    HttpStatus.BAD_REQUEST,
+                    ErrorCode.BAD_REQUEST,
+                    "Некорректный адрес получателя",
+                    exception
+            );
+        }
+
+        if (notificationErrorCode == NotificationErrorCode.UNSUPPORTED_CHANNEL) {
+            return this.respond(
+                    request,
+                    HttpStatus.BAD_REQUEST,
+                    ErrorCode.BAD_REQUEST,
+                    "Неподдерживаемый канал отправки",
+                    exception
+            );
+        }
+
+        return this.respond(
+                request,
+                HttpStatus.BAD_REQUEST,
+                ErrorCode.BAD_REQUEST,
+                "Ошибка отправки уведомления",
+                exception
+        );
+    }
+
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleInternalError(Exception ex, HttpServletRequest request) {
-        return respond(request, HttpStatus.INTERNAL_SERVER_ERROR, ErrorCode.INTERNAL_ERROR,
-                "Внутренняя ошибка сервера", ex);
+    public ResponseEntity<ErrorResponse> handleInternalError(
+            Exception exception,
+            HttpServletRequest request
+    ) {
+        return this.respond(
+                request,
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                ErrorCode.INTERNAL_ERROR,
+                "Внутренняя ошибка сервера",
+                exception
+        );
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException exception,
-                                                               HttpServletRequest request) {
+    public ResponseEntity<ErrorResponse> handleIllegalArgument(
+            IllegalArgumentException exception,
+            HttpServletRequest request
+    ) {
         String message = exception.getMessage();
-        if (message == null) {
+        if (message == null || message.isBlank()) {
             message = "Некорректный запрос";
         }
-        return respond(request, HttpStatus.BAD_REQUEST, ErrorCode.BAD_REQUEST, message, null);
+
+        return this.respond(
+                request,
+                HttpStatus.BAD_REQUEST,
+                ErrorCode.BAD_REQUEST,
+                message,
+                null
+        );
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ErrorResponse> handleBadJson(HttpMessageNotReadableException exception,
-                                                       HttpServletRequest request) {
-        return respond(request, HttpStatus.BAD_REQUEST, ErrorCode.BAD_REQUEST,
-                "Некорректное тело запроса", null);
+    public ResponseEntity<ErrorResponse> handleBadJson(
+            HttpMessageNotReadableException exception,
+            HttpServletRequest request
+    ) {
+        return this.respond(
+                request,
+                HttpStatus.BAD_REQUEST,
+                ErrorCode.BAD_REQUEST,
+                "Некорректное тело запроса",
+                null
+        );
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException exception,
-                                                          HttpServletRequest request) {
-        String message = buildValidationErrorMessage(exception.getBindingResult());
-        return respond(request, HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_ERROR, message, null);
+    public ResponseEntity<ErrorResponse> handleValidation(
+            MethodArgumentNotValidException exception,
+            HttpServletRequest request
+    ) {
+        String message = this.buildValidationErrorMessage(exception.getBindingResult());
+
+        return this.respond(
+                request,
+                HttpStatus.BAD_REQUEST,
+                ErrorCode.VALIDATION_ERROR,
+                message,
+                null
+        );
     }
 
     private String buildValidationErrorMessage(BindingResult bindingResult) {
         List<String> messages = new ArrayList<>();
+
         for (FieldError fieldError : bindingResult.getFieldErrors()) {
             messages.add(fieldError.getField() + ": " + fieldError.getDefaultMessage());
         }
@@ -105,31 +220,54 @@ public class GlobalExceptionHandler {
         if (messages.isEmpty()) {
             return "Ошибка валидации";
         }
+
         return String.join("; ", messages);
     }
 
     @ExceptionHandler(NoHandlerFoundException.class)
-    public ResponseEntity<ErrorResponse> handleNotFound(NoHandlerFoundException exception,
-                                                        HttpServletRequest request) {
-        return respond(request, HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Ресурс не найден", null);
+    public ResponseEntity<ErrorResponse> handleNotFound(
+            NoHandlerFoundException exception,
+            HttpServletRequest request
+    ) {
+        return this.respond(
+                request,
+                HttpStatus.NOT_FOUND,
+                ErrorCode.NOT_FOUND,
+                "Ресурс не найден",
+                null
+        );
     }
 
     @ExceptionHandler(RedisUnavailableException.class)
-    public ResponseEntity<Map<String, String>> redisUnavailable() {
-        Map<String, String> body = Map.of(
-                "code", "temporarily_unavailable"
+    public ResponseEntity<ErrorResponse> handleRedisUnavailable(
+            RedisUnavailableException exception,
+            HttpServletRequest request
+    ) {
+        return this.respond(
+                request,
+                HttpStatus.SERVICE_UNAVAILABLE,
+                ErrorCode.SERVICE_UNAVAILABLE,
+                "Сервис временно недоступен",
+                exception
         );
-
-        return ResponseEntity
-                .status(HttpStatus.SERVICE_UNAVAILABLE)
-                .body(body);
     }
 
     @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<String> handleUserNotFound(UserNotFoundException ex) {
+    public ResponseEntity<ErrorResponse> handleUserNotFound(
+            UserNotFoundException exception,
+            HttpServletRequest request
+    ) {
+        String message = exception.getMessage();
+        if (message == null || message.isBlank()) {
+            message = "Пользователь не найден";
+        }
 
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body(ex.getMessage());
+        return this.respond(
+                request,
+                HttpStatus.NOT_FOUND,
+                ErrorCode.NOT_FOUND,
+                message,
+                null
+        );
     }
 }

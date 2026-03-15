@@ -71,7 +71,7 @@ public class AuthFlowService {
                     .build();
         }
 
-        otpService.generateOtp(normalizedPhone, AuthChannel.EMAIL);
+        otpService.generateEmailOtp(normalizedPhone, email);
 
         return AuthResult.builder()
                 .status(AuthStatus.NEED_OTP)

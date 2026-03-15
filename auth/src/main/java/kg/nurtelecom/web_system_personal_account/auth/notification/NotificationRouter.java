@@ -1,14 +1,16 @@
 package kg.nurtelecom.web_system_personal_account.auth.notification;
 
+import kg.nurtelecom.web_system_personal_account.common.exception.NotificationErrorCode;
+import kg.nurtelecom.web_system_personal_account.common.exception.NotificationException;
 import org.slf4j.MDC;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-@Service
-public class NotificationRouter implements NotificationService {
+@Component
+public class NotificationRouter {
 
     private final Map<NotificationChannel, OtpSender> senders;
 
@@ -20,49 +22,23 @@ public class NotificationRouter implements NotificationService {
                 ));
     }
 
-    @Override
-    public void sendOtp(String phone, String channel, String code) {
-        this.sendOtp(channel, phone, code, Map.of());
-    }
-
-    @Override
     public SendResult sendOtp(
-            String channel,
+            NotificationChannel channel,
             String destination,
             String otp,
             Map<String, Object> meta
     ) {
-        NotificationChannel notificationChannel = this.resolveChannel(channel);
-        OtpSender otpSender = this.senders.get(notificationChannel);
+        if (channel == null) {
+            throw this.buildUnsupportedChannelException("null", meta);
+        }
+
+        OtpSender otpSender = this.senders.get(channel);
 
         if (otpSender == null) {
-            throw this.buildUnsupportedChannelException(channel, meta);
+            throw this.buildUnsupportedChannelException(channel.name(), meta);
         }
 
         return otpSender.sendOtp(destination, otp, meta);
-    }
-
-    private NotificationChannel resolveChannel(String channel) {
-        String traceId = this.resolveTraceId(null);
-
-        if (channel == null || channel.isBlank()) {
-            throw new NotificationException(
-                    NotificationErrorCode.UNSUPPORTED_CHANNEL,
-                    "Notification channel is blank",
-                    traceId
-            );
-        }
-
-        try {
-            return NotificationChannel.valueOf(channel.trim().toUpperCase());
-        } catch (IllegalArgumentException exception) {
-            throw new NotificationException(
-                    NotificationErrorCode.UNSUPPORTED_CHANNEL,
-                    "Unsupported notification channel: " + channel,
-                    traceId,
-                    exception
-            );
-        }
     }
 
     private NotificationException buildUnsupportedChannelException(
@@ -70,6 +46,7 @@ public class NotificationRouter implements NotificationService {
             Map<String, Object> meta
     ) {
         String traceId = this.resolveTraceId(meta);
+
         return new NotificationException(
                 NotificationErrorCode.UNSUPPORTED_CHANNEL,
                 "Unsupported notification channel: " + channel,

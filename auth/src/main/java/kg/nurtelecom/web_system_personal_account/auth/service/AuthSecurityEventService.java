@@ -23,7 +23,8 @@ public class AuthSecurityEventService {
         boolean success,
         String failReason,
         String ip,
-        String userAgent
+        String userAgent,
+        Map<String, Object> meta
         ) {
 
         AuthSecurityEventEntity event = new AuthSecurityEventEntity();
@@ -33,11 +34,12 @@ public class AuthSecurityEventService {
         event.setAuthMethod(authMethod);
         event.setSuccess(success);
         event.setFailReason(failReason);
-        event.setMeta(Map.of(
-                "ip", ip,
-                "userAgent", userAgent
-        ));        event.setIpAddress(ip);
+        event.setIpAddress(ip);
         event.setUserAgent(userAgent);
+
+        event.setMeta(meta);
+        event.setIpAddress(ip);
+
 
         repository.save(event);
     }

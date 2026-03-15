@@ -11,6 +11,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
+import java.util.Map;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -114,17 +117,22 @@ public class AuthFlowService {
         String normalizedPhone = requireNormalizedPhone(phone);
 
         OtpValidationResult validation = otpService.validateOtp(normalizedPhone, channel, otp);
+        AuthUserEntity userEntity = userService
+                .findUserByPhone(normalizedPhone)
+                .orElse(null);
 
         if (!validation.isSuccess()) {
 
+
             audit(
-                    null,
+                    userEntity,
                     AuthEventType.OTP_FAILED,
                     method,
                     false,
                     validation.getReason(),
                     ip,
-                    userAgent
+                    userAgent,
+                    Map.of("channel", channel.name())
             );
 
             return AuthResult.builder()
@@ -133,7 +141,7 @@ public class AuthFlowService {
                     .build();
         }
 
-        AuthUserEntity userEntity = userService.findUserByPhone(normalizedPhone).orElse(null);
+
 
         if (userEntity == null) {
             if (channel == AuthChannel.EMAIL) {
@@ -161,7 +169,11 @@ public class AuthFlowService {
                 true,
                 null,
                 ip,
-                userAgent
+                userAgent,
+                Map.of(
+                        "session_id", sessionId,
+                        "channel", channel.name()
+                )
         );
 
         return AuthResult.builder()
@@ -206,7 +218,8 @@ public class AuthFlowService {
                     false,
                     AuthReason.INVALID_PASSWORD,
                     ip,
-                    userAgent
+                    userAgent,
+                    null
             );
 
             return AuthResult.builder()
@@ -222,7 +235,8 @@ public class AuthFlowService {
                 true,
                 null,
                 ip,
-                userAgent
+                userAgent,
+                null
         );
 
         return AuthResult.builder()
@@ -246,7 +260,8 @@ public class AuthFlowService {
                     false,
                     AuthReason.INVALID_PASSWORD,
                     ip,
-                    userAgent
+                    userAgent,
+                    null
             );
 
             return AuthResult.builder()
@@ -264,7 +279,8 @@ public class AuthFlowService {
                 true,
                 null,
                 ip,
-                userAgent
+                userAgent,
+                Map.of("session_id", sessionId)
         );
 
         return AuthResult.builder()
@@ -291,7 +307,8 @@ public class AuthFlowService {
             boolean success,
             AuthReason reason,
             String ip,
-            String userAgent
+            String userAgent,
+            Map<String, Object> meta
     ) {
         try {
             eventService.logEvent(
@@ -301,8 +318,8 @@ public class AuthFlowService {
                     success,
                     reason != null ? reason.name() : null,
                     ip,
-                    userAgent
-            );
+                    userAgent,
+                    meta == null ? Collections.emptyMap() : meta            );
         } catch (Exception e) {
             log.error("Audit failed", e);
         }

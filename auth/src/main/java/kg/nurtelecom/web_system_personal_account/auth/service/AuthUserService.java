@@ -24,10 +24,14 @@ public class AuthUserService {
                 .orElseThrow(() -> new UserNotFoundException(phone));
     }
 
+    public Optional<AuthUserEntity> findUserByEmail(String email) {
+        return repository.findByEmail(email);
+    }
+
     public AuthUserEntity createUser(String phone, String email) {
         AuthUserEntity authUserEntity = new AuthUserEntity();
         authUserEntity.setPhone(phone);
-        authUserEntity.setEmail(email);
+        authUserEntity.setEmail(email.trim().toLowerCase());
 
         repository.save(authUserEntity);
         return authUserEntity;

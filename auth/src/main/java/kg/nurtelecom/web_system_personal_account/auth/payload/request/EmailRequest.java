@@ -6,6 +6,9 @@ import jakarta.validation.constraints.NotBlank;
 public record EmailRequest(
 
         @NotBlank
+        String phone,
+
+        @NotBlank
         @Email
         String email
 

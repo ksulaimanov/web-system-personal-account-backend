@@ -19,9 +19,12 @@ public class SessionService {
     private final SessionStorage storage;
 
     public String createSession(UUID userId, String phone) {
+        terminatePreviousSessionForUser(userId);
+
         String sessionId = UUID.randomUUID().toString();
         SessionEntry entry = new SessionEntry(userId, phone, System.currentTimeMillis());
         storage.save(sessionId, entry, sessionTtlSeconds);
+        storage.setCurrentSessionForUser(userId, sessionId, sessionTtlSeconds);
         return sessionId;
     }
 
@@ -42,5 +45,9 @@ public class SessionService {
             return;
         }
         invalidateSession(sessionId);
+    }
+
+    private void terminatePreviousSessionForUser(UUID userId) {
+        storage.getCurrentSessionIdForUser(userId).ifPresent(storage::delete);
     }
 }

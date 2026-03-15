@@ -32,14 +32,6 @@ public class SessionService {
         return storage.find(sessionId);
     }
 
-    public boolean validateSession(String sessionId) {
-        return getSession(sessionId).isPresent();
-    }
-
-    public void invalidateSession(String sessionId) {
-        storage.delete(sessionId);
-    }
-
     public void logout(String sessionId) {
         if (sessionId == null || sessionId.isBlank()) {
             return;

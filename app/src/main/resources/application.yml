@@ -29,10 +29,21 @@ spring:
       timeout: 2s
       connect-timeout: 2s
 
-app:
+telegram:
   bot:
     api: ${TELEGRAM_BOT_API}
 
+
+mail:
+  host: ${SMTP_HOST:}
+  port: ${SMTP_PORT:587}
+  username: ${SMTP_USERNAME:}
+  password: ${SMTP_PASSWORD:}
+  subject: ${SMTP_TITLE}
+  properties:
+    mail.smtp.connection_timeout: ${SMTP_CONNECTION_TIMEOUT_MS:5000}
+    mail.smtp.timeout: ${SMTP_TIMEOUT_MS:5000}
+    mail.smtp.write_timeout: ${SMTP_WRITE_TIMEOUT_MS:5000}
 
 otp:
   ttl: ${OTP_TTL_SECONDS}

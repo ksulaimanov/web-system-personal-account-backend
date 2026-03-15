@@ -1,4 +1,4 @@
-package kg.nurtelecom.web_system_personal_account.auth.notification;
+package kg.nurtelecom.web_system_personal_account.common.exception;
 
 public class NotificationException extends RuntimeException {
 

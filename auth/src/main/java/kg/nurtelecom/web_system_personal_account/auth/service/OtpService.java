@@ -1,7 +1,7 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
-import kg.nurtelecom.web_system_personal_account.auth.notification.NotificationService;
+import kg.nurtelecom.web_system_personal_account.auth.notification.NotificationDispatcher;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.OtpValidationResult;
 import kg.nurtelecom.web_system_personal_account.auth.redis.model.OtpEntry;
 import kg.nurtelecom.web_system_personal_account.auth.storage.OtpStorage;
@@ -16,7 +16,7 @@ import java.util.Random;
 public class OtpService {
 
     private final OtpStorage otpStorage;
-    private final NotificationService notificationService;
+    private final NotificationDispatcher notificationDispatcher;
 
     public void generateOtp(String phone, AuthChannel channel) {
         String code = buildOtp();
@@ -27,7 +27,7 @@ public class OtpService {
                 0
         );
         otpStorage.saveOtp(phone, channel, otpEntry);
-        notificationService.sendOtp(phone, channel, code);
+        notificationDispatcher.sendOtp(phone, channel, code);
     }
 
     public OtpValidationResult validateOtp(String phone, AuthChannel channel, String code) {

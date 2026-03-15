@@ -1,73 +1,37 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
-import kg.nurtelecom.web_system_personal_account.auth.notification.NotificationChannel;
-import kg.nurtelecom.web_system_personal_account.auth.notification.NotificationRouter;
-import kg.nurtelecom.web_system_personal_account.auth.notification.NotificationService;
+import kg.nurtelecom.web_system_personal_account.auth.notification.NotificationDispatcher;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.OtpValidationResult;
 import kg.nurtelecom.web_system_personal_account.auth.redis.model.OtpEntry;
 import kg.nurtelecom.web_system_personal_account.auth.storage.OtpStorage;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 
 @Service
+@RequiredArgsConstructor
 public class OtpService {
 
     private final OtpStorage otpStorage;
-    private final NotificationService notificationService;
-    private final NotificationRouter notificationRouter;
-    private final Random random;
-
-    public OtpService(
-            OtpStorage otpStorage,
-            NotificationService notificationService,
-            NotificationRouter notificationRouter
-    ) {
-        this.otpStorage = otpStorage;
-        this.notificationService = notificationService;
-        this.notificationRouter = notificationRouter;
-        this.random = new Random();
-    }
+    private final NotificationDispatcher notificationDispatcher;
 
     public void generateOtp(String phone, AuthChannel channel) {
-        String code = this.buildOtp();
-
+        String code = buildOtp();
         OtpEntry otpEntry = new OtpEntry(
                 code,
                 0,
                 System.currentTimeMillis(),
                 0
         );
-
-        this.otpStorage.saveOtp(phone, channel, otpEntry);
-        this.notificationService.sendOtp(phone, channel, code);
-    }
-
-    public void generateEmailOtp(String phone, String email) {
-        String code = this.buildOtp();
-
-        OtpEntry otpEntry = new OtpEntry(
-                code,
-                0,
-                System.currentTimeMillis(),
-                0
-        );
-
-        this.otpStorage.saveOtp(phone, AuthChannel.EMAIL, otpEntry);
-
-        this.notificationRouter.sendOtp(
-                NotificationChannel.EMAIL,
-                email,
-                code,
-                Map.of()
-        );
+        otpStorage.saveOtp(phone, channel, otpEntry);
+        notificationDispatcher.sendOtp(phone, channel, code);
     }
 
     public OtpValidationResult validateOtp(String phone, AuthChannel channel, String code) {
-        Optional<OtpEntry> savedOtp = this.otpStorage.getOtp(phone, channel);
+        Optional<OtpEntry> savedOtp = otpStorage.getOtp(phone, channel);
 
         if (savedOtp.isEmpty()) {
             return OtpValidationResult.expired();
@@ -75,24 +39,24 @@ public class OtpService {
 
         OtpEntry entry = savedOtp.get();
 
-        OtpValidationResult blockedResult = this.checkBlocked(entry);
+        OtpValidationResult blockedResult = checkBlocked(entry);
         if (blockedResult != null) {
             return blockedResult;
         }
 
-        if (!this.isCodeValid(entry, code)) {
-            return this.handleInvalidCode(phone, channel, entry);
+        if (!isCodeValid(entry, code)) {
+            return handleInvalidCode(phone, channel, entry);
         }
 
-        return this.handleSuccess(phone, channel);
+        return handleSuccess(phone, channel);
     }
 
     public void deleteOtp(String phone, AuthChannel channel) {
-        this.otpStorage.deleteOtp(phone, channel);
+        otpStorage.deleteOtp(phone, channel);
     }
 
     public String buildOtp() {
-        return String.format("%06d", this.random.nextInt(1_000_000));
+        return String.format("%06d", new Random().nextInt(999999));
     }
 
     private OtpValidationResult checkBlocked(OtpEntry entry) {
@@ -117,13 +81,13 @@ public class OtpService {
     ) {
         entry.setAttempts(entry.getAttempts() + 1);
 
-        long blockSeconds = this.calculateBlockTime(entry.getAttempts());
+        long blockSeconds = calculateBlockTime(entry.getAttempts());
 
         if (blockSeconds > 0) {
             entry.setBlockedUntil(System.currentTimeMillis() + blockSeconds * 1000);
         }
 
-        this.otpStorage.saveOtp(phone, channel, entry);
+        otpStorage.saveOtp(phone, channel, entry);
 
         if (blockSeconds > 0) {
             return OtpValidationResult.blocked(blockSeconds);
@@ -149,7 +113,7 @@ public class OtpService {
     }
 
     private OtpValidationResult handleSuccess(String phone, AuthChannel channel) {
-        this.deleteOtp(phone, channel);
+        deleteOtp(phone, channel);
         return OtpValidationResult.success();
     }
 }

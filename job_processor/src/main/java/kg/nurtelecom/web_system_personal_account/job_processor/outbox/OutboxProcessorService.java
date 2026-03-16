@@ -175,8 +175,7 @@ public class OutboxProcessorService {
             message = processingError.getClass().getSimpleName();
         }
         if (message.length() > MAX_LAST_ERROR_LENGTH) {
-            return message.substring(0, MAX_LAST_ERROR_LENGTH);
-        }
+            return new String(message.toCharArray(), 0, MAX_LAST_ERROR_LENGTH);        }
         return message;
     }
 

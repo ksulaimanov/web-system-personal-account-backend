@@ -32,6 +32,7 @@ public class AuthUserService {
         AuthUserEntity authUserEntity = new AuthUserEntity();
         authUserEntity.setPhone(phone);
         authUserEntity.setEmail(email.trim().toLowerCase());
+        authUserEntity.setEmailVerified(true);
 
         repository.save(authUserEntity);
         return authUserEntity;

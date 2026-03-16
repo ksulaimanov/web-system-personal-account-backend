@@ -37,7 +37,7 @@ public class AuthFlowService {
 
         if (telegramEntity != null) {
             return AuthResult.builder()
-                    .status(AuthStatus.NEED_OTP)
+                    .status(AuthStatus.OTP_SENT)
                     .channel(AuthChannel.TELEGRAM)
                     .build();
         }
@@ -78,7 +78,7 @@ public class AuthFlowService {
         otpService.generateOtp(normalizedPhone, email, AuthChannel.EMAIL);
 
         return AuthResult.builder()
-                .status(AuthStatus.NEED_OTP)
+                .status(AuthStatus.OTP_SENT)
                 .channel(AuthChannel.EMAIL)
                 .build();
     }
@@ -99,7 +99,7 @@ public class AuthFlowService {
         otpService.generateOtp(normalizedPhone, normalizedPhone, AuthChannel.TELEGRAM);
 
         return AuthResult.builder()
-                .status(AuthStatus.NEED_OTP)
+                .status(AuthStatus.OTP_SENT)
                 .channel(AuthChannel.TELEGRAM)
                 .build();
     }

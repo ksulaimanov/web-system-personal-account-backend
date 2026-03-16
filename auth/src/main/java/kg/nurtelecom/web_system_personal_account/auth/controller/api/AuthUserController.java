@@ -31,7 +31,7 @@ public class AuthUserController {
     ) {
         AuthResult result = authFlowService.startAuth(request.phone());
 
-        if (result.getStatus() == AuthStatus.NEED_OTP ||
+        if (result.getStatus() == AuthStatus.OTP_SENT ||
             result.getStatus() == AuthStatus.NEED_EMAIL ||
             result.getStatus() == AuthStatus.SELECT_METHOD
         ) {
@@ -50,7 +50,7 @@ public class AuthUserController {
                 request.email()
         );
 
-        if (result.getStatus() == AuthStatus.NEED_OTP) {
+        if (result.getStatus() == AuthStatus.OTP_SENT) {
             return ResponseEntity.ok(result);
         }
 
@@ -63,7 +63,7 @@ public class AuthUserController {
     ) {
         AuthResult result = authFlowService.sendOtpToTelegram(request.phone());
 
-        if (result.getStatus() == AuthStatus.NEED_OTP) {
+        if (result.getStatus() == AuthStatus.OTP_SENT) {
             return ResponseEntity.ok(result);
         }
 

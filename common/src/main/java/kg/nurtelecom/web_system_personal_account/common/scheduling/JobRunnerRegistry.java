@@ -17,13 +17,13 @@ public class JobRunnerRegistry {
 
     private final TaskScheduler taskScheduler;
     private final List<ScheduledJob> jobs;
-    private final Environment environment;
+    private final Environment springEnvironment;
     private Map<String, Object> locksByJobPrefix;
 
-    public JobRunnerRegistry(TaskScheduler taskScheduler, List<ScheduledJob> jobs, Environment environment) {
+    public JobRunnerRegistry(TaskScheduler taskScheduler, List<ScheduledJob> jobs, Environment springEnvironment) {
         this.taskScheduler = taskScheduler;
         this.jobs = jobs;
-        this.environment = environment;
+        this.springEnvironment = springEnvironment;
     }
 
     @PostConstruct
@@ -49,7 +49,7 @@ public class JobRunnerRegistry {
 
     private boolean isEnabled(ScheduledJob job) {
         String enabledEnvKey = job.getJobNamePrefix() + "_JOB_ENABLED";
-        String enabledValue = environment.getProperty(enabledEnvKey);
+        String enabledValue = springEnvironment.getProperty(enabledEnvKey);
         if (enabledValue == null) {
             return false;
         }
@@ -59,7 +59,7 @@ public class JobRunnerRegistry {
 
     private String getCron(ScheduledJob job) {
         String cronEnvKey = job.getJobNamePrefix() + "_CRON";
-        String cronExpression = environment.getProperty(cronEnvKey);
+        String cronExpression = springEnvironment.getProperty(cronEnvKey);
         return cronExpression;
     }
 
@@ -75,18 +75,18 @@ public class JobRunnerRegistry {
     }
 
     private void runJobAndLog(ScheduledJob job) {
-        Logger logger = LoggerFactory.getLogger(job.getClass());
+        Logger log = LoggerFactory.getLogger(job.getClass());
         String jobDisplayName = job.getJobNamePrefix() + " job";
         long startTimeMillis = System.currentTimeMillis();
 
-        logger.info("{}: начало выполнения", jobDisplayName);
+        log.info("{}: начало выполнения", jobDisplayName);
         try {
             job.run();
             long durationMillis = System.currentTimeMillis() - startTimeMillis;
-            logger.info("{}: завершено успешно, длительность {} мс", jobDisplayName, durationMillis);
+            log.info("{}: завершено успешно, длительность {} мс", jobDisplayName, durationMillis);
         } catch (Exception error) {
             long durationMillis = System.currentTimeMillis() - startTimeMillis;
-            logger.error("{}: ошибка за {} мс, тип: {}", jobDisplayName, durationMillis,
+            log.error("{}: ошибка за {} мс, тип: {}", jobDisplayName, durationMillis,
                     error.getClass().getSimpleName(), error);
         }
     }

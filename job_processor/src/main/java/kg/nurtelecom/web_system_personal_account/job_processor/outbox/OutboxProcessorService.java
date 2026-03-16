@@ -24,17 +24,17 @@ public class OutboxProcessorService {
     private static final long DEFAULT_LOCK_DURATION_SECONDS = 60L;
 
     private final OutboxEventRepository repository;
-    private final Environment environment;
+    private final Environment springEnvironment;
     private final OutboxBackoffCalculator backoffCalculator;
     private final OutboxHandlerRegistry handlerRegistry;
     private final String instanceId;
 
     public OutboxProcessorService(OutboxEventRepository repository,
-                                  Environment environment,
+                                  Environment springEnvironment,
                                   OutboxBackoffCalculator backoffCalculator,
                                   OutboxHandlerRegistry handlerRegistry) {
         this.repository = repository;
-        this.environment = environment;
+        this.springEnvironment = springEnvironment;
         this.backoffCalculator = backoffCalculator;
         this.handlerRegistry = handlerRegistry;
         this.instanceId = UUID.randomUUID().toString();
@@ -69,13 +69,13 @@ public class OutboxProcessorService {
                 try {
                     processEvent(event);
                     succeededCount++;
-                } catch (Exception exception) {
+                } catch (Exception processingError) {
                     log.warn("Outbox event handling failed, eventId={}, eventType={}, error={}",
-                            event.getEventId(), event.getEventType(), exception.getMessage());
+                            event.getEventId(), event.getEventType(), processingError.getMessage());
 
-                    handleProcessingFailure(event, exception);
+                    handleProcessingFailure(event, processingError);
 
-                    if (OutboxErrorClassifier.isPermanent(exception)) {
+                    if (OutboxErrorClassifier.isPermanent(processingError)) {
                         failedCount++;
                     } else {
                         retryCount++;
@@ -128,7 +128,7 @@ public class OutboxProcessorService {
     }
 
     private int getBatchSize() {
-        String value = environment.getProperty("OUTBOX_BATCH_SIZE", String.valueOf(DEFAULT_BATCH_SIZE));
+        String value = springEnvironment.getProperty("OUTBOX_BATCH_SIZE", String.valueOf(DEFAULT_BATCH_SIZE));
         if (value == null || value.isBlank()) {
             return DEFAULT_BATCH_SIZE;
         }
@@ -141,7 +141,7 @@ public class OutboxProcessorService {
     }
 
     private Duration getLockDuration() {
-        String value = environment.getProperty("OUTBOX_LOCK_DURATION", String.valueOf(DEFAULT_LOCK_DURATION_SECONDS));
+        String value = springEnvironment.getProperty("OUTBOX_LOCK_DURATION", String.valueOf(DEFAULT_LOCK_DURATION_SECONDS));
         if (value == null || value.isBlank()) {
             return Duration.ofSeconds(DEFAULT_LOCK_DURATION_SECONDS);
         }
@@ -169,10 +169,10 @@ public class OutboxProcessorService {
         return claimed;
     }
 
-    private static String shortenMessage(Exception exception) {
-        String message = exception.getMessage();
+    private static String shortenMessage(Exception processingError) {
+        String message = processingError.getMessage();
         if (message == null) {
-            message = exception.getClass().getSimpleName();
+            message = processingError.getClass().getSimpleName();
         }
         if (message.length() > MAX_LAST_ERROR_LENGTH) {
             return message.substring(0, MAX_LAST_ERROR_LENGTH);
@@ -180,10 +180,10 @@ public class OutboxProcessorService {
         return message;
     }
 
-    private void handleProcessingFailure(OutboxEvent event, Exception exception) {
-        String lastError = shortenMessage(exception);
+    private void handleProcessingFailure(OutboxEvent event, Exception processingError) {
+        String lastError = shortenMessage(processingError);
 
-        if (OutboxErrorClassifier.isPermanent(exception)) {
+        if (OutboxErrorClassifier.isPermanent(processingError)) {
             repository.markFailed(event.getEventId(), lastError);
 
             log.warn(
@@ -192,12 +192,12 @@ public class OutboxProcessorService {
                     event.getEventType(),
                     event.getAggregateType(),
                     event.getAttemptCount(),
-                    exception.getClass().getSimpleName(),
+                    processingError.getClass().getSimpleName(),
                     lastError
             );
 
             log.error("Stack trace for permanently failed outbox event eventId={}, eventType={}, aggregateType={}, attempt_count={}",
-                    event.getEventId(), event.getEventType(), event.getAggregateType(), event.getAttemptCount(), exception);
+                    event.getEventId(), event.getEventType(), event.getAggregateType(), event.getAttemptCount(), processingError);
         } else {
             int nextAttempt = event.getAttemptCount() + 1;
 
@@ -212,7 +212,7 @@ public class OutboxProcessorService {
                     event.getAggregateType(),
                     nextAttempt,
                     nextRetryAt,
-                    exception.getClass().getSimpleName(),
+                    processingError.getClass().getSimpleName(),
                     lastError
             );
         }

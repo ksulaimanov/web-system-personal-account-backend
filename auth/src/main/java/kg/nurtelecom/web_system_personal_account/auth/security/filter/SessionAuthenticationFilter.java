@@ -17,15 +17,12 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
 public class SessionAuthenticationFilter extends OncePerRequestFilter {
-
-    private static final String ROLE_USER = "ROLE_USER";
 
     private final SessionService sessionService;
     private final JsonAuthenticationEntryPoint entryPoint;
@@ -34,49 +31,51 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
-                                    FilterChain filterChain) throws ServletException, IOException {
-        if (shouldSkipRequest(request)) {
+                                    FilterChain filterChain)
+            throws ServletException, IOException {
+
+        String path = request.getRequestURI();
+
+        if (path.startsWith("/api/auth/") || path.equals("/health")) {
             filterChain.doFilter(request, response);
             return;
         }
+
         String sessionId = sessionIdExtractor.extractSessionId(request);
-        if (sessionId == null || sessionId.isBlank()) {
-            sendUnauthorized(request, response);
+
+        if (sessionId == null) {
+            entryPoint.commence(request, response,
+                    new SessionInvalidException());
             return;
         }
-        Optional<SessionEntry> sessionOpt = sessionService.getSession(sessionId);
-        if (sessionOpt.isEmpty()) {
-            sendUnauthorized(request, response);
+
+        Optional<SessionEntry> session = sessionService.getSession(sessionId);
+
+        if (session.isEmpty()) {
+            entryPoint.commence(request, response,
+                    new SessionInvalidException());
             return;
         }
-        setAuthenticationAndContinue(sessionOpt.get(), request, response, filterChain);
-    }
 
-    private boolean shouldSkipRequest(HttpServletRequest request) {
-        String path = request.getRequestURI();
-        return "/health".equals(path) || path.startsWith("/api/auth/");
-    }
+        SessionEntry entry = session.get();
 
-    private void setAuthenticationAndContinue(SessionEntry entry,
-                                              HttpServletRequest request,
-                                              HttpServletResponse response,
-                                              FilterChain filterChain) throws IOException, ServletException {
-        List<SimpleGrantedAuthority> authorities = Collections.singletonList(
-                new SimpleGrantedAuthority(ROLE_USER));
         UsernamePasswordAuthenticationToken auth =
-                new UsernamePasswordAuthenticationToken(entry.getUserId(), null, authorities);
+                new UsernamePasswordAuthenticationToken(
+                        entry.getUserId(),
+                        null,
+                        List.of(new SimpleGrantedAuthority("ROLE_USER"))
+                );
+
         SecurityContextHolder.getContext().setAuthentication(auth);
+
         filterChain.doFilter(request, response);
     }
 
-    private void sendUnauthorized(HttpServletRequest request, HttpServletResponse response)
-            throws IOException, ServletException {
-        entryPoint.commence(request, response, new SessionInvalidException());
-    }
+    private static final class SessionInvalidException
+            extends AuthenticationException {
 
-    private static final class SessionInvalidException extends AuthenticationException {
         SessionInvalidException() {
-            super("Session invalid or missing");
+            super("Session invalid");
         }
     }
 }

@@ -2,16 +2,19 @@ package kg.nurtelecom.web_system_personal_account.auth.service;
 
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserTelegramEntity;
-import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
-import kg.nurtelecom.web_system_personal_account.auth.enums.AuthReason;
-import kg.nurtelecom.web_system_personal_account.auth.enums.AuthStatus;
+import kg.nurtelecom.web_system_personal_account.auth.enums.*;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.OtpValidationResult;
 import kg.nurtelecom.web_system_personal_account.auth.telegram.TelegramLinkService;
 import kg.nurtelecom.web_system_personal_account.common.exception.InvalidPhoneException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
+import java.util.Map;
+
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthFlowService {
@@ -21,6 +24,7 @@ public class AuthFlowService {
     private final AuthUserService userService;
     private final TelegramLinkService telegramService;
     private final SessionService sessionService;
+    private final AuthSecurityEventService eventService;
 
     public AuthResult startAuth(String phone) {
         String normalizedPhone = requireNormalizedPhone(phone);
@@ -104,19 +108,40 @@ public class AuthFlowService {
                 .build();
     }
 
-    public AuthResult verifyOtp(String phone, AuthChannel channel, String otp, String email) {
+    public AuthResult verifyOtp(String phone, AuthChannel channel, String otp, String email, String ip, String userAgent) {
+        AuthMethod method =
+                channel == AuthChannel.EMAIL
+                        ? AuthMethod.EMAIL_OTP
+                        : AuthMethod.TELEGRAM_OTP;
+
         String normalizedPhone = requireNormalizedPhone(phone);
 
         OtpValidationResult validation = otpService.validateOtp(normalizedPhone, channel, otp);
+        AuthUserEntity userEntity = userService
+                .findUserByPhone(normalizedPhone)
+                .orElse(null);
 
         if (!validation.isSuccess()) {
+
+
+            audit(
+                    userEntity,
+                    AuthEventType.OTP_FAILED,
+                    method,
+                    false,
+                    validation.getReason(),
+                    ip,
+                    userAgent,
+                    Map.of("channel", channel.name())
+            );
+
             return AuthResult.builder()
                     .status(AuthStatus.FAILED)
                     .reason(validation.getReason())
                     .build();
         }
 
-        AuthUserEntity userEntity = userService.findUserByPhone(normalizedPhone).orElse(null);
+
 
         if (userEntity == null) {
             if (channel == AuthChannel.EMAIL) {
@@ -135,6 +160,20 @@ public class AuthFlowService {
         String sessionId = sessionService.createSession(
                 userEntity.getId(),
                 userEntity.getPhone()
+        );
+
+        audit(
+                userEntity,
+                AuthEventType.LOGIN_SUCCESS,
+                method,
+                true,
+                null,
+                ip,
+                userAgent,
+                Map.of(
+                        "session_id", sessionId,
+                        "channel", channel.name()
+                )
         );
 
         return AuthResult.builder()
@@ -163,7 +202,7 @@ public class AuthFlowService {
                 .build();
     }
 
-    public AuthResult changePassword(String phone, String currentPassword, String newPassword) {
+    public AuthResult changePassword(String phone, String currentPassword, String newPassword, String ip, String userAgent) {
         String normalizedPhone = requireNormalizedPhone(phone);
 
         AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
@@ -171,18 +210,41 @@ public class AuthFlowService {
         boolean isChanged = userService.changeUserPassword(userEntity, currentPassword, newPassword);
 
         if (!isChanged) {
+
+            audit(
+                    userEntity,
+                    AuthEventType.PASSWORD_INVALID,
+                    AuthMethod.PASSWORD,
+                    false,
+                    AuthReason.INVALID_PASSWORD,
+                    ip,
+                    userAgent,
+                    null
+            );
+
             return AuthResult.builder()
                     .status(AuthStatus.FAILED)
                     .reason(AuthReason.INVALID_PASSWORD)
                     .build();
         }
 
+        audit(
+                userEntity,
+                AuthEventType.PASSWORD_CHANGED,
+                AuthMethod.PASSWORD,
+                true,
+                null,
+                ip,
+                userAgent,
+                null
+        );
+
         return AuthResult.builder()
                 .status(AuthStatus.SUCCESS)
                 .build();
     }
 
-    public AuthResult verifyPassword(String phone, String password) {
+    public AuthResult verifyPassword(String phone, String password, String ip, String userAgent) {
         String normalizedPhone = requireNormalizedPhone(phone);
 
         AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
@@ -190,6 +252,18 @@ public class AuthFlowService {
         boolean isValid = userService.verifyUserPassword(userEntity, password);
 
         if (!isValid) {
+
+            audit(
+                    userEntity,
+                    AuthEventType.PASSWORD_INVALID,
+                    AuthMethod.PASSWORD,
+                    false,
+                    AuthReason.INVALID_PASSWORD,
+                    ip,
+                    userAgent,
+                    null
+            );
+
             return AuthResult.builder()
                     .status(AuthStatus.FAILED)
                     .reason(AuthReason.INVALID_PASSWORD)
@@ -197,6 +271,17 @@ public class AuthFlowService {
         }
 
         String sessionId = sessionService.createSession(userEntity.getId(), userEntity.getPhone());
+
+        audit(
+                userEntity,
+                AuthEventType.LOGIN_SUCCESS,
+                AuthMethod.PASSWORD,
+                true,
+                null,
+                ip,
+                userAgent,
+                Map.of("session_id", sessionId)
+        );
 
         return AuthResult.builder()
                 .status(AuthStatus.SUCCESS)
@@ -213,5 +298,30 @@ public class AuthFlowService {
         }
 
         return normalized;
+    }
+
+    private void audit(
+            AuthUserEntity user,
+            AuthEventType eventType,
+            AuthMethod method,
+            boolean success,
+            AuthReason reason,
+            String ip,
+            String userAgent,
+            Map<String, Object> meta
+    ) {
+        try {
+            eventService.logEvent(
+                    user,
+                    eventType,
+                    method,
+                    success,
+                    reason != null ? reason.name() : null,
+                    ip,
+                    userAgent,
+                    meta == null ? Collections.emptyMap() : meta            );
+        } catch (Exception e) {
+            log.error("Audit failed", e);
+        }
     }
 }

@@ -72,13 +72,19 @@ public class AuthUserController {
 
     @PostMapping("/otp/verify")
     public ResponseEntity<AuthResult> verifyOtp(
-            @RequestBody @Valid OtpVerifyRequest request
+            @RequestBody @Valid OtpVerifyRequest request,         HttpServletRequest httpRequest
     ) {
+
+        String ip = httpRequest.getRemoteAddr();
+        String userAgent = httpRequest.getHeader("User-Agent");
+
         AuthResult result = authFlowService.verifyOtp(
                 request.phone(),
                 request.channel(),
                 request.otp(),
-                request.email()
+                request.email(),
+                ip,
+                userAgent
         );
 
         if (result.getStatus() == AuthStatus.SUCCESS) {
@@ -90,9 +96,18 @@ public class AuthUserController {
 
     @PostMapping("/login/password")
     public ResponseEntity<AuthResult> loginWithPassword(
-            @RequestBody @Valid PasswordRequest request
+            @RequestBody @Valid PasswordRequest request, HttpServletRequest httpRequest
     ) {
-        AuthResult result = authFlowService.verifyPassword(request.phone(), request.password());
+
+        String ip = httpRequest.getRemoteAddr();
+        String userAgent = httpRequest.getHeader("User-Agent");
+
+        AuthResult result = authFlowService.verifyPassword(
+                request.phone(),
+                request.password(),
+                ip,
+                userAgent
+        );
 
         if (result.getStatus() == AuthStatus.SUCCESS) {
             return ResponseEntity.ok(result);
@@ -116,12 +131,18 @@ public class AuthUserController {
 
     @PostMapping("/password/change")
     public ResponseEntity<AuthResult> changePassword(
-            @RequestBody @Valid PasswordChangeRequest request
+            @RequestBody @Valid PasswordChangeRequest request, HttpServletRequest httpRequest
     ) {
+
+        String ip = httpRequest.getRemoteAddr();
+        String userAgent = httpRequest.getHeader("User-Agent");
+
         AuthResult result = authFlowService.changePassword(
                 request.phone(),
                 request.currentPassword(),
-                request.newPassword()
+                request.newPassword(),
+                ip,
+                userAgent
         );
 
         if (result.getStatus() == AuthStatus.SUCCESS) {

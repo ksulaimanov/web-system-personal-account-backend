@@ -1,14 +1,17 @@
 package kg.nurtelecom.web_system_personal_account.auth.entity;
 
+import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.*;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthEventType;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthMethod;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Type;
 import org.hibernate.annotations.UuidGenerator;
 
 import java.time.OffsetDateTime;
+import java.util.Map;
 import java.util.UUID;
 
 @Entity
@@ -27,7 +30,7 @@ public class AuthSecurityEventEntity {
     private AuthEventType eventType;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id")
     private AuthUserEntity user;
 
     @Enumerated(EnumType.STRING)
@@ -40,8 +43,9 @@ public class AuthSecurityEventEntity {
     @Column(name = "fail_reason", length = 64)
     private String failReason;
 
-    @Column(name = "meta", columnDefinition = "jsonb")
-    private String meta;
+    @Type(JsonBinaryType.class)
+    @Column(columnDefinition = "jsonb")
+    private Map<String, Object> meta;
 
     @Column(name = "ip_address")
     private String ipAddress;

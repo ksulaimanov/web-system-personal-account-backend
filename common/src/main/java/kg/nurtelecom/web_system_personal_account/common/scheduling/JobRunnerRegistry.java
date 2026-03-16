@@ -11,7 +11,6 @@ import jakarta.annotation.PostConstruct;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
 
 @Component
 public class JobRunnerRegistry {
@@ -101,21 +100,11 @@ public class JobRunnerRegistry {
     }
 
     private Object getLock(String jobPrefix) {
-        return locksByJobPrefix.computeIfAbsent(jobPrefix, new Function<String, Object>() {
-            @Override
-            public Object apply(String key) {
-                return new Object();
-            }
-        });
+        return locksByJobPrefix.computeIfAbsent(jobPrefix, key -> new Object());
     }
 
     private void scheduleJob(ScheduledJob job, String cronExpression) {
-        Runnable runnable = new Runnable() {
-            @Override
-            public void run() {
-                runWithGuardAndLog(job);
-            }
-        };
+        Runnable runnable = () -> runWithGuardAndLog(job);
         CronTrigger trigger = new CronTrigger(cronExpression);
         taskScheduler.schedule(runnable, trigger);
     }

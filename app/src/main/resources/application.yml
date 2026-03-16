@@ -56,6 +56,12 @@ session:
 server:
   port: ${SERVER_PORT:8141}
 
+outbox:
+  backoff:
+    mode: fixed
+    base-seconds: 60
+    max-seconds: 3600
+
 dashboard:
   limits:
     services: 5

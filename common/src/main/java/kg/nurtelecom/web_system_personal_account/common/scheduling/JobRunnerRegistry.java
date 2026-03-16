@@ -2,6 +2,7 @@ package kg.nurtelecom.web_system_personal_account.common.scheduling;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.env.Environment;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Component;
@@ -17,13 +18,13 @@ public class JobRunnerRegistry {
 
     private final TaskScheduler taskScheduler;
     private final List<ScheduledJob> jobs;
-    private final EnvProvider envProvider;
+    private final Environment environment;
     private Map<String, Object> locksByJobPrefix;
 
-    public JobRunnerRegistry(TaskScheduler taskScheduler, List<ScheduledJob> jobs, EnvProvider envProvider) {
+    public JobRunnerRegistry(TaskScheduler taskScheduler, List<ScheduledJob> jobs, Environment environment) {
         this.taskScheduler = taskScheduler;
         this.jobs = jobs;
-        this.envProvider = envProvider;
+        this.environment = environment;
     }
 
     @PostConstruct
@@ -49,7 +50,7 @@ public class JobRunnerRegistry {
 
     private boolean isEnabled(ScheduledJob job) {
         String enabledEnvKey = job.getJobNamePrefix() + "_JOB_ENABLED";
-        String enabledValue = envProvider.getEnv(enabledEnvKey);
+        String enabledValue = environment.getProperty(enabledEnvKey);
         if (enabledValue == null) {
             return false;
         }
@@ -59,7 +60,7 @@ public class JobRunnerRegistry {
 
     private String getCron(ScheduledJob job) {
         String cronEnvKey = job.getJobNamePrefix() + "_CRON";
-        String cronExpression = envProvider.getEnv(cronEnvKey);
+        String cronExpression = environment.getProperty(cronEnvKey);
         return cronExpression;
     }
 

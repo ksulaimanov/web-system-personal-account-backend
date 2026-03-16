@@ -122,8 +122,6 @@ public class AuthFlowService {
                 .orElse(null);
 
         if (!validation.isSuccess()) {
-
-
             audit(
                     userEntity,
                     AuthEventType.OTP_FAILED,
@@ -140,8 +138,6 @@ public class AuthFlowService {
                     .reason(validation.getReason())
                     .build();
         }
-
-
 
         if (userEntity == null) {
             if (channel == AuthChannel.EMAIL) {
@@ -210,7 +206,6 @@ public class AuthFlowService {
         boolean isChanged = userService.changeUserPassword(userEntity, currentPassword, newPassword);
 
         if (!isChanged) {
-
             audit(
                     userEntity,
                     AuthEventType.PASSWORD_INVALID,
@@ -252,7 +247,6 @@ public class AuthFlowService {
         boolean isValid = userService.verifyUserPassword(userEntity, password);
 
         if (!isValid) {
-
             audit(
                     userEntity,
                     AuthEventType.PASSWORD_INVALID,
@@ -319,7 +313,8 @@ public class AuthFlowService {
                     reason != null ? reason.name() : null,
                     ip,
                     userAgent,
-                    meta == null ? Collections.emptyMap() : meta            );
+                    meta == null ? Collections.emptyMap() : meta
+            );
         } catch (Exception e) {
             log.error("Audit failed", e);
         }

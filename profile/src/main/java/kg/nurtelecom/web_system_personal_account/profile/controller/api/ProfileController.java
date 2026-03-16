@@ -25,7 +25,7 @@ public class ProfileController {
                 .getAuthentication()
                 .getPrincipal();
 
-        ProfileResponse response = profileService.getDashboard(userId);
+        ProfileResponse response = profileService.getProfile(userId);
 
         return ResponseEntity.ok(response);
     }

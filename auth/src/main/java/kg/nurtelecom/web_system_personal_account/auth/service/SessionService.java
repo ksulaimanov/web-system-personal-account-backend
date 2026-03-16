@@ -19,9 +19,12 @@ public class SessionService {
     private final SessionStorage storage;
 
     public String createSession(UUID userId, String phone) {
+        terminatePreviousSessionForUser(userId);
+
         String sessionId = UUID.randomUUID().toString();
         SessionEntry entry = new SessionEntry(userId, phone, System.currentTimeMillis());
         storage.save(sessionId, entry, sessionTtlSeconds);
+        storage.setCurrentSessionForUser(userId, sessionId, sessionTtlSeconds);
         return sessionId;
     }
 
@@ -29,18 +32,17 @@ public class SessionService {
         return storage.find(sessionId);
     }
 
-    public boolean validateSession(String sessionId) {
-        return getSession(sessionId).isPresent();
-    }
-
-    public void invalidateSession(String sessionId) {
-        storage.delete(sessionId);
-    }
-
     public void logout(String sessionId) {
         if (sessionId == null || sessionId.isBlank()) {
             return;
         }
-        invalidateSession(sessionId);
+        storage.find(sessionId).ifPresent(session -> {
+            storage.delete(sessionId);
+            storage.clearCurrentSessionForUserIfMatch(session.getUserId(), sessionId);
+        });
+    }
+
+    private void terminatePreviousSessionForUser(UUID userId) {
+        storage.getCurrentSessionIdForUser(userId).ifPresent(sessionId -> storage.delete(sessionId));
     }
 }

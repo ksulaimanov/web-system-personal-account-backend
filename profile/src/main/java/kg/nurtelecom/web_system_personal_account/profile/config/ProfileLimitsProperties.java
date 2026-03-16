@@ -6,7 +6,7 @@ import org.springframework.validation.annotation.Validated;
 
 @ConfigurationProperties(prefix = "dashboard.limits")
 @Validated
-public record DashboardLimitsProperties(
+public record ProfileLimitsProperties(
 
         @Min(1)
         int services,

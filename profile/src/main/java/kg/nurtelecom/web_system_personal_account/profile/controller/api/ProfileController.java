@@ -1,24 +1,33 @@
 package kg.nurtelecom.web_system_personal_account.profile.controller.api;
 
-import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.DashboardResponse;
-import org.springframework.http.HttpStatus;
+import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.ProfileResponse;
+import kg.nurtelecom.web_system_personal_account.profile.service.ProfileService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/api/profile")
+@RequiredArgsConstructor
 public class ProfileController {
 
+    private final ProfileService profileService;
+
     @GetMapping
-    public ResponseEntity<?> getProfilePage() {
-        return new ResponseEntity<>(HttpStatus.OK);
+    public ResponseEntity<ProfileResponse> getProfile() {
+
+        UUID userId = (UUID) SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getPrincipal();
+
+        ProfileResponse response = profileService.getDashboard(userId);
+
+        return ResponseEntity.ok(response);
     }
 
-
-    @GetMapping("/dashboard")
-    public ResponseEntity<DashboardResponse> getDashboard() {
-        return new ResponseEntity<>(HttpStatus.OK);
-    }
 }

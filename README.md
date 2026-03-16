@@ -1,51 +1,172 @@
 # Web System Personal Account Backend
 
-Backend for the **Web System Personal Account** project.
+Backend service for the **Web System Personal Account** project.
+### Project Modules
 
-## Tech stack
+The project consists of several Maven modules:
+
+```
+web-system-personal-account-common
+web-system-personal-account-auth
+web-system-personal-account-profile
+web-system-personal-account-services
+web-system-personal-account-support
+web-system-personal-account-billing
+web-system-personal-account-settings
+web-system-personal-account-job-processor
+web-system-personal-account-app
+```
+
+The **main Spring Boot application** is located in:
+
+```
+web-system-personal-account-app
+```
+---
+
+## Tech Stack
 
 - Java 21
 - Spring Boot
 - PostgreSQL
 - Redis
 - Flyway
-- Docker / Docker Compose
+- Maven
+- Docker
+- Docker Compose
 
-## Getting started
+## Requirements
 
-### Local run
+Make sure the following tools are installed:
 
-1. Create a local `.env` file based on `.env.example`
-2. Start local infrastructure
-3. Run the application
+- Java 21
+- Maven 3.9+
+- Docker Desktop
+- Docker Compose
 
-Example:
+Check installation:
+
+```bash
+java -version
+mvn -v
+docker -v
+docker compose version
+```
+
+## Environment Configuration
+
+Before running the application you must create a local environment configuration file.
 
 ```bash
 cp .env.example .env
-docker compose up -d
-mvn clean spring-boot:run
 ```
 
-## Local run policy
+Example configuration:
 
-Local run of the application is allowed only with local infrastructure.
+```env
+SPRING_PROFILES_ACTIVE=local
+SPRING_FLYWAY_ENABLED=true
 
-During local development the application must use:
+SERVER_PORT=8141
 
-- local PostgreSQL
-- local Redis
-- environment variables defined in a local .env file created from .env.example
+DB_HOST=postgres
+DB_PORT=5432
+DB_NAME=personal_account
+DB_USER=postgres
+DB_PASSWORD=postgres
 
-It is strictly forbidden to:
+REDIS_HOST=redis
+REDIS_PORT=6379
 
-- connect to production databases
-- connect to production Redis instances
-- use production endpoints
-- use production credentials
-- store production credentials in the repository
+OTP_TTL_SECONDS=60
+SESSION_TTL_SECONDS=3600
+TELEGRAM_BOT_API=
 
-All sensitive configuration parameters (DB_URL, DB_USER, DB_PASSWORD, REDIS_HOST, REDIS_PASSWORD, tokens, etc.) must be provided only through environment variables.
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_TITLE=Verification Code
+SMTP_USERNAME=
+SMTP_PASSWORD=
+SMTP_CONNECTION_TIMEOUT_MS=5000
+SMTP_TIMEOUT_MS=5000
+SMTP_WRITE_TIMEOUT_MS=5000
+```
 
-The .env file must never be committed to the repository.  
-A safe configuration template is provided in .env.example
+## Running the Project
+### Option 1 — Full Docker Run **(Recommended)**
+
+- This option starts:
+- PostgreSQL
+- Redis
+
+Backend application
+```bash
+docker compose up -d --build
+```
+Check running containers:
+```bash
+docker ps
+```
+Expected containers:
+```
+wspa-backend
+wspa-postgres
+wspa-redis
+```
+Stop containers:
+```
+docker compose down
+```
+
+### Option 2 — Running from IntelliJ IDEA + Docker Infrastructure
+
+1. Open the project in **IntelliJ IDEA**
+
+2. Add Environment Variables in Run Configuration
+
+In IntelliJ:
+
+```
+Run → Edit Configurations → Modify options → Environment variables
+```
+
+3. Add variables from the `.env` file.
+
+4. Start infrastructure only:
+```
+docker compose up -d postgres redis
+```
+
+5. Run **WebSystemPersonalAccountApplication** 
+
+## Useful Docker Commands for our project
+
+#### Enter the Redis container:
+
+```bash
+docker exec -it wspa-redis redis-cli
+```
+Redis key structure:
+
+```
+otp:996500100200:EMAIL
+```
+
+
+#### Enter the PostgreSQL container:
+
+```bash
+docker exec -it wspa-postgres psql -U postgres
+```
+
+Psql connect to database:
+
+```
+\c personal_account
+```
+
+Show tables:
+
+```
+\dt
+```

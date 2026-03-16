@@ -84,7 +84,7 @@ public class JobRunnerRegistry {
             job.run();
             long durationMillis = System.currentTimeMillis() - startTimeMillis;
             logger.info("{}: завершено успешно, длительность {} мс", jobDisplayName, durationMillis);
-        } catch (Throwable error) {
+        } catch (Exception error) {
             long durationMillis = System.currentTimeMillis() - startTimeMillis;
             logger.error("{}: ошибка за {} мс, тип: {}", jobDisplayName, durationMillis,
                     error.getClass().getSimpleName(), error);

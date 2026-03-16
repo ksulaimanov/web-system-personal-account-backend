@@ -1,6 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.profile.service;
 
-import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.ProfileResponse;
+import kg.nurtelecom.web_system_personal_account.profile.payload.response.ProfileResponse;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

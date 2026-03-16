@@ -1,6 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.profile.controller.api;
 
-import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.ProfileResponse;
+import kg.nurtelecom.web_system_personal_account.profile.payload.response.ProfileResponse;
 import kg.nurtelecom.web_system_personal_account.profile.service.ProfileService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

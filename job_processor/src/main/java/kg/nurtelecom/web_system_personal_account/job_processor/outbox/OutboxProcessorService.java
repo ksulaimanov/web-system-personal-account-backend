@@ -1,10 +1,10 @@
 package kg.nurtelecom.web_system_personal_account.job_processor.outbox;
 
-import kg.nurtelecom.web_system_personal_account.common.scheduling.EnvProvider;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.backoff.OutboxBackoffCalculator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,16 +20,21 @@ public class OutboxProcessorService {
     private static final Logger log = LoggerFactory.getLogger(OutboxProcessorService.class);
     private static final int MAX_LAST_ERROR_LENGTH = 500;
 
+    private static final int DEFAULT_BATCH_SIZE = 20;
+    private static final long DEFAULT_LOCK_DURATION_SECONDS = 60L;
+
     private final OutboxEventRepository repository;
-    private final EnvProvider envProvider;
+    private final Environment environment;
     private final OutboxBackoffCalculator backoffCalculator;
     private final OutboxHandlerRegistry handlerRegistry;
     private final String instanceId;
 
-    public OutboxProcessorService(OutboxEventRepository repository, EnvProvider envProvider,
-                                  OutboxBackoffCalculator backoffCalculator, OutboxHandlerRegistry handlerRegistry) {
+    public OutboxProcessorService(OutboxEventRepository repository,
+                                  Environment environment,
+                                  OutboxBackoffCalculator backoffCalculator,
+                                  OutboxHandlerRegistry handlerRegistry) {
         this.repository = repository;
-        this.envProvider = envProvider;
+        this.environment = environment;
         this.backoffCalculator = backoffCalculator;
         this.handlerRegistry = handlerRegistry;
         this.instanceId = UUID.randomUUID().toString();
@@ -123,12 +128,29 @@ public class OutboxProcessorService {
     }
 
     private int getBatchSize() {
-        return envProvider.parseIntFromEnv("OUTBOX_BATCH_SIZE", 20);
+        String value = environment.getProperty("OUTBOX_BATCH_SIZE", String.valueOf(DEFAULT_BATCH_SIZE));
+        if (value == null || value.isBlank()) {
+            return DEFAULT_BATCH_SIZE;
+        }
+        try {
+            int parsed = Integer.parseInt(value.trim());
+            return parsed > 0 ? parsed : DEFAULT_BATCH_SIZE;
+        } catch (NumberFormatException e) {
+            return DEFAULT_BATCH_SIZE;
+        }
     }
 
     private Duration getLockDuration() {
-        long seconds = envProvider.parseLongFromEnv("OUTBOX_LOCK_DURATION", 60L);
-        return Duration.ofSeconds(seconds);
+        String value = environment.getProperty("OUTBOX_LOCK_DURATION", String.valueOf(DEFAULT_LOCK_DURATION_SECONDS));
+        if (value == null || value.isBlank()) {
+            return Duration.ofSeconds(DEFAULT_LOCK_DURATION_SECONDS);
+        }
+        try {
+            long seconds = Long.parseLong(value.trim());
+            return Duration.ofSeconds(seconds > 0 ? seconds : DEFAULT_LOCK_DURATION_SECONDS);
+        } catch (NumberFormatException e) {
+            return Duration.ofSeconds(DEFAULT_LOCK_DURATION_SECONDS);
+        }
     }
 
     private List<OutboxEvent> claimEvents(List<OutboxEvent> candidates, OffsetDateTime lockedUntil) {

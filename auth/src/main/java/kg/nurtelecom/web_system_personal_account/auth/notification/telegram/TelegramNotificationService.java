@@ -64,13 +64,15 @@ public class TelegramNotificationService implements NotificationService {
                     traceId,
                     AuthChannel.TELEGRAM,
                     phone,
-                    NotificationErrorCode.DELIVERY_FAILED
+                    NotificationErrorCode.DELIVERY_FAILED,
+                    exception
             );
 
             throw new NotificationException(
                     NotificationErrorCode.DELIVERY_FAILED,
                     "Otp delivery failed",
-                    traceId
+                    traceId,
+                    exception
             );
         }
     }

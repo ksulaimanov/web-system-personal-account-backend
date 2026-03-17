@@ -81,12 +81,12 @@ public class EmailNotificationService implements NotificationService {
 
         } catch (MailException | MessagingException exception) {
             log.warn(
-                    "traceId={} channel={} destination={} status=failed errorClass={} errorMessage={}",
+                    "traceId={} channel={} destination={} status=failed errorClass={}",
                     traceId,
                     AuthChannel.EMAIL,
                     maskedEmail,
                     exception.getClass().getSimpleName(),
-                    safeMessage(exception)
+                    exception
             );
 
             throw new NotificationException(

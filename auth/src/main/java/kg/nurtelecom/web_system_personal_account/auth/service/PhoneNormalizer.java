@@ -1,13 +1,18 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
-public final class NormalizePhone {
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
+
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class PhoneNormalizer {
 
     private static boolean isNurTelecomCode(int code) {
         return (code >= 500 && code <= 509) ||
                 (code >= 700 && code <= 709);
     }
 
-    public String getNormalizedPhone(String raw) {
+    public static String normalize(String raw) {
 
         if (raw == null || raw.isBlank()) {
             return null;

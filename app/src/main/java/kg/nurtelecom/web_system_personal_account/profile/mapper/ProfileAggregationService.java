@@ -3,12 +3,18 @@ package kg.nurtelecom.web_system_personal_account.profile.mapper;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
-import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.*;
+import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.BillingActiveService;
+import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.BillingBalance;
+import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.BillingProfileProvider;
+import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.BillingTariff;
+import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.BillingTransaction;
 import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.config.ProfileLimitsProperties;
 import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.mapper.SupportTicketProfileMapper;
 import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.payload.response.ProfileResponse;
 import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.service.ProfileService;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEvent;
+import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxStatus;
+import kg.nurtelecom.web_system_personal_account.job_processor.outbox.TariffChangeProfileRepository;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.handler.TariffChangeRequestedPayload;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.*;
 import kg.nurtelecom.web_system_personal_account.support.entity.SupportTicket;
@@ -19,9 +25,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+import java.util.Arrays;
+import java.util.UUID;
 import java.util.List;
 import java.util.Collections;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -31,6 +39,7 @@ public class ProfileAggregationService implements ProfileService {
     private static final Logger LOGGER = LoggerFactory.getLogger(ProfileAggregationService.class);
     private static final int FIRST_PAGE_INDEX = 0;
     private static final List<String> OPEN_TICKET_STATUSES = List.of("OPEN", "IN_PROGRESS");
+    private static final String TARIFF_CHANGE_EVENT_TYPE = "tariff.change.requested";
 
     private final SupportTicketRepository supportTicketRepository;
     private final SupportTicketProfileMapper supportTicketProfileMapper;
@@ -38,6 +47,8 @@ public class ProfileAggregationService implements ProfileService {
     private final BillingProfileProvider billingProfileProvider;
     private final ProfileLimitsProperties profileLimitsProperties;
     private final ObjectMapper objectMapper;
+    private final TariffChangeProfileRepository tariffChangeProfileRepository;
+    private final TariffChangeProfileMapper tariffChangeProfileMapper;
 
     @Override
     public ProfileResponse getProfile(UUID userId) {
@@ -50,13 +61,14 @@ public class ProfileAggregationService implements ProfileService {
         List<ActiveServiceDto> activeServices = getActiveServicesBlock(billingAccountId);
         List<RecentTransactionDto> recentTransactions = getRecentTransactionsBlock(billingAccountId);
         List<OpenTicketDto> openTickets = getOpenTicketsBlock(userId);
+        TariffChangeDto tariffChange = getTariffChangeBlock(userId);
         return new ProfileResponse(
                 balance,
                 tariff,
                 activeServices,
                 recentTransactions,
                 openTickets,
-                null
+                tariffChange
         );
     }
 
@@ -181,6 +193,32 @@ public class ProfileAggregationService implements ProfileService {
         } catch (Exception failure) {
             LOGGER.warn("Failed to get open support tickets for user {}", userId, failure);
             return Collections.emptyList();
+        }
+    }
+
+    private TariffChangeDto getTariffChangeBlock(UUID userId) {
+        try {
+            List<OutboxStatus> outboxStatusesForQuery = Arrays.asList(OutboxStatus.PENDING, OutboxStatus.FAILED);
+            Optional<OutboxEvent> latestTariffChangeEvent = tariffChangeProfileRepository
+                    .findLatestByUserAndStatuses(
+                            userId,
+                            TARIFF_CHANGE_EVENT_TYPE,
+                            outboxStatusesForQuery
+                    );
+            if (latestTariffChangeEvent.isEmpty()) {
+                return null;
+            }
+            OutboxEvent tariffChangeEvent = latestTariffChangeEvent.get();
+            TariffChangeRequestedPayload tariffChangePayload = parseTariffChangePayload(tariffChangeEvent);
+            if (tariffChangePayload == null) {
+                return null;
+            }
+            boolean isOperationInProgress = OutboxStatus.PENDING.equals(tariffChangeEvent.getStatus());
+            return tariffChangeProfileMapper.mapToTariffChangeDto(
+                    tariffChangeEvent, tariffChangePayload, isOperationInProgress);
+        } catch (Exception failure) {
+            LOGGER.warn("Failed to get tariff change info for user {}", userId, failure);
+            return null;
         }
     }
 

@@ -1,12 +1,15 @@
 package kg.nurtelecom.web_system_personal_account.profile.mapper;
 
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
 import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.*;
 import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.config.ProfileLimitsProperties;
 import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.mapper.SupportTicketProfileMapper;
 import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.payload.response.ProfileResponse;
 import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.service.ProfileService;
+import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEvent;
+import kg.nurtelecom.web_system_personal_account.job_processor.outbox.handler.TariffChangeRequestedPayload;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.*;
 import kg.nurtelecom.web_system_personal_account.support.entity.SupportTicket;
 import kg.nurtelecom.web_system_personal_account.support.repository.SupportTicketRepository;
@@ -31,10 +34,10 @@ public class ProfileAggregationService implements ProfileService {
 
     private final SupportTicketRepository supportTicketRepository;
     private final SupportTicketProfileMapper supportTicketProfileMapper;
-
     private final AuthUserRepository authUserRepository;
     private final BillingProfileProvider billingProfileProvider;
     private final ProfileLimitsProperties profileLimitsProperties;
+    private final ObjectMapper objectMapper;
 
     @Override
     public ProfileResponse getProfile(UUID userId) {
@@ -178,6 +181,15 @@ public class ProfileAggregationService implements ProfileService {
         } catch (Exception failure) {
             LOGGER.warn("Failed to get open support tickets for user {}", userId, failure);
             return Collections.emptyList();
+        }
+    }
+
+    private TariffChangeRequestedPayload parseTariffChangePayload(OutboxEvent outboxEvent) {
+        try {
+            return objectMapper.readValue(outboxEvent.getPayload(), TariffChangeRequestedPayload.class);
+        } catch (Exception failure) {
+            LOGGER.warn("Failed to parse tariff change payload, eventId={}", outboxEvent.getEventId(), failure);
+            return null;
         }
     }
 }

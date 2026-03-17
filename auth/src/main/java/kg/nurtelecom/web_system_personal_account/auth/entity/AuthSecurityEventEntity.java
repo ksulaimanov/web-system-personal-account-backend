@@ -22,7 +22,7 @@ import java.util.UUID;
 public class AuthSecurityEventEntity {
     @Id
     @UuidGenerator
-    @Column(name = "event_id", nullable = false)
+    @Column(name = "event_id")
     private UUID eventId;
 
     @Enumerated(EnumType.STRING)
@@ -53,11 +53,11 @@ public class AuthSecurityEventEntity {
     @Column(name = "user_agent")
     private String userAgent;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "created_at")
     private OffsetDateTime createdAt;
 
     @PrePersist
-    protected void onCreateAt() {
+    protected void setCreatedAt() {
         this.createdAt = OffsetDateTime.now();
     }
 }

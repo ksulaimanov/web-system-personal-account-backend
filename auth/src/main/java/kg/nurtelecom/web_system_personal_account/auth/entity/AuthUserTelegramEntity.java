@@ -18,16 +18,16 @@ public class AuthUserTelegramEntity {
     private Long id;
 
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", unique = true)
+    @JoinColumn(name = "user_id")
     private AuthUserEntity user;
 
-    @Column(name = "chat_id", unique = true)
+    @Column(name = "chat_id")
     private Long chatId;
 
     @Column(name = "is_active")
     private boolean isActive;
 
-    @Column(name = "linked_at", nullable = false)
+    @Column(name = "linked_at")
     private OffsetDateTime linkedAt;
 }
 

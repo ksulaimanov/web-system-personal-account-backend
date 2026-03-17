@@ -4,6 +4,8 @@ import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashbo
 import kg.nurtelecom.web_system_personal_account.support.entity.SupportTicket;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.time.Instant;
 
 @Component
@@ -19,5 +21,23 @@ public class DefaultSupportTicketProfileMapper implements SupportTicketProfileMa
         String ticketStatus = ticket.getStatus();
         Instant ticketCreatedAt = ticket.getCreatedAt().toInstant();
         return new OpenTicketDto(ticketIdAsString, ticketSubject, ticketStatus, ticketCreatedAt);
+    }
+
+    @Override
+    public List<OpenTicketDto> mapToOpenTicketDtoList(List<SupportTicket> tickets) {
+        if (tickets == null) {
+            return List.of();
+        }
+        List<OpenTicketDto> openTickets = new ArrayList<>(tickets.size());
+        for (SupportTicket ticket : tickets) {
+            if (ticket == null) {
+                continue;
+            }
+            OpenTicketDto mappedTicket = mapToOpenTicketDto(ticket);
+            if (mappedTicket != null) {
+                openTickets.add(mappedTicket);
+            }
+        }
+        return openTickets;
     }
 }

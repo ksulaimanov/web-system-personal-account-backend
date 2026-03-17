@@ -2,15 +2,13 @@ package kg.nurtelecom.web_system_personal_account.profile.mapper;
 
 
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
-import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.BillingActiveService;
-import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.BillingBalance;
-import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.BillingProfileProvider;
-import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.BillingTariff;
+import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.*;
 import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.config.ProfileLimitsProperties;
 import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.payload.response.ProfileResponse;
 import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.service.ProfileService;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.ActiveServiceDto;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.BalanceDto;
+import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.RecentTransactionDto;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.TariffDto;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -41,11 +39,12 @@ public class ProfileAggregationService implements ProfileService {
         BalanceDto balance = getBalanceBlock(billingAccountId);
         TariffDto tariff = getTariffBlock(billingAccountId);
         List<ActiveServiceDto> activeServices = getActiveServicesBlock(billingAccountId);
+        List<RecentTransactionDto> recentTransactions = getRecentTransactionsBlock(billingAccountId);
         return new ProfileResponse(
                 balance,
                 tariff,
                 activeServices,
-                Collections.emptyList(),
+                recentTransactions,
                 Collections.emptyList(),
                 null
         );
@@ -121,6 +120,38 @@ public class ProfileAggregationService implements ProfileService {
                 activeService.description(),
                 activeService.price(),
                 activeService.currency()
+        );
+    }
+
+    private List<RecentTransactionDto> getRecentTransactionsBlock(String billingAccountId) {
+        if (billingAccountId == null) {
+            return Collections.emptyList();
+        }
+        int transactionsLimit = profileLimitsProperties.transactions();
+        try {
+            List<BillingTransaction> transactionsFromBilling = billingProfileProvider
+                    .getRecentTransactions(billingAccountId, transactionsLimit);
+            if (transactionsFromBilling == null || transactionsFromBilling.isEmpty()) {
+                return Collections.emptyList();
+            }
+            return transactionsFromBilling.stream()
+                    .filter(transaction -> transaction != null)
+                    .map(transaction -> mapTransaction(transaction))
+                    .collect(Collectors.toList());
+        } catch (Exception failure) {
+            LOGGER.warn("Failed to get transactions from Billing for account {}", billingAccountId, failure);
+            return Collections.emptyList();
+        }
+    }
+
+    private RecentTransactionDto mapTransaction(BillingTransaction transaction) {
+        return new RecentTransactionDto(
+                transaction.id(),
+                transaction.occurredAt(),
+                transaction.description(),
+                transaction.amount(),
+                transaction.currency(),
+                transaction.status()
         );
     }
 }

@@ -1,7 +1,11 @@
 package kg.nurtelecom.web_system_personal_account.profile.mapper;
 
-
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
 import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.BillingActiveService;
 import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.BillingBalance;
@@ -16,7 +20,12 @@ import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEven
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxStatus;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.TariffChangeProfileRepository;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.handler.TariffChangeRequestedPayload;
-import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.*;
+import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.ActiveServiceDto;
+import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.BalanceDto;
+import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.OpenTicketDto;
+import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.RecentTransactionDto;
+import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.TariffChangeDto;
+import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.TariffDto;
 import kg.nurtelecom.web_system_personal_account.support.entity.SupportTicket;
 import kg.nurtelecom.web_system_personal_account.support.repository.SupportTicketRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,13 +33,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
-import java.util.Arrays;
-import java.util.UUID;
-import java.util.List;
-import java.util.Collections;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -49,19 +51,46 @@ public class ProfileAggregationService implements ProfileService {
     private final ObjectMapper objectMapper;
     private final TariffChangeProfileRepository tariffChangeProfileRepository;
     private final TariffChangeProfileMapper tariffChangeProfileMapper;
+    private final ProfileBlockFetcher profileBlockFetcher;
 
     @Override
     public ProfileResponse getProfile(UUID userId) {
         if (userId == null) {
             throw new IllegalArgumentException("userId must not be null");
         }
-        String billingAccountId = resolveBillingAccountId(userId);
-        BalanceDto balance = getBalanceBlock(billingAccountId);
-        TariffDto tariff = getTariffBlock(billingAccountId);
-        List<ActiveServiceDto> activeServices = getActiveServicesBlock(billingAccountId);
-        List<RecentTransactionDto> recentTransactions = getRecentTransactionsBlock(billingAccountId);
-        List<OpenTicketDto> openTickets = getOpenTicketsBlock(userId);
-        TariffChangeDto tariffChange = getTariffChangeBlock(userId);
+
+        String billingAccountId = this.resolveBillingAccountId(userId);
+
+        BalanceDto balance = this.profileBlockFetcher.getObjectBlock(
+                "balance",
+                () -> this.buildBalanceBlock(billingAccountId)
+        );
+
+        TariffDto tariff = this.profileBlockFetcher.getObjectBlock(
+                "tariff",
+                () -> this.buildTariffBlock(billingAccountId)
+        );
+
+        List<ActiveServiceDto> activeServices = this.profileBlockFetcher.getListBlock(
+                "activeServices",
+                () -> this.buildActiveServicesBlock(billingAccountId)
+        );
+
+        List<RecentTransactionDto> recentTransactions = this.profileBlockFetcher.getListBlock(
+                "recentTransactions",
+                () -> this.buildRecentTransactionsBlock(billingAccountId)
+        );
+
+        List<OpenTicketDto> openTickets = this.profileBlockFetcher.getListBlock(
+                "openTickets",
+                () -> this.buildOpenTicketsBlock(userId)
+        );
+
+        TariffChangeDto tariffChange = this.profileBlockFetcher.getObjectBlock(
+                "tariffChange",
+                () -> this.buildTariffChangeBlock(userId)
+        );
+
         return new ProfileResponse(
                 balance,
                 tariff,
@@ -73,66 +102,58 @@ public class ProfileAggregationService implements ProfileService {
     }
 
     private String resolveBillingAccountId(UUID userId) {
-        return authUserRepository.findById(userId)
+        return this.authUserRepository.findById(userId)
                 .map(authUser -> authUser.getBillingAccountId())
                 .orElse(null);
     }
 
-    private BalanceDto getBalanceBlock(String billingAccountId) {
+    private BalanceDto buildBalanceBlock(String billingAccountId) {
         if (billingAccountId == null) {
             return null;
         }
-        try {
-            BillingBalance balanceFromBilling = billingProfileProvider.getBalance(billingAccountId);
-            if (balanceFromBilling == null) {
-                return null;
-            }
-            return new BalanceDto(balanceFromBilling.amount(), balanceFromBilling.currency());
-        } catch (Exception failure) {
-            LOGGER.warn("Failed to get balance from Billing for account {}", billingAccountId, failure);
+
+        BillingBalance balanceFromBilling = this.billingProfileProvider.getBalance(billingAccountId);
+        if (balanceFromBilling == null) {
             return null;
         }
+
+        return new BalanceDto(balanceFromBilling.amount(), balanceFromBilling.currency());
     }
 
-    private TariffDto getTariffBlock(String billingAccountId) {
+    private TariffDto buildTariffBlock(String billingAccountId) {
         if (billingAccountId == null) {
             return null;
         }
-        try {
-            BillingTariff tariffFromBilling = billingProfileProvider.getTariff(billingAccountId);
-            if (tariffFromBilling == null) {
-                return null;
-            }
-            return new TariffDto(
-                    tariffFromBilling.id(),
-                    tariffFromBilling.name(),
-                    tariffFromBilling.description()
-            );
-        } catch (Exception failure) {
-            LOGGER.warn("Failed to get tariff from Billing for account {}", billingAccountId, failure);
+
+        BillingTariff tariffFromBilling = this.billingProfileProvider.getTariff(billingAccountId);
+        if (tariffFromBilling == null) {
             return null;
         }
+
+        return new TariffDto(
+                tariffFromBilling.id(),
+                tariffFromBilling.name(),
+                tariffFromBilling.description()
+        );
     }
 
-    private List<ActiveServiceDto> getActiveServicesBlock(String billingAccountId) {
+    private List<ActiveServiceDto> buildActiveServicesBlock(String billingAccountId) {
         if (billingAccountId == null) {
-            return Collections.emptyList();
+            return List.of();
         }
-        int servicesLimit = profileLimitsProperties.services();
-        try {
-            List<BillingActiveService> activeServicesFromBilling = billingProfileProvider
-                    .getActiveServices(billingAccountId, servicesLimit);
-            if (activeServicesFromBilling == null || activeServicesFromBilling.isEmpty()) {
-                return Collections.emptyList();
-            }
-            return activeServicesFromBilling.stream()
-                    .filter(activeService -> activeService != null)
-                    .map(activeService -> mapActiveService(activeService))
-                    .collect(Collectors.toList());
-        } catch (Exception failure) {
-            LOGGER.warn("Failed to get active services from Billing for account {}", billingAccountId, failure);
-            return Collections.emptyList();
+
+        int servicesLimit = this.profileLimitsProperties.services();
+        List<BillingActiveService> activeServicesFromBilling = this.billingProfileProvider
+                .getActiveServices(billingAccountId, servicesLimit);
+
+        if (activeServicesFromBilling == null || activeServicesFromBilling.isEmpty()) {
+            return List.of();
         }
+
+        return activeServicesFromBilling.stream()
+                .filter(activeService -> activeService != null)
+                .map(this::mapActiveService)
+                .collect(Collectors.toList());
     }
 
     private ActiveServiceDto mapActiveService(BillingActiveService activeService) {
@@ -145,25 +166,23 @@ public class ProfileAggregationService implements ProfileService {
         );
     }
 
-    private List<RecentTransactionDto> getRecentTransactionsBlock(String billingAccountId) {
+    private List<RecentTransactionDto> buildRecentTransactionsBlock(String billingAccountId) {
         if (billingAccountId == null) {
-            return Collections.emptyList();
+            return List.of();
         }
-        int transactionsLimit = profileLimitsProperties.transactions();
-        try {
-            List<BillingTransaction> transactionsFromBilling = billingProfileProvider
-                    .getRecentTransactions(billingAccountId, transactionsLimit);
-            if (transactionsFromBilling == null || transactionsFromBilling.isEmpty()) {
-                return Collections.emptyList();
-            }
-            return transactionsFromBilling.stream()
-                    .filter(transaction -> transaction != null)
-                    .map(transaction -> mapTransaction(transaction))
-                    .collect(Collectors.toList());
-        } catch (Exception failure) {
-            LOGGER.warn("Failed to get transactions from Billing for account {}", billingAccountId, failure);
-            return Collections.emptyList();
+
+        int transactionsLimit = this.profileLimitsProperties.transactions();
+        List<BillingTransaction> transactionsFromBilling = this.billingProfileProvider
+                .getRecentTransactions(billingAccountId, transactionsLimit);
+
+        if (transactionsFromBilling == null || transactionsFromBilling.isEmpty()) {
+            return List.of();
         }
+
+        return transactionsFromBilling.stream()
+                .filter(transaction -> transaction != null)
+                .map(this::mapTransaction)
+                .collect(Collectors.toList());
     }
 
     private RecentTransactionDto mapTransaction(BillingTransaction transaction) {
@@ -177,56 +196,72 @@ public class ProfileAggregationService implements ProfileService {
         );
     }
 
-    private List<OpenTicketDto> getOpenTicketsBlock(UUID userId) {
-        try {
-            int ticketsLimit = profileLimitsProperties.tickets();
-            List<SupportTicket> supportTickets = supportTicketRepository
-                    .findOpenByUserId(
-                            userId,
-                            OPEN_TICKET_STATUSES,
-                            PageRequest.of(FIRST_PAGE_INDEX, ticketsLimit)
-                    );
-            if (supportTickets == null || supportTickets.isEmpty()) {
-                return Collections.emptyList();
-            }
-            return supportTicketProfileMapper.mapToOpenTicketDtoList(supportTickets);
-        } catch (Exception failure) {
-            LOGGER.warn("Failed to get open support tickets for user {}", userId, failure);
-            return Collections.emptyList();
+    private List<OpenTicketDto> buildOpenTicketsBlock(UUID userId) {
+        int ticketsLimit = this.profileLimitsProperties.tickets();
+
+        List<SupportTicket> supportTickets = this.supportTicketRepository.findOpenByUserId(
+                userId,
+                OPEN_TICKET_STATUSES,
+                PageRequest.of(FIRST_PAGE_INDEX, ticketsLimit)
+        );
+
+        if (supportTickets == null || supportTickets.isEmpty()) {
+            return List.of();
         }
+
+        List<OpenTicketDto> mappedTickets = this.supportTicketProfileMapper
+                .mapToOpenTicketDtoList(supportTickets);
+
+        return mappedTickets == null ? List.of() : List.copyOf(mappedTickets);
     }
 
-    private TariffChangeDto getTariffChangeBlock(UUID userId) {
-        try {
-            List<OutboxStatus> outboxStatusesForQuery = Arrays.asList(OutboxStatus.PENDING, OutboxStatus.FAILED);
-            Optional<OutboxEvent> latestTariffChangeEvent = tariffChangeProfileRepository
-                    .findLatestByUserAndStatuses(
-                            userId,
-                            TARIFF_CHANGE_EVENT_TYPE,
-                            outboxStatusesForQuery
-                    );
-            if (latestTariffChangeEvent.isEmpty()) {
-                return null;
-            }
-            OutboxEvent tariffChangeEvent = latestTariffChangeEvent.get();
-            TariffChangeRequestedPayload tariffChangePayload = parseTariffChangePayload(tariffChangeEvent);
-            if (tariffChangePayload == null) {
-                return null;
-            }
-            boolean isOperationInProgress = OutboxStatus.PENDING.equals(tariffChangeEvent.getStatus());
-            return tariffChangeProfileMapper.mapToTariffChangeDto(
-                    tariffChangeEvent, tariffChangePayload, isOperationInProgress);
-        } catch (Exception failure) {
-            LOGGER.warn("Failed to get tariff change info for user {}", userId, failure);
+    private TariffChangeDto buildTariffChangeBlock(UUID userId) {
+        List<OutboxStatus> outboxStatusesForQuery = Arrays.asList(
+                OutboxStatus.PENDING,
+                OutboxStatus.FAILED
+        );
+
+        Optional<OutboxEvent> latestTariffChangeEvent = this.tariffChangeProfileRepository
+                .findLatestByUserAndStatuses(
+                        userId,
+                        TARIFF_CHANGE_EVENT_TYPE,
+                        outboxStatusesForQuery
+                );
+
+        if (latestTariffChangeEvent.isEmpty()) {
             return null;
         }
+
+        OutboxEvent tariffChangeEvent = latestTariffChangeEvent.get();
+        TariffChangeRequestedPayload tariffChangePayload =
+                this.parseTariffChangePayload(tariffChangeEvent);
+
+        if (tariffChangePayload == null) {
+            return null;
+        }
+
+        boolean isOperationInProgress = OutboxStatus.PENDING.equals(
+                tariffChangeEvent.getStatus()
+        );
+
+        return this.tariffChangeProfileMapper.mapToTariffChangeDto(
+                tariffChangeEvent,
+                tariffChangePayload,
+                isOperationInProgress
+        );
     }
 
     private TariffChangeRequestedPayload parseTariffChangePayload(OutboxEvent outboxEvent) {
         try {
-            return objectMapper.readValue(outboxEvent.getPayload(), TariffChangeRequestedPayload.class);
+            return this.objectMapper.readValue(
+                    outboxEvent.getPayload(),
+                    TariffChangeRequestedPayload.class
+            );
         } catch (Exception failure) {
-            LOGGER.warn("Failed to parse tariff change payload, eventId={}", outboxEvent.getEventId(), failure);
+            LOGGER.warn(
+                    "Failed to parse tariff change payload, block=tariffChange, exceptionType={}",
+                    failure.getClass().getSimpleName()
+            );
             return null;
         }
     }

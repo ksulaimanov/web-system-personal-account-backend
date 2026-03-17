@@ -22,7 +22,7 @@ public class RedisService {
         try {
             redisTemplate.opsForValue().set(key, value, ttl, TimeUnit.SECONDS);
         } catch (RedisConnectionFailureException | RedisSystemException rex) {
-            throw new RedisUnavailableException();
+            throw new RedisUnavailableException("Redis unavailable", rex);
         }
     }
 
@@ -30,7 +30,7 @@ public class RedisService {
         try {
             return Optional.ofNullable(redisTemplate.opsForValue().get(key));
         } catch (RedisConnectionFailureException | RedisSystemException rex) {
-            throw new RedisUnavailableException();
+            throw new RedisUnavailableException("Redis unavailable", rex);
         }
     }
 
@@ -38,7 +38,7 @@ public class RedisService {
         try {
             redisTemplate.delete(key);
         } catch (RedisConnectionFailureException | RedisSystemException rex) {
-            throw new RedisUnavailableException();
+            throw new RedisUnavailableException("Redis unavailable", rex);
         }
     }
 }

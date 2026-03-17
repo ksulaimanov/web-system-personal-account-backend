@@ -6,7 +6,7 @@ import kg.nurtelecom.web_system_personal_account.auth.enums.*;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.OtpValidationResult;
 import kg.nurtelecom.web_system_personal_account.auth.telegram.TelegramLinkService;
-import kg.nurtelecom.web_system_personal_account.common.exception.InvalidPhoneException;
+import kg.nurtelecom.web_system_personal_account.common.exception.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -65,7 +65,7 @@ public class AuthFlowService {
         AuthUserTelegramEntity telegramEntity = telegramService.getActiveByUserId(userEntity.getId());
 
         if (telegramEntity == null) {
-            return failed(AuthReason.TELEGRAM_IS_NOT_LINKED);
+            throw new TelegramNotLinkedException();
         }
 
         otpService.issueOtp(normalizedPhone, normalizedPhone, AuthChannel.TELEGRAM);
@@ -102,7 +102,7 @@ public class AuthFlowService {
                     Map.of("channel", channel.name())
             );
 
-            return failed(validation.getReason());
+            throw new InvalidOtpException();
         }
 
         userEntity = resolveOrCreateUser(userEntity, channel, normalizedPhone, email);
@@ -135,7 +135,7 @@ public class AuthFlowService {
         AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
 
         if (userEntity.getPasswordHash() != null) {
-            return failed(AuthReason.PASSWORD_ALREADY_SETTED);
+            throw new PasswordAlreadySetException();
         }
 
         userService.setUserPassword(userEntity, password);
@@ -162,7 +162,7 @@ public class AuthFlowService {
                     null
             );
 
-            return failed(AuthReason.INVALID_PASSWORD);
+            throw new InvalidPasswordException();
         }
 
         audit(
@@ -198,7 +198,7 @@ public class AuthFlowService {
                     null
             );
 
-            return failed(AuthReason.INVALID_PASSWORD);
+            throw new InvalidPasswordException();
         }
 
         String sessionId = sessionService.createSession(userEntity.getId(), userEntity.getPhone());
@@ -228,9 +228,10 @@ public class AuthFlowService {
     }
 
     private AuthMethod resolveMethod(AuthChannel channel) {
-        return channel == AuthChannel.EMAIL
-                ? AuthMethod.EMAIL_OTP
-                : AuthMethod.TELEGRAM_OTP;
+        return switch (channel) {
+            case EMAIL -> AuthMethod.EMAIL_OTP;
+            case TELEGRAM -> AuthMethod.TELEGRAM_OTP;
+        };
     }
 
     private boolean hasTelegram(AuthUserEntity user) {
@@ -287,7 +288,7 @@ public class AuthFlowService {
 
     private void validateEmailRequired(String email) {
         if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("Email required");
+            throw new EmailRequiredException();
         }
     }
 
@@ -299,7 +300,7 @@ public class AuthFlowService {
         AuthUserEntity owner = userService.findUserByEmail(email).orElse(null);
 
         if (owner != null && !owner.getPhone().equals(phone)) {
-            throw new IllegalStateException("Email already used");
+            throw new EmailAlreadyUsedException();
         }
     }
 
@@ -332,13 +333,6 @@ public class AuthFlowService {
     private AuthResult success() {
         return AuthResult.builder()
                 .status(AuthStatus.SUCCESS)
-                .build();
-    }
-
-    private AuthResult failed(AuthReason reason) {
-        return AuthResult.builder()
-                .status(AuthStatus.FAILED)
-                .reason(reason)
                 .build();
     }
 

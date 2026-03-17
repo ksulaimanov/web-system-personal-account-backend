@@ -4,7 +4,7 @@ import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserTelegramEntity;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserTelegramRepository;
-import kg.nurtelecom.web_system_personal_account.auth.service.NormalizePhoneService;
+import kg.nurtelecom.web_system_personal_account.auth.service.PhoneNormalizer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -18,10 +18,9 @@ public class TelegramLinkService {
 
     private final AuthUserRepository userRepository;
     private final AuthUserTelegramRepository telegramRepository;
-    private final NormalizePhoneService normalizePhoneService;
 
     public Optional<AuthUserEntity> findUserByPhone(String phone) {
-        String normalizedPhone = normalizePhoneService.normalizePhone(phone);
+        String normalizedPhone = PhoneNormalizer.normalize(phone);
         return userRepository.findByPhone(normalizedPhone);
     }
 
@@ -36,7 +35,7 @@ public class TelegramLinkService {
     }
 
     public void linkTelegramToUser(String phone, long chatId) {
-        String normalizedPhone = normalizePhoneService.normalizePhone(phone);
+        String normalizedPhone = PhoneNormalizer.normalize(phone);
 
         AuthUserEntity user = userRepository.findByPhone(normalizedPhone).orElseThrow();
 

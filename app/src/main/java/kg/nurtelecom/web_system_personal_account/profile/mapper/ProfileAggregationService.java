@@ -4,15 +4,16 @@ package kg.nurtelecom.web_system_personal_account.profile.mapper;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
 import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.*;
 import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.config.ProfileLimitsProperties;
+import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.mapper.SupportTicketProfileMapper;
 import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.payload.response.ProfileResponse;
 import kg.nurtelecom.web_system_personal_account.billing.adapter.profile.service.ProfileService;
-import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.ActiveServiceDto;
-import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.BalanceDto;
-import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.RecentTransactionDto;
-import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.TariffDto;
+import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.*;
+import kg.nurtelecom.web_system_personal_account.support.entity.SupportTicket;
+import kg.nurtelecom.web_system_personal_account.support.repository.SupportTicketRepository;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -25,6 +26,11 @@ import java.util.stream.Collectors;
 public class ProfileAggregationService implements ProfileService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ProfileAggregationService.class);
+    private static final int FIRST_PAGE_INDEX = 0;
+    private static final List<String> OPEN_TICKET_STATUSES = List.of("OPEN", "IN_PROGRESS");
+
+    private final SupportTicketRepository supportTicketRepository;
+    private final SupportTicketProfileMapper supportTicketProfileMapper;
 
     private final AuthUserRepository authUserRepository;
     private final BillingProfileProvider billingProfileProvider;
@@ -40,12 +46,13 @@ public class ProfileAggregationService implements ProfileService {
         TariffDto tariff = getTariffBlock(billingAccountId);
         List<ActiveServiceDto> activeServices = getActiveServicesBlock(billingAccountId);
         List<RecentTransactionDto> recentTransactions = getRecentTransactionsBlock(billingAccountId);
+        List<OpenTicketDto> openTickets = getOpenTicketsBlock(userId);
         return new ProfileResponse(
                 balance,
                 tariff,
                 activeServices,
                 recentTransactions,
-                Collections.emptyList(),
+                openTickets,
                 null
         );
     }
@@ -153,5 +160,24 @@ public class ProfileAggregationService implements ProfileService {
                 transaction.currency(),
                 transaction.status()
         );
+    }
+
+    private List<OpenTicketDto> getOpenTicketsBlock(UUID userId) {
+        try {
+            int ticketsLimit = profileLimitsProperties.tickets();
+            List<SupportTicket> supportTickets = supportTicketRepository
+                    .findOpenByUserId(
+                            userId,
+                            OPEN_TICKET_STATUSES,
+                            PageRequest.of(FIRST_PAGE_INDEX, ticketsLimit)
+                    );
+            if (supportTickets == null || supportTickets.isEmpty()) {
+                return Collections.emptyList();
+            }
+            return supportTicketProfileMapper.mapToOpenTicketDtoList(supportTickets);
+        } catch (Exception failure) {
+            LOGGER.warn("Failed to get open support tickets for user {}", userId, failure);
+            return Collections.emptyList();
+        }
     }
 }

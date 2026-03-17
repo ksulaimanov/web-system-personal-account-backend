@@ -8,7 +8,7 @@ import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorCode;
 import kg.nurtelecom.web_system_personal_account.common.exception.*;
 import kg.nurtelecom.web_system_personal_account.profile.exception.TariffChangeAlreadyInProgressException;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.postgresql.util.PSQLException;
 import org.slf4j.MDC;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -26,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @RestControllerAdvice
-@Log4j2
+@Slf4j
 public class GlobalExceptionHandler {
 
     private static final String POSTGRES_UNIQUE_VIOLATION_SQL_STATE = "23505";

@@ -13,7 +13,7 @@ public class TelegramConfig {
 
     @Bean
     public TelegramClient telegramClient(
-            @Value("${telegram.bot.api}") String botToken
+            @Value("${spring.telegram.bot.api}") String botToken
     ) {
         return new OkHttpTelegramClient(botToken);
     }
@@ -21,7 +21,7 @@ public class TelegramConfig {
     @Bean
     public TelegramBotsLongPollingApplication telegramBotsApplication(
             TelegramOtpBot bot,
-            @Value("${telegram.bot.api}") String botToken
+            @Value("${spring.telegram.bot.api}") String botToken
     ) throws Exception {
 
         TelegramBotsLongPollingApplication application =

@@ -6,11 +6,10 @@ import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
 import kg.nurtelecom.web_system_personal_account.auth.notification.NotificationService;
 import kg.nurtelecom.web_system_personal_account.auth.telegram.TelegramLinkService;
 import kg.nurtelecom.web_system_personal_account.common.exception.NotificationErrorCode;
-
 import kg.nurtelecom.web_system_personal_account.common.exception.NotificationException;
-import org.slf4j.MDC;
-import lombok.extern.log4j.Log4j2;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
@@ -21,18 +20,19 @@ import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
-@Log4j2
+@Slf4j
 public class TelegramNotificationService implements NotificationService {
 
     private final TelegramClient telegramClient;
     private final TelegramLinkService telegramService;
 
     @Override
-    public void sendOtp(String phone, AuthChannel channel, String code) {
-        if (channel != AuthChannel.TELEGRAM) {
-            return;
-        }
+    public AuthChannel getChannel() {
+        return AuthChannel.TELEGRAM;
+    }
 
+    @Override
+    public void sendOtp(String phone, String code) {
         String traceId = resolveTraceId();
 
         Optional<AuthUserEntity> userEntity = this.telegramService.findUserByPhone(phone);

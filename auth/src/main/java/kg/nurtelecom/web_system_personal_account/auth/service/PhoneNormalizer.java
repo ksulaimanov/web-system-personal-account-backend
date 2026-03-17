@@ -1,16 +1,13 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
-import org.springframework.stereotype.Service;
-
-@Service
-public class NormalizePhoneService {
+public final class NormalizePhone {
 
     private static boolean isNurTelecomCode(int code) {
         return (code >= 500 && code <= 509) ||
                 (code >= 700 && code <= 709);
     }
 
-    public String normalizePhone(String raw) {
+    public String getNormalizedPhone(String raw) {
 
         if (raw == null || raw.isBlank()) {
             return null;

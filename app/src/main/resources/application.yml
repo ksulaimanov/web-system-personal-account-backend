@@ -54,7 +54,7 @@ session:
 server:
   port: ${SERVER_PORT:8141}
 
-dashboard:
+profile:
   limits:
     services: 5
     transactions: 5

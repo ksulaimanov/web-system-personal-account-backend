@@ -100,7 +100,7 @@ public class AuthUserController {
         return ResponseEntity.ok(result);
     }
 
-    @PostMapping("/password/set")
+    @PostMapping("/password/setup")
     public ResponseEntity<AuthResult> setupPassword(
             @RequestBody @Valid PasswordRequest request
     ) {

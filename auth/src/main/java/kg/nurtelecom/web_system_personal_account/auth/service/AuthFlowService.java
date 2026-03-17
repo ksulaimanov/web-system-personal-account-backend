@@ -19,7 +19,6 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AuthFlowService {
 
-    private final NormalizePhoneService normalizePhoneService;
     private final OtpService otpService;
     private final AuthUserService userService;
     private final TelegramLinkService telegramService;
@@ -285,7 +284,7 @@ public class AuthFlowService {
     }
 
     private String requireNormalizedPhone(String phone) {
-        String normalized = normalizePhoneService.normalizePhone(phone);
+        String normalized = PhoneNormalizer.normalize(phone);
 
         if (normalized == null) {
             throw new InvalidPhoneException();

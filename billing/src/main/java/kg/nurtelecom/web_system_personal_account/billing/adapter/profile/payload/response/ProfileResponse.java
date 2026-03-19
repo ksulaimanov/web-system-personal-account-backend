@@ -1,6 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.billing.adapter.profile.payload.response;
 
-import kg.nurtelecom.web_system_personal_account.profile.payload.response.dashboard.*;
+import kg.nurtelecom.web_system_personal_account.profile.payload.response.*;
 
 import java.util.List;
 

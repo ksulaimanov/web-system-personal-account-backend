@@ -66,12 +66,6 @@ profile:
     transactions: 5
     tickets: 5
 
-profile:
-  limits:
-    services: 5
-    transactions: 5
-    tickets: 5
-
 logging:
   level:
     root: ${LOGGING_LEVEL_ROOT:INFO}

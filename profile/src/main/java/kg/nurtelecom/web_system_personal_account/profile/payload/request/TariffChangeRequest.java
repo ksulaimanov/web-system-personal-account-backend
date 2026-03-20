@@ -3,9 +3,9 @@ package kg.nurtelecom.web_system_personal_account.profile.payload.request;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
-public class TariffChangeRequest {
+public record TariffChangeRequest(
 
-    @NotBlank
-    @Pattern(regexp = "^[1-9]\\d*$", message = "tariffId must be numeric")
-    String tariffId;
-}
+        @NotBlank
+        @Pattern(regexp = "^[1-9]\\d*$", message = "tariffId must be numeric")
+        String tariffId
+) {}

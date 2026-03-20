@@ -38,7 +38,7 @@ public class TariffChangeRequestController {
                 TariffChangeStatus.PROCESSING
         );
 
-        return ResponseEntity.ok(tariffChangeResponse);
+        return ResponseEntity.accepted().body(tariffChangeResponse);
     }
 
     private UUID resolveAuthenticatedUserId() {

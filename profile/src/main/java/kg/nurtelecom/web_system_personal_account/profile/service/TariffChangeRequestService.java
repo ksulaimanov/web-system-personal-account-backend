@@ -4,7 +4,10 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
+import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEvent;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEventRepository;
+import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxStatus;
+import kg.nurtelecom.web_system_personal_account.job_processor.outbox.handler.OutboxEventType;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.handler.TariffChangeRequestedPayload;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -49,5 +52,15 @@ public class TariffChangeRequestService {
         } catch (JsonProcessingException exception) {
             throw new IllegalStateException("Failed to serialize tariff change payload", exception);
         }
+    }
+
+    private OutboxEvent buildOutboxEvent(UUID userId, String serializedPayload) {
+        OutboxEvent event = new OutboxEvent();
+        event.setAggregateType(TARIFF_CHANGE_AGGREGATE_TYPE);
+        event.setAggregateId(userId);
+        event.setEventType(OutboxEventType.TARIFF_CHANGE_REQUESTED.getValue());
+        event.setPayload(serializedPayload);
+        event.setStatus(OutboxStatus.PENDING);
+        return event;
     }
 }

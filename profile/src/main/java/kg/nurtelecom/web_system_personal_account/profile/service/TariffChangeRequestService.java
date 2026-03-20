@@ -2,6 +2,7 @@ package kg.nurtelecom.web_system_personal_account.profile.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.transaction.Transactional;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEvent;
@@ -23,6 +24,17 @@ public class TariffChangeRequestService {
     private final AuthUserRepository authUserRepository;
     private final OutboxEventRepository outboxEventRepository;
     private final ObjectMapper objectMapper;
+
+    @Transactional
+    public UUID initiateTariffChange(UUID userId, String tariffId) {
+        String billingAccountId = resolveBillingAccountId(userId);
+
+        TariffChangeRequestedPayload payload = buildPayload(billingAccountId, tariffId);
+        String serializedPayload = serializePayload(payload);
+
+        OutboxEvent outboxEvent = buildOutboxEvent(userId, serializedPayload);
+        return saveOutboxEvent(outboxEvent).getEventId();
+    }
     private String resolveBillingAccountId(UUID userId) {
         if (userId == null) {
             throw new IllegalArgumentException("userId must not be null");

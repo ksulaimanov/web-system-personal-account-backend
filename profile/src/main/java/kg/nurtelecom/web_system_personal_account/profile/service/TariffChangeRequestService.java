@@ -63,4 +63,8 @@ public class TariffChangeRequestService {
         event.setStatus(OutboxStatus.PENDING);
         return event;
     }
+
+    private OutboxEvent saveOutboxEvent(OutboxEvent event) {
+        return this.outboxEventRepository.save(event);
+    }
 }

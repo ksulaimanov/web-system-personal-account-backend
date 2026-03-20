@@ -1,9 +1,11 @@
 package kg.nurtelecom.web_system_personal_account.profile.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEventRepository;
+import kg.nurtelecom.web_system_personal_account.job_processor.outbox.handler.TariffChangeRequestedPayload;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -32,5 +34,20 @@ public class TariffChangeRequestService {
         }
 
         return billingAccountId;
+    }
+
+    private TariffChangeRequestedPayload buildPayload(String billingAccountId, String tariffId) {
+        TariffChangeRequestedPayload payload = new TariffChangeRequestedPayload();
+        payload.setBan(billingAccountId);
+        payload.setPricePlanId(tariffId);
+        return payload;
+    }
+
+    private String serializePayload(TariffChangeRequestedPayload payload) {
+        try {
+            return this.objectMapper.writeValueAsString(payload);
+        } catch (JsonProcessingException exception) {
+            throw new IllegalStateException("Failed to serialize tariff change payload", exception);
+        }
     }
 }

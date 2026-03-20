@@ -5,5 +5,6 @@ public enum ErrorCode {
     BAD_REQUEST,
     NOT_FOUND,
     SERVICE_UNAVAILABLE,
-    INTERNAL_ERROR
+    INTERNAL_ERROR,
+    CONFLICT
 }

@@ -2,6 +2,7 @@ package kg.nurtelecom.web_system_personal_account.common.scheduling;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.env.Environment;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Component;
@@ -10,20 +11,19 @@ import jakarta.annotation.PostConstruct;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
 
 @Component
 public class JobRunnerRegistry {
 
     private final TaskScheduler taskScheduler;
     private final List<ScheduledJob> jobs;
-    private final EnvProvider envProvider;
+    private final Environment springEnvironment;
     private Map<String, Object> locksByJobPrefix;
 
-    public JobRunnerRegistry(TaskScheduler taskScheduler, List<ScheduledJob> jobs, EnvProvider envProvider) {
+    public JobRunnerRegistry(TaskScheduler taskScheduler, List<ScheduledJob> jobs, Environment springEnvironment) {
         this.taskScheduler = taskScheduler;
         this.jobs = jobs;
-        this.envProvider = envProvider;
+        this.springEnvironment = springEnvironment;
     }
 
     @PostConstruct
@@ -49,7 +49,7 @@ public class JobRunnerRegistry {
 
     private boolean isEnabled(ScheduledJob job) {
         String enabledEnvKey = job.getJobNamePrefix() + "_JOB_ENABLED";
-        String enabledValue = envProvider.getEnv(enabledEnvKey);
+        String enabledValue = springEnvironment.getProperty(enabledEnvKey);
         if (enabledValue == null) {
             return false;
         }
@@ -59,7 +59,7 @@ public class JobRunnerRegistry {
 
     private String getCron(ScheduledJob job) {
         String cronEnvKey = job.getJobNamePrefix() + "_CRON";
-        String cronExpression = envProvider.getEnv(cronEnvKey);
+        String cronExpression = springEnvironment.getProperty(cronEnvKey);
         return cronExpression;
     }
 
@@ -75,18 +75,18 @@ public class JobRunnerRegistry {
     }
 
     private void runJobAndLog(ScheduledJob job) {
-        Logger logger = LoggerFactory.getLogger(job.getClass());
+        Logger log = LoggerFactory.getLogger(job.getClass());
         String jobDisplayName = job.getJobNamePrefix() + " job";
         long startTimeMillis = System.currentTimeMillis();
 
-        logger.info("{}: начало выполнения", jobDisplayName);
+        log.info("{}: начало выполнения", jobDisplayName);
         try {
             job.run();
             long durationMillis = System.currentTimeMillis() - startTimeMillis;
-            logger.info("{}: завершено успешно, длительность {} мс", jobDisplayName, durationMillis);
-        } catch (Throwable error) {
+            log.info("{}: завершено успешно, длительность {} мс", jobDisplayName, durationMillis);
+        } catch (Exception error) {
             long durationMillis = System.currentTimeMillis() - startTimeMillis;
-            logger.error("{}: ошибка за {} мс, тип: {}", jobDisplayName, durationMillis,
+            log.error("{}: ошибка за {} мс, тип: {}", jobDisplayName, durationMillis,
                     error.getClass().getSimpleName(), error);
         }
     }
@@ -100,21 +100,11 @@ public class JobRunnerRegistry {
     }
 
     private Object getLock(String jobPrefix) {
-        return locksByJobPrefix.computeIfAbsent(jobPrefix, new Function<String, Object>() {
-            @Override
-            public Object apply(String key) {
-                return new Object();
-            }
-        });
+        return locksByJobPrefix.computeIfAbsent(jobPrefix, key -> new Object());
     }
 
     private void scheduleJob(ScheduledJob job, String cronExpression) {
-        Runnable runnable = new Runnable() {
-            @Override
-            public void run() {
-                runWithGuardAndLog(job);
-            }
-        };
+        Runnable runnable = () -> runWithGuardAndLog(job);
         CronTrigger trigger = new CronTrigger(cronExpression);
         taskScheduler.schedule(runnable, trigger);
     }

@@ -1,14 +1,11 @@
 package kg.nurtelecom.web_system_personal_account.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
-import kg.nurtelecom.web_system_personal_account.auth.enums.AuthReason;
-import kg.nurtelecom.web_system_personal_account.auth.enums.AuthStatus;
-import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
-import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorCode;
+import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import kg.nurtelecom.web_system_personal_account.common.exception.*;
 import kg.nurtelecom.web_system_personal_account.profile.exception.TariffChangeAlreadyInProgressException;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.postgresql.util.PSQLException;
 import org.slf4j.MDC;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -26,7 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @RestControllerAdvice
-@Log4j2
+@Slf4j
 public class GlobalExceptionHandler {
 
     private static final String POSTGRES_UNIQUE_VIOLATION_SQL_STATE = "23505";
@@ -104,6 +101,28 @@ public class GlobalExceptionHandler {
         ErrorResponse body = this.buildErrorResponse(code, message);
         this.logError(request, status.value(), code, message, throwable);
         return ResponseEntity.status(status).body(body);
+    }
+
+    private ResponseEntity<ErrorResponse> respondCode(
+            HttpServletRequest request,
+            ErrorCode code,
+            Throwable throwable
+    ) {
+        ErrorResponse body = new ErrorResponse(
+                code.getCode(),
+                code.getMessage(),
+                getTraceId()
+        );
+
+        logError(
+                request,
+                code.getStatus().value(),
+                code,
+                code.getMessage(),
+                throwable
+        );
+
+        return ResponseEntity.status(code.getStatus()).body(body);
     }
 
     @ExceptionHandler(NotificationException.class)
@@ -278,31 +297,66 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleUserNotFound(
-            UserNotFoundException exception,
-            HttpServletRequest request
+            HttpServletRequest request,
+            UserNotFoundException ex
     ) {
-        String message = exception.getMessage();
-        if (message == null || message.isBlank()) {
-            message = "Пользователь не найден";
-        }
-
-        return this.respond(
-                request,
-                HttpStatus.NOT_FOUND,
-                ErrorCode.NOT_FOUND,
-                message,
-                null
-        );
+        return respondCode(request, ErrorCode.NOT_FOUND, null);
     }
 
     @ExceptionHandler(InvalidPhoneException.class)
-    public ResponseEntity<AuthResult> handleInvalidPhone() {
-        return ResponseEntity.badRequest().body(
-                AuthResult.builder()
-                        .status(AuthStatus.FAILED)
-                        .reason(AuthReason.NOT_NURTELECOM_CODE)
-                        .build()
-        );
+    public ResponseEntity<ErrorResponse> handleInvalidPhone(
+            HttpServletRequest request,
+            InvalidPhoneException ex
+    ) {
+        return respondCode(request, ErrorCode.INVALID_PHONE, null);
+    }
+
+    @ExceptionHandler(InvalidPasswordException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidPassword(
+            HttpServletRequest request,
+            InvalidPasswordException ex
+    ) {
+        return respondCode(request, ErrorCode.INVALID_PASSWORD, null);
+    }
+
+    @ExceptionHandler(EmailAlreadyUsedException.class)
+    public ResponseEntity<ErrorResponse> handleEmailAlreadyUsed(
+            HttpServletRequest request,
+            EmailAlreadyUsedException ex
+    ) {
+        return respondCode(request, ErrorCode.EMAIL_ALREADY_USED, null);
+    }
+
+    @ExceptionHandler(EmailRequiredException.class)
+    public ResponseEntity<ErrorResponse> handleEmailRequired(
+            HttpServletRequest request,
+            EmailRequiredException ex
+    ) {
+        return respondCode(request, ErrorCode.EMAIL_REQUIRED, null);
+    }
+
+    @ExceptionHandler(TelegramNotLinkedException.class)
+    public ResponseEntity<ErrorResponse> handleTelegramNotLinked(
+            HttpServletRequest request,
+            TelegramNotLinkedException ex
+    ) {
+        return respondCode(request, ErrorCode.TELEGRAM_NOT_LINKED, null);
+    }
+
+    @ExceptionHandler(PasswordAlreadySetException.class)
+    public ResponseEntity<ErrorResponse> handlePasswordAlreadySet(
+            HttpServletRequest request,
+            PasswordAlreadySetException ex
+    ) {
+        return respondCode(request, ErrorCode.PASSWORD_ALREADY_SET, null);
+    }
+
+    @ExceptionHandler(InvalidOtpException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidOtp(
+            HttpServletRequest request,
+            InvalidOtpException ex
+    ) {
+        return respondCode(request, ex.getErrorCode(), null);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

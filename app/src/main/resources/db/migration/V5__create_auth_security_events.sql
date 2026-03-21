@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS auth_security_events (
     event_id UUID PRIMARY KEY,
     event_type VARCHAR(64),
-    user_id UUID NOT NULL REFERENCES auth_users(user_id),
+    user_id UUID REFERENCES auth_users(user_id),
     auth_method VARCHAR(32),
     is_success  BOOLEAN,
     fail_reason VARCHAR(64),

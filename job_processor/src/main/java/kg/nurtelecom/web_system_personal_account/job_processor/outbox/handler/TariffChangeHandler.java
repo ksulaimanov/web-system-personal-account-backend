@@ -2,6 +2,7 @@ package kg.nurtelecom.web_system_personal_account.job_processor.outbox.handler;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import kg.nurtelecom.web_system_personal_account.billing.adapter.BillingAdapter;
+import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingBusinessException;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEvent;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEventHandler;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.PermanentOutboxException;
@@ -46,7 +47,14 @@ public class TariffChangeHandler implements OutboxEventHandler {
         log.info("Processing tariff change, eventId={}, pricePlanId={}",
                 event.getEventId(), pricePlanId);
 
-        applyTariffChangeIfNeeded(ban, pricePlanId, event.getEventId());
+        try {
+            applyTariffChangeIfNeeded(ban, pricePlanId, event.getEventId());
+        } catch (BillingBusinessException billingBusinessFailure) {
+            throw new PermanentOutboxException(
+                    billingBusinessFailure.getOutboxSanitizedMessage(),
+                    billingBusinessFailure
+            );
+        }
     }
 
     private void applyTariffChangeIfNeeded(String ban, String pricePlanId, UUID eventId) {

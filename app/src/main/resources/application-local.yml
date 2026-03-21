@@ -1,6 +1,6 @@
-spring:
-  profiles:
-    include: stub
+#spring:
+#  profiles:
+#    include: stub
 
 logging:
   level:

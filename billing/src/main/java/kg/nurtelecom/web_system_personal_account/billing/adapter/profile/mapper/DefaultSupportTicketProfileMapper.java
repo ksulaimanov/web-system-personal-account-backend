@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.time.Instant;
+import java.util.UUID;
 
 @Component
 public class DefaultSupportTicketProfileMapper implements SupportTicketProfileMapper {
@@ -16,11 +17,11 @@ public class DefaultSupportTicketProfileMapper implements SupportTicketProfileMa
         if (ticket == null) {
             return null;
         }
-        String ticketIdAsString = ticket.getTicketId().toString();
+        UUID ticketId = ticket.getTicketId();
         String ticketSubject = ticket.getSubject();
         String ticketStatus = ticket.getStatus();
         Instant ticketCreatedAt = ticket.getCreatedAt().toInstant();
-        return new OpenTicketDto(ticketIdAsString, ticketSubject, ticketStatus, ticketCreatedAt);
+        return new OpenTicketDto(ticketId, ticketSubject, ticketStatus, ticketCreatedAt);
     }
 
     @Override

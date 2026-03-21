@@ -24,6 +24,11 @@
 
         <dependency>
             <groupId>kg.nurtelecom</groupId>
+            <artifactId>web-system-personal-account-support</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>kg.nurtelecom</groupId>
             <artifactId>web-system-personal-account-auth</artifactId>
         </dependency>
 

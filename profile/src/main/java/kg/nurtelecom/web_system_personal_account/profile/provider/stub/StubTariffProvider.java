@@ -1,5 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.profile.provider.stub;
 
+import kg.nurtelecom.web_system_personal_account.profile.config.BillingStubProperties;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.TariffDto;
 import kg.nurtelecom.web_system_personal_account.profile.provider.TariffProvider;
 import org.slf4j.Logger;
@@ -15,18 +16,31 @@ public class StubTariffProvider implements TariffProvider {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(StubTariffProvider.class);
 
-    private static final String STUB_TARIFF_ID = "TARIF-1";
-    private static final String STUB_TARIFF_NAME = "Basic tariff";
-    private static final String STUB_TARIFF_DESCRIPTION = "Stub tariff for local development";
+    private static final String BLOCK_NAME = "tariff";
+
+    private final BillingStubProperties stubProperties;
+
+    public StubTariffProvider(BillingStubProperties stubProperties) {
+        this.stubProperties = stubProperties;
+    }
 
 
     @Override
     public TariffDto getTariff(UUID userId) {
+        if (stubProperties.shouldFail(BLOCK_NAME)) {
+            LOGGER.warn("Stub: simulating failure for block={}", BLOCK_NAME);
+            throw new RuntimeException(
+                    "Stub simulated failure for block: " + BLOCK_NAME
+            );
+        }
+
         LOGGER.debug("Stub: returning tariff for userId={}", userId);
+
+        BillingStubProperties.TariffStub data = stubProperties.tariff();
         return new TariffDto(
-                STUB_TARIFF_ID,
-                STUB_TARIFF_NAME,
-                STUB_TARIFF_DESCRIPTION
+                data.id(),
+                data.name(),
+                data.description()
         );
     }
 }

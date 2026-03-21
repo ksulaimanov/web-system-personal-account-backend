@@ -3,15 +3,13 @@ package kg.nurtelecom.web_system_personal_account.auth.controller.api;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import kg.nurtelecom.web_system_personal_account.auth.enums.AuthStatus;
 import kg.nurtelecom.web_system_personal_account.auth.payload.request.*;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
 import kg.nurtelecom.web_system_personal_account.auth.security.SessionIdExtractor;
 import kg.nurtelecom.web_system_personal_account.auth.service.AuthFlowService;
 import kg.nurtelecom.web_system_personal_account.auth.service.SessionCookieService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import kg.nurtelecom.web_system_personal_account.auth.service.SessionService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -32,16 +30,9 @@ public class AuthUserController {
     public ResponseEntity<AuthResult> startAuth(
             @RequestBody @Valid StartAuthRequest request
     ) {
-        AuthResult result = authFlowService.startAuth(request.phone());
+        AuthResult result = authFlowService.initiateAuth(request.phone());
 
-        if (result.getStatus() == AuthStatus.OTP_SENT ||
-            result.getStatus() == AuthStatus.NEED_EMAIL ||
-            result.getStatus() == AuthStatus.SELECT_METHOD
-        ) {
-            return ResponseEntity.ok(result);
-        }
-
-        return new ResponseEntity<>(result, HttpStatus.BAD_REQUEST);
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/otp/email")
@@ -53,11 +44,7 @@ public class AuthUserController {
                 request.email()
         );
 
-        if (result.getStatus() == AuthStatus.OTP_SENT) {
-            return ResponseEntity.ok(result);
-        }
-
-        return new ResponseEntity<>(result, HttpStatus.BAD_REQUEST);
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/otp/telegram")
@@ -66,15 +53,11 @@ public class AuthUserController {
     ) {
         AuthResult result = authFlowService.sendOtpToTelegram(request.phone());
 
-        if (result.getStatus() == AuthStatus.OTP_SENT) {
-            return ResponseEntity.ok(result);
-        }
-
-        return new ResponseEntity<>(result, HttpStatus.NOT_FOUND);
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/otp/verify")
-    public ResponseEntity<AuthResult> verifyOtp(
+    public ResponseEntity<AuthResult> authenticateByOtp(
             @RequestBody @Valid OtpVerifyRequest request,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse
@@ -82,7 +65,7 @@ public class AuthUserController {
         String ip = httpRequest.getRemoteAddr();
         String userAgent = httpRequest.getHeader("User-Agent");
 
-        AuthResult result = authFlowService.verifyOtp(
+        AuthResult result = authFlowService.authenticateByOtp(
                 request.phone(),
                 request.channel(),
                 request.otp(),
@@ -91,16 +74,13 @@ public class AuthUserController {
                 userAgent
         );
 
-        if (result.getStatus() == AuthStatus.SUCCESS) {
-            sessionCookieService.addSessionCookie(httpResponse, result.getSessionId());
-            return ResponseEntity.ok(result);
-        }
+        sessionCookieService.addSessionCookie(httpResponse, result.getSessionId());
 
-        return new ResponseEntity<>(result, HttpStatus.BAD_REQUEST);
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/login/password")
-    public ResponseEntity<AuthResult> loginWithPassword(
+    public ResponseEntity<AuthResult> authenticateByPassword(
             @RequestBody @Valid PasswordRequest request,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse
@@ -108,32 +88,25 @@ public class AuthUserController {
         String ip = httpRequest.getRemoteAddr();
         String userAgent = httpRequest.getHeader("User-Agent");
 
-        AuthResult result = authFlowService.verifyPassword(
+        AuthResult result = authFlowService.authenticateByPassword(
                 request.phone(),
                 request.password(),
                 ip,
                 userAgent
         );
 
-        if (result.getStatus() == AuthStatus.SUCCESS) {
-            sessionCookieService.addSessionCookie(httpResponse, result.getSessionId());
-            return ResponseEntity.ok(result);
-        }
+        sessionCookieService.addSessionCookie(httpResponse, result.getSessionId());
 
-        return new ResponseEntity<>(result, HttpStatus.UNAUTHORIZED);
+        return ResponseEntity.ok(result);
     }
 
-    @PostMapping("/password/set")
-    public ResponseEntity<AuthResult> setPassword(
+    @PostMapping("/password/setup")
+    public ResponseEntity<AuthResult> setupPassword(
             @RequestBody @Valid PasswordRequest request
     ) {
-        AuthResult result = authFlowService.setPassword(request.phone(), request.password());
+        AuthResult result = authFlowService.setupPassword(request.phone(), request.password());
 
-        if (result.getStatus() == AuthStatus.SUCCESS) {
-            return ResponseEntity.ok(result);
-        }
-
-        return new ResponseEntity<>(result, HttpStatus.BAD_REQUEST);
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/password/change")
@@ -151,11 +124,7 @@ public class AuthUserController {
                 userAgent
         );
 
-        if (result.getStatus() == AuthStatus.SUCCESS) {
-            return ResponseEntity.ok(result);
-        }
-
-        return new ResponseEntity<>(result, HttpStatus.UNAUTHORIZED);
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/logout")

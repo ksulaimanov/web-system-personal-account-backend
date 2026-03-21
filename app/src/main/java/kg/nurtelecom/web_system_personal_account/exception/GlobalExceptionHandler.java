@@ -8,7 +8,9 @@ import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorCode;
 import kg.nurtelecom.web_system_personal_account.common.exception.*;
 import lombok.extern.log4j.Log4j2;
+import org.postgresql.util.PSQLException;
 import org.slf4j.MDC;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -25,6 +27,9 @@ import java.util.List;
 @RestControllerAdvice
 @Log4j2
 public class GlobalExceptionHandler {
+
+    private static final String POSTGRES_UNIQUE_VIOLATION_SQL_STATE = "23505";
+    private static final int MAX_CAUSE_CHAIN_DEPTH = 20;
 
     private String getTraceId() {
         String traceIdValue = MDC.get("traceId");
@@ -278,5 +283,46 @@ public class GlobalExceptionHandler {
                         .reason(AuthReason.NOT_NURTELECOM_CODE)
                         .build()
         );
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(
+            DataIntegrityViolationException constraintViolationException,
+            HttpServletRequest request
+    ) {
+        if (isUniqueConstraintViolation(constraintViolationException)) {
+            return this.respond(
+                    request,
+                    HttpStatus.CONFLICT,
+                    ErrorCode.CONFLICT,
+                    "Конфликт данных: операция уже существует",
+                    constraintViolationException
+            );
+        }
+
+        return this.respond(
+                request,
+                HttpStatus.BAD_REQUEST,
+                ErrorCode.BAD_REQUEST,
+                "Некорректный запрос",
+                constraintViolationException
+        );
+    }
+
+    private boolean isUniqueConstraintViolation(DataIntegrityViolationException constraintViolationException) {
+        String sqlStateValue = resolvePostgresSqlState(constraintViolationException);
+        return POSTGRES_UNIQUE_VIOLATION_SQL_STATE.equals(sqlStateValue);
+    }
+
+    private String resolvePostgresSqlState(DataIntegrityViolationException constraintViolationException) {
+        Throwable errorCause  = constraintViolationException;
+
+        for (int depthIndex = 0; depthIndex < MAX_CAUSE_CHAIN_DEPTH && errorCause != null; depthIndex++) {
+            if (errorCause instanceof PSQLException postgresSqlException) {
+                return postgresSqlException.getSQLState();
+            }
+            errorCause = errorCause.getCause();
+        }
+        return null;
     }
 }

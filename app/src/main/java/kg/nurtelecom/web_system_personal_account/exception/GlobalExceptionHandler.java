@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorCode;
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import kg.nurtelecom.web_system_personal_account.common.exception.*;
+import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingBusinessException;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingIntegrationException;
 import kg.nurtelecom.web_system_personal_account.profile.exception.TariffChangeAlreadyInProgressException;
 import lombok.extern.slf4j.Slf4j;
@@ -201,6 +202,20 @@ public class GlobalExceptionHandler {
         String clientMessage = BillingIntegrationHttpMapping.resolveClientMessage(responseStatus);
         Throwable throwableForLog = billingIntegrationFailure.isLogFullStackTrace() ? billingIntegrationFailure : null;
         return this.respond(httpRequest, responseStatus, errorCode, clientMessage, throwableForLog);
+    }
+
+    @ExceptionHandler(BillingBusinessException.class)
+    public ResponseEntity<ErrorResponse> handleBillingBusiness(
+            BillingBusinessException billingBusinessFailure,
+            HttpServletRequest httpRequest
+    ) {
+        return this.respond(
+                httpRequest,
+                HttpStatus.CONFLICT,
+                ErrorCode.CONFLICT,
+                billingBusinessFailure.getOutboxSanitizedMessage(),
+                null
+        );
     }
 
     @ExceptionHandler(Exception.class)

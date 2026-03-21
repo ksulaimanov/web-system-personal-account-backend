@@ -8,12 +8,9 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public record ProfileLimitsProperties(
 
-        @Min(1)
         int services,
 
-        @Min(1)
         int transactions,
 
-        @Min(1)
         int tickets
 ) {}

@@ -9,6 +9,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.util.UUID;
+
 @Component
 public class TariffChangeHandler implements OutboxEventHandler {
 
@@ -41,19 +43,23 @@ public class TariffChangeHandler implements OutboxEventHandler {
         String ban = payload.getBan();
         String pricePlanId = payload.getPricePlanId();
 
-        log.info("Processing tariff change, eventId={}, ban={}, pricePlanId={}",
-                event.getEventId(), ban, pricePlanId);
+        log.info("Processing tariff change, eventId={}, pricePlanId={}",
+                event.getEventId(), pricePlanId);
 
+        applyTariffChangeIfNeeded(ban, pricePlanId, event.getEventId());
+    }
+
+    private void applyTariffChangeIfNeeded(String ban, String pricePlanId, UUID eventId) {
         String currentPricePlan = billingAdapter.getCurrentPricePlan(ban);
         if (pricePlanId.equals(currentPricePlan)) {
-            log.info("Tariff already up to date, skipping, eventId={}, ban={}, pricePlanId={}",
-                    event.getEventId(), ban, pricePlanId);
+            log.info("Tariff already up to date, skipping, eventId={}, pricePlanId={}",
+                    eventId, pricePlanId);
             return;
         }
 
         billingAdapter.changePricePlan(ban, pricePlanId);
-        log.info("Tariff changed successfully, eventId={}, ban={}, pricePlanId={}",
-                event.getEventId(), ban, pricePlanId);
+        log.info("Tariff changed successfully, eventId={}, pricePlanId={}",
+                eventId, pricePlanId);
     }
 
     private TariffChangeRequestedPayload parsePayload(OutboxEvent event) {

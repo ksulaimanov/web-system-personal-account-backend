@@ -9,7 +9,11 @@ import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEven
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxStatus;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.handler.OutboxEventType;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.handler.TariffChangeRequestedPayload;
+import kg.nurtelecom.web_system_personal_account.profile.exception.TariffChangeAlreadyInProgressException;
 import lombok.RequiredArgsConstructor;
+import org.postgresql.util.PSQLException;
+import org.postgresql.util.ServerErrorMessage;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +24,8 @@ import java.util.UUID;
 public class TariffChangeRequestServiceDefault implements TariffChangeRequestService {
 
     private static final String TARIFF_CHANGE_AGGREGATE_TYPE = "TARIFF_CHANGE";
+    private static final String UNIQUE_CONSTRAINT_SQL_STATE = "23505";
+    private static final String ACTIVE_PENDING_OUTBOX_CONSTRAINT  = "uk_outbox_pending_tariff_change";
 
     private final AuthUserRepository authUserRepository;
     private final OutboxEventRepository outboxEventRepository;
@@ -79,7 +85,30 @@ public class TariffChangeRequestServiceDefault implements TariffChangeRequestSer
     }
 
     private OutboxEvent saveOutboxEvent(OutboxEvent event) {
-        return this.outboxEventRepository.save(event);
+        try {
+            return this.outboxEventRepository.saveAndFlush(event);
+        } catch (DataIntegrityViolationException dive) {
+            if (isActivePendingOutboxConstraintViolation(dive)) {
+                throw new TariffChangeAlreadyInProgressException(dive);
+            }
+            throw dive;
+        }
+    }
+
+    private boolean isActivePendingOutboxConstraintViolation(Throwable throwable) {
+        Throwable current = throwable;
+        while (current != null) {
+            if (current instanceof PSQLException postgresException) {
+                if (!UNIQUE_CONSTRAINT_SQL_STATE.equals(postgresException.getSQLState())) {
+                    return false;
+                }
+
+                ServerErrorMessage error = postgresException.getServerErrorMessage();
+                return error != null && ACTIVE_PENDING_OUTBOX_CONSTRAINT.equals(error.getConstraint());
+            }
+            current = current.getCause();
+        }
+        return false;
     }
 }
 

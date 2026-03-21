@@ -7,7 +7,7 @@ import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
 import kg.nurtelecom.web_system_personal_account.auth.notification.NotificationService;
 import kg.nurtelecom.web_system_personal_account.common.exception.NotificationErrorCode;
 import kg.nurtelecom.web_system_personal_account.common.exception.NotificationException;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailException;
@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 import java.util.UUID;
 
 @Component
-@Log4j2
+@Slf4j
 public class EmailNotificationService implements NotificationService {
 
     private final JavaMailSender mailSender;
@@ -27,8 +27,8 @@ public class EmailNotificationService implements NotificationService {
 
     public EmailNotificationService(
             JavaMailSender mailSender,
-            @Value("${mail.subject}") String subject,
-            @Value("${mail.username}") String from
+            @Value("${spring.mail.subject}") String subject,
+            @Value("${spring.mail.username}") String from
     ) {
         this.mailSender = mailSender;
         this.subject = subject;
@@ -36,14 +36,14 @@ public class EmailNotificationService implements NotificationService {
     }
 
     @Override
-    public void sendOtp(String email, AuthChannel channel, String code) {
+    public AuthChannel getChannel() {
+        return AuthChannel.EMAIL;
+    }
 
-        if (channel != AuthChannel.EMAIL) {
-            return;
-        }
-
+    @Override
+    public void sendOtp(String email, String code) {
         String traceId = resolveTraceId();
-        String maskedEmail = EmailMaskService.maskEmail(email);
+        String maskedEmail = EmailMask.maskEmail(email);
 
         if (!isValidEmail(email)) {
             log.warn(
@@ -81,12 +81,12 @@ public class EmailNotificationService implements NotificationService {
 
         } catch (MailException | MessagingException exception) {
             log.warn(
-                    "traceId={} channel={} destination={} status=failed errorClass={} errorMessage={}",
+                    "traceId={} channel={} destination={} status=failed errorClass={}",
                     traceId,
                     AuthChannel.EMAIL,
                     maskedEmail,
                     exception.getClass().getSimpleName(),
-                    safeMessage(exception)
+                    exception
             );
 
             throw new NotificationException(

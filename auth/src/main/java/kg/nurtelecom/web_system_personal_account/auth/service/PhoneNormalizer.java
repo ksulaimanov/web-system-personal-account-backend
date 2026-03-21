@@ -1,16 +1,18 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
-import org.springframework.stereotype.Service;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
-@Service
-public class NormalizePhoneService {
+
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class PhoneNormalizer {
 
     private static boolean isNurTelecomCode(int code) {
         return (code >= 500 && code <= 509) ||
                 (code >= 700 && code <= 709);
     }
 
-    public String normalizePhone(String raw) {
+    public static String normalize(String raw) {
 
         if (raw == null || raw.isBlank()) {
             return null;

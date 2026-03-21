@@ -17,10 +17,10 @@ import java.util.UUID;
 public class AuthUserEntity {
     @Id
     @UuidGenerator
-    @Column(name = "user_id", nullable = false)
+    @Column(name = "user_id")
     private UUID id;
 
-    @Column(name = "phone", unique = true, length = 13)
+    @Column(name = "phone", length = 13)
     private String phone;
 
     @Column(name = "email")
@@ -35,14 +35,14 @@ public class AuthUserEntity {
     @Column(name = "billing_account_id")
     private String billingAccountId;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "created_at")
     private OffsetDateTime createdAt;
 
     @Column(name = "updated_at")
     private OffsetDateTime updatedAt;
 
     @PrePersist
-    protected void onCreateAt() {
+    protected void setCreatedAt() {
         this.createdAt = OffsetDateTime.now();
     }
 }

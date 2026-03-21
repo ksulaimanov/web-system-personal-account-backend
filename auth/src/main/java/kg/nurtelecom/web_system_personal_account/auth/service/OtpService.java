@@ -8,6 +8,7 @@ import kg.nurtelecom.web_system_personal_account.auth.storage.OtpStorage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
 import java.util.Optional;
 import java.util.Random;
 
@@ -15,10 +16,11 @@ import java.util.Random;
 @RequiredArgsConstructor
 public class OtpService {
 
+    private static final SecureRandom RANDOM = new SecureRandom();
     private final OtpStorage otpStorage;
     private final NotificationDispatcher notificationDispatcher;
 
-    public void generateOtp(String key, String target, AuthChannel channel) {
+    public void issueOtp(String key, String target, AuthChannel channel) {
         String code = buildOtp();
         OtpEntry otpEntry = new OtpEntry(
                 code,
@@ -56,7 +58,7 @@ public class OtpService {
     }
 
     public String buildOtp() {
-        return String.format("%06d", new Random().nextInt(999999));
+        return String.format("%06d", RANDOM.nextInt(1_000_000));
     }
 
     private OtpValidationResult checkBlocked(OtpEntry entry) {

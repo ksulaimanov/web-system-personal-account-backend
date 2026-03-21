@@ -1,8 +1,8 @@
 package kg.nurtelecom.web_system_personal_account.auth.telegram;
 
-import kg.nurtelecom.web_system_personal_account.auth.service.NormalizePhoneService;
+import kg.nurtelecom.web_system_personal_account.auth.service.PhoneNormalizer;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.longpolling.util.LongPollingSingleThreadUpdateConsumer;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
@@ -17,13 +17,12 @@ import org.telegram.telegrambots.meta.generics.TelegramClient;
 import java.util.List;
 
 @Component
-@Log4j2
+@Slf4j
 @RequiredArgsConstructor
 public class TelegramOtpBot implements LongPollingSingleThreadUpdateConsumer {
 
     private final TelegramClient telegramClient;
     private final TelegramLinkService telegramLinkService;
-    private final NormalizePhoneService normalizePhoneService;
 
     @Override
     public void consume(Update update) {
@@ -82,7 +81,7 @@ public class TelegramOtpBot implements LongPollingSingleThreadUpdateConsumer {
 
     public void sendLinkSuccessMessage(Message message, long chatId) {
         String phoneNumber = message.getContact().getPhoneNumber();
-        String normalizedPhoneNumber = normalizePhoneService.normalizePhone(phoneNumber);
+        String normalizedPhoneNumber = PhoneNormalizer.normalize(phoneNumber);
         telegramLinkService.linkTelegramToUser(normalizedPhoneNumber, chatId);
 
         SendMessage reply = SendMessage.builder()

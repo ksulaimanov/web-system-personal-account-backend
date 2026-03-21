@@ -7,6 +7,7 @@ import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResul
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorCode;
 import kg.nurtelecom.web_system_personal_account.common.exception.*;
+import kg.nurtelecom.web_system_personal_account.profile.exception.TariffChangeAlreadyInProgressException;
 import lombok.extern.log4j.Log4j2;
 import org.postgresql.util.PSQLException;
 import org.slf4j.MDC;
@@ -148,6 +149,25 @@ public class GlobalExceptionHandler {
                 ErrorCode.BAD_REQUEST,
                 "Ошибка отправки уведомления",
                 exception
+        );
+    }
+
+    @ExceptionHandler(TariffChangeAlreadyInProgressException.class)
+    public ResponseEntity<ErrorResponse> handleTariffChangeConflict(
+            TariffChangeAlreadyInProgressException exception,
+            HttpServletRequest request
+    ) {
+        String message = exception.getMessage();
+        if (message == null || message.isBlank()) {
+            message = TariffChangeAlreadyInProgressException.DEFAULT_MESSAGE;
+        }
+
+        return respond(
+                request,
+                HttpStatus.CONFLICT,
+                ErrorCode.CONFLICT,
+                message,
+                null
         );
     }
 

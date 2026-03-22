@@ -4,6 +4,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorCode;
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import kg.nurtelecom.web_system_personal_account.common.exception.*;
+import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingBusinessException;
+import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingIntegrationException;
 import kg.nurtelecom.web_system_personal_account.profile.exception.TariffChangeAlreadyInProgressException;
 import lombok.extern.slf4j.Slf4j;
 import org.postgresql.util.PSQLException;
@@ -186,6 +188,32 @@ public class GlobalExceptionHandler {
                 HttpStatus.CONFLICT,
                 ErrorCode.CONFLICT,
                 message,
+                null
+        );
+    }
+
+    @ExceptionHandler(BillingIntegrationException.class)
+    public ResponseEntity<ErrorResponse> handleBillingIntegration(
+            BillingIntegrationException billingIntegrationFailure,
+            HttpServletRequest httpRequest
+    ) {
+        HttpStatus responseStatus = BillingIntegrationHttpMapping.resolvePersonalAccountHttpStatus(billingIntegrationFailure);
+        ErrorCode errorCode = BillingIntegrationHttpMapping.resolveErrorCode(responseStatus);
+        String clientMessage = BillingIntegrationHttpMapping.resolveClientMessage(responseStatus);
+        Throwable throwableForLog = billingIntegrationFailure.isLogFullStackTrace() ? billingIntegrationFailure : null;
+        return this.respond(httpRequest, responseStatus, errorCode, clientMessage, throwableForLog);
+    }
+
+    @ExceptionHandler(BillingBusinessException.class)
+    public ResponseEntity<ErrorResponse> handleBillingBusiness(
+            BillingBusinessException billingBusinessFailure,
+            HttpServletRequest httpRequest
+    ) {
+        return this.respond(
+                httpRequest,
+                HttpStatus.CONFLICT,
+                ErrorCode.CONFLICT,
+                billingBusinessFailure.getOutboxSanitizedMessage(),
                 null
         );
     }

@@ -1,14 +1,20 @@
 package kg.nurtelecom.web_system_personal_account.common.error;
 
+import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
+@Getter
 public enum ErrorCode {
+
     BAD_REQUEST(HttpStatus.BAD_REQUEST, "Bad request"),
     VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "Validation failed"),
     NOT_FOUND(HttpStatus.NOT_FOUND, "Resource not found"),
+
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error"),
     SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Service temporarily unavailable"),
+    BAD_GATEWAY(HttpStatus.BAD_GATEWAY, "External service error"),
     CONFLICT(HttpStatus.CONFLICT, "Conflict"),
+
     INVALID_PHONE(HttpStatus.BAD_REQUEST, "Invalid phone number"),
     INVALID_PASSWORD(HttpStatus.UNAUTHORIZED, "Invalid password"),
     INVALID_OTP(HttpStatus.BAD_REQUEST, "Invalid verification code"),
@@ -29,13 +35,5 @@ public enum ErrorCode {
 
     public String getCode() {
         return name().toLowerCase();
-    }
-
-    public HttpStatus getStatus() {
-        return status;
-    }
-
-    public String getMessage() {
-        return message;
     }
 }

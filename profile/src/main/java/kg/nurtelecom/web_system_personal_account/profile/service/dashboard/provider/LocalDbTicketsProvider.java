@@ -3,14 +3,17 @@ package kg.nurtelecom.web_system_personal_account.profile.service.dashboard.prov
 import java.util.List;
 import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.OpenTicketDto;
+import kg.nurtelecom.web_system_personal_account.profile.provider.TicketsProvider;
 import kg.nurtelecom.web_system_personal_account.support.entity.SupportTicket;
 import kg.nurtelecom.web_system_personal_account.support.repository.SupportTicketRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
+@Profile("prod")
 public class LocalDbTicketsProvider implements TicketsProvider {
 
     private static final int FIRST_PAGE_INDEX = 0;

@@ -68,6 +68,111 @@ dashboard:
     transactions: 5
     tickets: 5
 
+  stub:
+    billing:
+      # Флаг симуляции ошибки блока.
+      # Значения: none | balance | tariff | services | transactions
+      # По умолчанию none — ошибка не симулируется.
+      fail-block: none
+
+      balance:
+        amount: 500.00
+        currency: KGS
+
+      tariff:
+        id: TARIF-1
+        name: "Basic tariff"
+        description: "Stub tariff for local development"
+
+      services:
+        - id: SVC-1
+          name: "Internet 100Mbps"
+          description: "Home internet"
+          price: 350.00
+          currency: KGS
+        - id: SVC-2
+          name: "Mobile 10GB"
+          description: "Mobile data package"
+          price: 150.00
+          currency: KGS
+        - id: SVC-3
+          name: "TV Premium"
+          description: "Digital TV package"
+          price: 200.00
+          currency: KGS
+        - id: SVC-4
+          name: "SMS Package"
+          description: "100 SMS per month"
+          price: 50.00
+          currency: KGS
+        - id: SVC-5
+          name: "Roaming"
+          description: "International roaming"
+          price: 500.00
+          currency: KGS
+        - id: SVC-6
+          name: "Antivirus"
+          description: "Mobile antivirus service"
+          price: 75.00
+          currency: KGS
+        - id: SVC-7
+          name: "Cloud Storage 10GB"
+          description: "Cloud backup service"
+          price: 100.00
+          currency: KGS
+
+      transactions:
+        - id: TX-1
+          description: "Payment for internet"
+          amount: 350.00
+          currency: KGS
+          status: SUCCESS
+        - id: TX-2
+          description: "Mobile recharge"
+          amount: 200.00
+          currency: KGS
+          status: SUCCESS
+        - id: TX-3
+          description: "TV subscription"
+          amount: 200.00
+          currency: KGS
+          status: SUCCESS
+        - id: TX-4
+          description: "SMS package renewal"
+          amount: 50.00
+          currency: KGS
+          status: SUCCESS
+        - id: TX-5
+          description: "Roaming activation"
+          amount: 500.00
+          currency: KGS
+          status: SUCCESS
+        - id: TX-6
+          description: "Antivirus subscription"
+          amount: 75.00
+          currency: KGS
+          status: PENDING
+        - id: TX-7
+          description: "Cloud storage plan"
+          amount: 100.00
+          currency: KGS
+          status: FAILED
+        - id: TX-8
+          description: "Balance top-up"
+          amount: 1000.00
+          currency: KGS
+          status: SUCCESS
+        - id: TX-9
+          description: "Promo code bonus"
+          amount: 50.00
+          currency: KGS
+          status: SUCCESS
+        - id: TX-10
+          description: "Service refund"
+          amount: 150.00
+          currency: KGS
+          status: SUCCESS
+
 profile:
   limits:
     services: 5

@@ -1,5 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.profile.provider.stub;
 
+import kg.nurtelecom.web_system_personal_account.profile.config.BillingStubProperties;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.RecentTransactionDto;
 import kg.nurtelecom.web_system_personal_account.profile.provider.TransactionsProvider;
 import org.slf4j.Logger;
@@ -18,32 +19,35 @@ public class StubTransactionsProvider
         implements TransactionsProvider {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(StubTransactionsProvider.class);
-    private static final String STUB_TRANSACTION_ID = "TX-1";
-    private static final String STUB_TRANSACTION_DESCRIPTION = "Stub transaction";
-    private static final BigDecimal STUB_TRANSACTION_AMOUNT = new BigDecimal("10.00");
-    private static final String STUB_CURRENCY = "KGS";
-    private static final String STUB_TRANSACTION_STATUS = "SUCCESS";
+    private static final String BLOCK_NAME = "transactions";
 
+    private final BillingStubProperties stubProperties;
+
+    public StubTransactionsProvider(BillingStubProperties stubProperties) {
+        this.stubProperties = stubProperties;
+    }
 
     @Override
-    public List<RecentTransactionDto> getRecentTransactions(
-            UUID userId,
-            int limit) {
+    public List<RecentTransactionDto> getRecentTransactions(UUID userId, int limit) {
+        if (stubProperties.shouldFail(BLOCK_NAME)) {
+            LOGGER.warn("Stub: simulating failure for block={}", BLOCK_NAME);
+            throw new RuntimeException(
+                    "Stub simulated failure for block: " + BLOCK_NAME
+            );
+        }
 
-        LOGGER.debug("Stub: returning transactions"
-                        + " for userId={}, limit={}",
-                userId,
-                limit
-        );
-        return List.of(
-                new RecentTransactionDto(
-                        STUB_TRANSACTION_ID,
+        LOGGER.debug("Stub: returning transactions for userId={}, limit={}", userId, limit);
+
+        return stubProperties.transactions().stream()
+                .limit(limit)
+                .map(t -> new RecentTransactionDto(
+                        t.id(),
                         Instant.now(),
-                        STUB_TRANSACTION_DESCRIPTION,
-                        STUB_TRANSACTION_AMOUNT,
-                        STUB_CURRENCY,
-                        STUB_TRANSACTION_STATUS
-                )
-        );
+                        t.description(),
+                        t.amount(),
+                        t.currency(),
+                        t.status()
+                ))
+                .toList();
     }
 }

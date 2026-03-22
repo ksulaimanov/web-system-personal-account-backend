@@ -1,5 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.profile.provider.stub;
 
+import kg.nurtelecom.web_system_personal_account.profile.config.BillingStubProperties;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.BalanceDto;
 import kg.nurtelecom.web_system_personal_account.profile.provider.BalanceProvider;
 import org.slf4j.Logger;
@@ -17,20 +18,30 @@ public class StubBalanceProvider implements BalanceProvider {
     private static final Logger LOGGER =
             LoggerFactory.getLogger(StubBalanceProvider.class);
 
-    private static final BigDecimal STUB_BALANCE_AMOUNT =
-            new BigDecimal("100.00");
-    private static final String STUB_CURRENCY = "KGS";
+    private static final String BLOCK_NAME = "balance";
+
+    private final BillingStubProperties stubProperties;
+
+    public StubBalanceProvider(BillingStubProperties stubProperties) {
+        this.stubProperties = stubProperties;
+    }
 
 
     @Override
     public BalanceDto getBalance(UUID userId) {
-        LOGGER.debug(
-                "Stub: returning balance for userId={}",
-                userId
-        );
+        if (stubProperties.shouldFail(BLOCK_NAME)) {
+            LOGGER.warn("Stub: simulating failure for block={}", BLOCK_NAME);
+            throw new RuntimeException(
+                    "Stub simulated failure for block: " + BLOCK_NAME
+            );
+        }
+
+        LOGGER.debug("Stub: returning balance for userId={}", userId);
+
+        BillingStubProperties.BalanceStub data = stubProperties.balance();
         return new BalanceDto(
-                STUB_BALANCE_AMOUNT,
-                STUB_CURRENCY
+                data.amount(),
+                data.currency()
         );
     }
 }

@@ -1,23 +1,21 @@
 package kg.nurtelecom.web_system_personal_account.billing.integration;
 
+import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingBusinessException;
+import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingIntegrationErrorCode;
+import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingIntegrationException;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClientResponseException;
+
 import java.io.IOException;
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 import java.util.Objects;
 import java.util.concurrent.TimeoutException;
-
-import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingBusinessException;
-import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingIntegrationErrorCode;
-import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingIntegrationException;
-import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.slf4j.MDC;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Component;
-import org.springframework.web.client.ResourceAccessException;
-import org.springframework.web.client.RestClientResponseException;
 
 @Slf4j
 @Component

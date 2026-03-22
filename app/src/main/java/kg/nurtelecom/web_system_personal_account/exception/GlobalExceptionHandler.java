@@ -1,14 +1,14 @@
 package kg.nurtelecom.web_system_personal_account.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
-import kg.nurtelecom.web_system_personal_account.auth.enums.AuthReason;
-import kg.nurtelecom.web_system_personal_account.auth.enums.AuthStatus;
-import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
-import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorCode;
+import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import kg.nurtelecom.web_system_personal_account.common.exception.*;
-import lombok.extern.log4j.Log4j2;
+import kg.nurtelecom.web_system_personal_account.profile.exception.TariffChangeAlreadyInProgressException;
+import lombok.extern.slf4j.Slf4j;
+import org.postgresql.util.PSQLException;
 import org.slf4j.MDC;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -23,8 +23,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 @RestControllerAdvice
-@Log4j2
+@Slf4j
 public class GlobalExceptionHandler {
+
+    private static final String POSTGRES_UNIQUE_VIOLATION_SQL_STATE = "23505";
+    private static final int MAX_CAUSE_CHAIN_DEPTH = 20;
 
     private String getTraceId() {
         String traceIdValue = MDC.get("traceId");
@@ -100,6 +103,28 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(body);
     }
 
+    private ResponseEntity<ErrorResponse> respondCode(
+            HttpServletRequest request,
+            ErrorCode code,
+            Throwable throwable
+    ) {
+        ErrorResponse body = new ErrorResponse(
+                code.getCode(),
+                code.getMessage(),
+                getTraceId()
+        );
+
+        logError(
+                request,
+                code.getStatus().value(),
+                code,
+                code.getMessage(),
+                throwable
+        );
+
+        return ResponseEntity.status(code.getStatus()).body(body);
+    }
+
     @ExceptionHandler(NotificationException.class)
     public ResponseEntity<ErrorResponse> handleNotificationException(
             NotificationException exception,
@@ -143,6 +168,25 @@ public class GlobalExceptionHandler {
                 ErrorCode.BAD_REQUEST,
                 "Ошибка отправки уведомления",
                 exception
+        );
+    }
+
+    @ExceptionHandler(TariffChangeAlreadyInProgressException.class)
+    public ResponseEntity<ErrorResponse> handleTariffChangeConflict(
+            TariffChangeAlreadyInProgressException exception,
+            HttpServletRequest request
+    ) {
+        String message = exception.getMessage();
+        if (message == null || message.isBlank()) {
+            message = TariffChangeAlreadyInProgressException.DEFAULT_MESSAGE;
+        }
+
+        return respond(
+                request,
+                HttpStatus.CONFLICT,
+                ErrorCode.CONFLICT,
+                message,
+                null
         );
     }
 
@@ -253,30 +297,106 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleUserNotFound(
-            UserNotFoundException exception,
+            HttpServletRequest request,
+            UserNotFoundException ex
+    ) {
+        return respondCode(request, ErrorCode.NOT_FOUND, null);
+    }
+
+    @ExceptionHandler(InvalidPhoneException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidPhone(
+            HttpServletRequest request,
+            InvalidPhoneException ex
+    ) {
+        return respondCode(request, ErrorCode.INVALID_PHONE, null);
+    }
+
+    @ExceptionHandler(InvalidPasswordException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidPassword(
+            HttpServletRequest request,
+            InvalidPasswordException ex
+    ) {
+        return respondCode(request, ErrorCode.INVALID_PASSWORD, null);
+    }
+
+    @ExceptionHandler(EmailAlreadyUsedException.class)
+    public ResponseEntity<ErrorResponse> handleEmailAlreadyUsed(
+            HttpServletRequest request,
+            EmailAlreadyUsedException ex
+    ) {
+        return respondCode(request, ErrorCode.EMAIL_ALREADY_USED, null);
+    }
+
+    @ExceptionHandler(EmailRequiredException.class)
+    public ResponseEntity<ErrorResponse> handleEmailRequired(
+            HttpServletRequest request,
+            EmailRequiredException ex
+    ) {
+        return respondCode(request, ErrorCode.EMAIL_REQUIRED, null);
+    }
+
+    @ExceptionHandler(TelegramNotLinkedException.class)
+    public ResponseEntity<ErrorResponse> handleTelegramNotLinked(
+            HttpServletRequest request,
+            TelegramNotLinkedException ex
+    ) {
+        return respondCode(request, ErrorCode.TELEGRAM_NOT_LINKED, null);
+    }
+
+    @ExceptionHandler(PasswordAlreadySetException.class)
+    public ResponseEntity<ErrorResponse> handlePasswordAlreadySet(
+            HttpServletRequest request,
+            PasswordAlreadySetException ex
+    ) {
+        return respondCode(request, ErrorCode.PASSWORD_ALREADY_SET, null);
+    }
+
+    @ExceptionHandler(InvalidOtpException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidOtp(
+            HttpServletRequest request,
+            InvalidOtpException ex
+    ) {
+        return respondCode(request, ex.getErrorCode(), null);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(
+            DataIntegrityViolationException constraintViolationException,
             HttpServletRequest request
     ) {
-        String message = exception.getMessage();
-        if (message == null || message.isBlank()) {
-            message = "Пользователь не найден";
+        if (isUniqueConstraintViolation(constraintViolationException)) {
+            return this.respond(
+                    request,
+                    HttpStatus.CONFLICT,
+                    ErrorCode.CONFLICT,
+                    "Конфликт данных: операция уже существует",
+                    constraintViolationException
+            );
         }
 
         return this.respond(
                 request,
-                HttpStatus.NOT_FOUND,
-                ErrorCode.NOT_FOUND,
-                message,
-                null
+                HttpStatus.BAD_REQUEST,
+                ErrorCode.BAD_REQUEST,
+                "Некорректный запрос",
+                constraintViolationException
         );
     }
 
-    @ExceptionHandler(InvalidPhoneException.class)
-    public ResponseEntity<AuthResult> handleInvalidPhone() {
-        return ResponseEntity.badRequest().body(
-                AuthResult.builder()
-                        .status(AuthStatus.FAILED)
-                        .reason(AuthReason.NOT_NURTELECOM_CODE)
-                        .build()
-        );
+    private boolean isUniqueConstraintViolation(DataIntegrityViolationException constraintViolationException) {
+        String sqlStateValue = resolvePostgresSqlState(constraintViolationException);
+        return POSTGRES_UNIQUE_VIOLATION_SQL_STATE.equals(sqlStateValue);
+    }
+
+    private String resolvePostgresSqlState(DataIntegrityViolationException constraintViolationException) {
+        Throwable errorCause  = constraintViolationException;
+
+        for (int depthIndex = 0; depthIndex < MAX_CAUSE_CHAIN_DEPTH && errorCause != null; depthIndex++) {
+            if (errorCause instanceof PSQLException postgresSqlException) {
+                return postgresSqlException.getSQLState();
+            }
+            errorCause = errorCause.getCause();
+        }
+        return null;
     }
 }

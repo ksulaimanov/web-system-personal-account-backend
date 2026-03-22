@@ -2,12 +2,15 @@ package kg.nurtelecom.web_system_personal_account.job_processor.outbox.handler;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import kg.nurtelecom.web_system_personal_account.billing.adapter.BillingAdapter;
+import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingBusinessException;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEvent;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEventHandler;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.PermanentOutboxException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+
+import java.util.UUID;
 
 @Component
 public class TariffChangeHandler implements OutboxEventHandler {
@@ -41,19 +44,30 @@ public class TariffChangeHandler implements OutboxEventHandler {
         String ban = payload.getBan();
         String pricePlanId = payload.getPricePlanId();
 
-        log.info("Processing tariff change, eventId={}, ban={}, pricePlanId={}",
-                event.getEventId(), ban, pricePlanId);
+        log.info("Processing tariff change, eventId={}, pricePlanId={}",
+                event.getEventId(), pricePlanId);
 
+        try {
+            applyTariffChangeIfNeeded(ban, pricePlanId, event.getEventId());
+        } catch (BillingBusinessException billingBusinessFailure) {
+            throw new PermanentOutboxException(
+                    billingBusinessFailure.getOutboxSanitizedMessage(),
+                    billingBusinessFailure
+            );
+        }
+    }
+
+    private void applyTariffChangeIfNeeded(String ban, String pricePlanId, UUID eventId) {
         String currentPricePlan = billingAdapter.getCurrentPricePlan(ban);
         if (pricePlanId.equals(currentPricePlan)) {
-            log.info("Tariff already up to date, skipping, eventId={}, ban={}, pricePlanId={}",
-                    event.getEventId(), ban, pricePlanId);
+            log.info("Tariff already up to date, skipping, eventId={}, pricePlanId={}",
+                    eventId, pricePlanId);
             return;
         }
 
         billingAdapter.changePricePlan(ban, pricePlanId);
-        log.info("Tariff changed successfully, eventId={}, ban={}, pricePlanId={}",
-                event.getEventId(), ban, pricePlanId);
+        log.info("Tariff changed successfully, eventId={}, pricePlanId={}",
+                eventId, pricePlanId);
     }
 
     private TariffChangeRequestedPayload parsePayload(OutboxEvent event) {

@@ -1,23 +1,22 @@
 package kg.nurtelecom.web_system_personal_account.job_processor.outbox;
 
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.backoff.OutboxBackoffCalculator;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.time.Duration;
 import java.util.UUID;
 
 @Service
+@Slf4j
 public class OutboxProcessorService {
 
-    private static final Logger log = LoggerFactory.getLogger(OutboxProcessorService.class);
     private static final int MAX_LAST_ERROR_LENGTH = 500;
 
     private static final int DEFAULT_BATCH_SIZE = 20;

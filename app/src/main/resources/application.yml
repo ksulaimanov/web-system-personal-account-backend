@@ -47,6 +47,13 @@ spring:
           starttls:
             enable: true
 
+billing:
+  client:
+    base-url: ${BILLING_URL}
+    api-key: ${BILLING_API_KEY}
+    connect-timeout: 3s
+    read-timeout: 5s
+
 otp:
   ttl: ${OTP_TTL_SECONDS}
 
@@ -61,6 +68,12 @@ outbox:
     mode: fixed
     base-seconds: 60
     max-seconds: 3600
+
+profile:
+  limits:
+    services: 5
+    transactions: 5
+    tickets: 5
 
 logging:
   level:

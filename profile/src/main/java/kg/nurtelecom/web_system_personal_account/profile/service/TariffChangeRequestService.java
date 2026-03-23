@@ -6,4 +6,3 @@ public interface TariffChangeRequestService {
 
     UUID initiateTariffChange(UUID userId, String tariffId);
 }
-

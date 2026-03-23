@@ -1,6 +1,8 @@
 package kg.nurtelecom.web_system_personal_account.billing.client;
 
-import org.springframework.beans.factory.annotation.Value;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -9,18 +11,14 @@ import org.springframework.web.client.RestClient;
 import java.time.Duration;
 
 @Configuration
+@ConfigurationProperties(prefix = "billing.client")
+@Getter
+@Setter
 public class BillingRestClientConfig {
 
-    @Value("${billing.client.base-url}")
     private String baseUrl;
-
-    @Value("${billing.client.api-key}")
     private String apiKey;
-
-    @Value("${billing.client.connect-timeout}")
     private Duration connectTimeout;
-
-    @Value("${billing.client.read-timeout}")
     private Duration readTimeout;
 
     @Bean
@@ -32,6 +30,7 @@ public class BillingRestClientConfig {
         return RestClient.builder()
                 .baseUrl(baseUrl)
                 .defaultHeader("Service-Api-Key", apiKey)
+                .defaultHeader("Accept-Language", "RU")
                 .requestFactory(factory)
                 .build();
     }

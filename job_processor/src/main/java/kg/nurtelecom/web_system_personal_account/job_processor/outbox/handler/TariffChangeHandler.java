@@ -37,7 +37,7 @@ public class TariffChangeHandler implements OutboxEventHandler {
         log.info("Processing tariff change, eventId={}, pricePlanId={}", event.getEventId(), pricePlanId);
 
         try {
-            applyTariffChangeIfNeeded(ban, pricePlanId, event.getEventId());
+            applyTariffChange(ban, pricePlanId, event.getEventId());
         } catch (BillingBusinessException billingBusinessFailure) {
             throw new PermanentOutboxException(
                     billingBusinessFailure.getOutboxSanitizedMessage(),
@@ -46,15 +46,7 @@ public class TariffChangeHandler implements OutboxEventHandler {
         }
     }
 
-    private void applyTariffChangeIfNeeded(String ban, String pricePlanId, UUID eventId) {
-        String currentPricePlan = billingAdapter.getCurrentTariffPlan(ban);
-
-        if (pricePlanId.equals(currentPricePlan)) {
-            log.info("Tariff already up to date, skipping, eventId={}, pricePlanId={}",
-                    eventId, pricePlanId);
-            return;
-        }
-
+    private void applyTariffChange(String ban, String pricePlanId, UUID eventId) {
         billingAdapter.changeTariffPlan(ban, pricePlanId);
 
         log.info("Tariff changed successfully, eventId={}, pricePlanId={}",

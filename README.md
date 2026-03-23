@@ -106,6 +106,10 @@ SMTP_WRITE_TIMEOUT_MS=5000
 # Billing Service
 BILLING_URL=http://localhost:48080 (Local run)
 BILLING_API_KEY=
+
+# Outbox service
+OUTBOX_JOB_ENABLED=true
+OUTBOX_CRON="0/10 * * * * *"
 ```
 
 ### Billing Service

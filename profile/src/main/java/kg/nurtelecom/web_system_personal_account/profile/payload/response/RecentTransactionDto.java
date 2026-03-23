@@ -13,7 +13,11 @@ public record RecentTransactionDto(
         String id,
 
         @NotNull
-        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+        @JsonFormat(
+                shape = JsonFormat.Shape.STRING,
+                pattern = "yyyy-MM-dd'T'HH:mm:ss'Z'",
+                timezone = "UTC"
+        )
         Instant date,
 
         @NotBlank

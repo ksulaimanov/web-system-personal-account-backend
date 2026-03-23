@@ -1,23 +1,21 @@
 package kg.nurtelecom.web_system_personal_account.profile.service.dashboard;
 
-import java.util.List;
-import java.util.function.Supplier;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 
-@Component
-public class DashboardBlockFetcher {
+import java.util.List;
+import java.util.function.Supplier;
 
-    private static final Logger log = LoggerFactory.getLogger(DashboardBlockFetcher.class);
+@Component
+@Slf4j
+public class ProfileBlockFetcher {
 
     public <T> T getObjectBlock(String blockName, Supplier<T> supplier) {
         try {
             return supplier.get();
         } catch (Exception exception) {
-            this.logBlockError(blockName, exception);
+            logBlockError(blockName, exception);
             return null;
         }
     }
@@ -27,7 +25,7 @@ public class DashboardBlockFetcher {
             List<T> result = supplier.get();
             return result == null ? List.of() : List.copyOf(result);
         } catch (Exception exception) {
-            this.logBlockError(blockName, exception);
+            logBlockError(blockName, exception);
             return List.of();
         }
     }
@@ -36,10 +34,11 @@ public class DashboardBlockFetcher {
         String traceId = MDC.get("traceId");
 
         log.warn(
-                "traceId={} block={} dashboard block fetch failed, exceptionType={}",
+                "traceId={} block={} dashboard block fetch failed, exceptionType={} message={}",
                 traceId,
                 blockName,
-                exception.getClass().getSimpleName()
+                exception.getClass().getSimpleName(),
+                exception.getMessage()
         );
     }
 }

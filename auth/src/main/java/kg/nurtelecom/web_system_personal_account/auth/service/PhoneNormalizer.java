@@ -40,4 +40,14 @@ public final class PhoneNormalizer {
 
         return digits;
     }
+
+    public static String normalizeBan(String raw) {
+        String normalized = normalize(raw);
+
+        if (normalized == null || normalized.isBlank()) {
+            return null;
+        }
+
+        return normalized.substring(3);
+    }
 }

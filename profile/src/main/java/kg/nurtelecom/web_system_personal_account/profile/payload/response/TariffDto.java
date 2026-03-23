@@ -1,15 +1,12 @@
 package kg.nurtelecom.web_system_personal_account.profile.payload.response;
 
-import jakarta.validation.constraints.NotBlank;
+import java.math.BigDecimal;
 
 public record TariffDto(
-
-        @NotBlank
         String id,
-
-        @NotBlank
         String name,
-
-        String description
+        String description,
+        BigDecimal cost,
+        String nextChargeDate
 ) {
 }

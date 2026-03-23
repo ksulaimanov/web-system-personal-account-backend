@@ -1,10 +1,9 @@
 # Web System Personal Account Backend
 
 Backend service for the **Web System Personal Account** project.
+### Project Modules
 
----
-
-## Project Modules
+The project consists of several Maven modules:
 
 ```
 web-system-personal-account-common
@@ -23,7 +22,6 @@ The **main Spring Boot application** is located in:
 ```
 web-system-personal-account-app
 ```
-
 ---
 
 ## Tech Stack
@@ -36,8 +34,6 @@ web-system-personal-account-app
 - Maven
 - Docker
 - Docker Compose
-
----
 
 ## Requirements
 
@@ -57,17 +53,15 @@ docker -v
 docker compose version
 ```
 
----
-
 ## Environment Configuration
 
-Before running the application you must create a local environment configuration file:
+Before running the application you must create a local environment configuration file.
 
 ```bash
 cp .env.example .env
 ```
 
-Full configuration reference:
+Example configuration:
 
 ```env
 SPRING_PROFILES_ACTIVE=local
@@ -75,25 +69,19 @@ SPRING_FLYWAY_ENABLED=true
 
 SERVER_PORT=8141
 
-# Database
 DB_HOST=postgres
 DB_PORT=5432
 DB_NAME=personal_account
 DB_USER=postgres
 DB_PASSWORD=postgres
 
-# Redis
 REDIS_HOST=redis
 REDIS_PORT=6379
 
-# Auth
 OTP_TTL_SECONDS=60
 SESSION_TTL_SECONDS=3600
-
-# Telegram OTP Bot
 TELEGRAM_BOT_API=
 
-# SMTP (Email OTP)
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_TITLE=Verification Code
@@ -102,129 +90,83 @@ SMTP_PASSWORD=
 SMTP_CONNECTION_TIMEOUT_MS=5000
 SMTP_TIMEOUT_MS=5000
 SMTP_WRITE_TIMEOUT_MS=5000
-
-# Billing Service
-BILLING_URL=http://localhost:48080 (Local run)
-BILLING_API_KEY=
-
-# Outbox service
-OUTBOX_JOB_ENABLED=true
-OUTBOX_CRON="0/10 * * * * *"
 ```
-
-### Billing Service
-
-The application integrates with an external billing service.  
-Before running the backend, make sure the billing service is up:
-
-```bash
-java -jar ./billing-service.jar --app.initial-commands-file-location=profiles.json
-```
-
-Billing API docs available at: [http://localhost:48080/docs](http://localhost:48080/docs)
-
-Set the billing connection in your `.env`:
-
-```env
-BILLING_URL=http://localhost:48080
-BILLING_API_KEY=9c53c9b3-6c05-45fc-89f8-28aee9c339da
-```
-
-> **Note:** If running the backend via Docker Compose, replace `localhost` with `host.docker.internal` in `BILLING_URL`:
-> ```env
-> BILLING_URL=http://host.docker.internal:48080
-> ```
-
----
 
 ## Running the Project
+### Option 1 — Full Docker Run **(Recommended)**
 
-### Option 1 — Full Docker Run (Recommended)
+- This option starts:
+- PostgreSQL
+- Redis
 
-Starts PostgreSQL, Redis, and the backend application:
-
+Backend application
 ```bash
 docker compose up -d --build
 ```
-
 Check running containers:
-
 ```bash
 docker ps
 ```
-
 Expected containers:
-
 ```
 wspa-backend
 wspa-postgres
 wspa-redis
 ```
-
 Stop containers:
-
-```bash
+```
 docker compose down
 ```
-
----
 
 ### Option 2 — Running from IntelliJ IDEA + Docker Infrastructure
 
 1. Open the project in **IntelliJ IDEA**
 
-2. Add environment variables in Run Configuration:
-   ```
-   Run → Edit Configurations → Modify options → Environment variables
-   ```
-   Add all variables from your `.env` file.
+2. Add Environment Variables in Run Configuration
 
-3. Start only the infrastructure:
-   ```bash
-   docker compose up -d postgres redis
-   ```
+In IntelliJ:
 
-4. Start the billing service separately:
-   ```bash
-   java -jar ./billing-service.jar --app.initial-commands-file-location=profiles.json
-   ```
+```
+Run → Edit Configurations → Modify options → Environment variables
+```
 
-5. Run **WebSystemPersonalAccountApplication**
+3. Add variables from the `.env` file.
 
----
+4. Start infrastructure only:
+```
+docker compose up -d postgres redis
+```
 
-## Useful Commands
+5. Run **WebSystemPersonalAccountApplication** 
 
-### Redis
+## Useful Docker Commands for our project
 
-Enter the Redis container:
+#### Enter the Redis container:
 
 ```bash
 docker exec -it wspa-redis redis-cli
 ```
-
 Redis key structure:
 
 ```
 otp:996500100200:EMAIL
 ```
 
-### PostgreSQL
 
-Enter the PostgreSQL container:
+#### Enter the PostgreSQL container:
 
 ```bash
 docker exec -it wspa-postgres psql -U postgres
 ```
 
-Connect to the database:
+Psql connect to database:
 
-```sql
+```
 \c personal_account
 ```
 
 Show tables:
 
-```sql
+```
 \dt
 ```

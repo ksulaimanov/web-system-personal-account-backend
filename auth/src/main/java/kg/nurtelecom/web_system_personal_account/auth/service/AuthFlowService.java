@@ -6,15 +6,13 @@ import kg.nurtelecom.web_system_personal_account.auth.enums.*;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.OtpValidationResult;
 import kg.nurtelecom.web_system_personal_account.auth.telegram.TelegramLinkService;
-import kg.nurtelecom.web_system_personal_account.common.exception.auth.*;
+import kg.nurtelecom.web_system_personal_account.common.exception.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 import java.util.Map;
-
-import static kg.nurtelecom.web_system_personal_account.auth.service.PhoneNormalizer.normalizeBan;
 
 @Slf4j
 @Service
@@ -284,9 +282,8 @@ public class AuthFlowService {
             validateEmailRequired(email);
             email = normalizeEmail(email);
         }
-        String ban = normalizeBan(phone);
 
-        return userService.createUser(phone, email, ban);
+        return userService.createUser(phone, email);
     }
 
     private void validateEmailRequired(String email) {

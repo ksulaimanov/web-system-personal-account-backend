@@ -4,14 +4,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorCode;
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import kg.nurtelecom.web_system_personal_account.common.exception.*;
-import kg.nurtelecom.web_system_personal_account.common.exception.auth.*;
-import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingBusinessException;
-import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingIntegrationException;
-import kg.nurtelecom.web_system_personal_account.profile.exception.TariffChangeAlreadyInProgressException;
 import lombok.extern.slf4j.Slf4j;
-import org.postgresql.util.PSQLException;
 import org.slf4j.MDC;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -28,9 +22,6 @@ import java.util.List;
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
-
-    private static final String POSTGRES_UNIQUE_VIOLATION_SQL_STATE = "23505";
-    private static final int MAX_CAUSE_CHAIN_DEPTH = 20;
 
     private String getTraceId() {
         String traceIdValue = MDC.get("traceId");
@@ -171,51 +162,6 @@ public class GlobalExceptionHandler {
                 ErrorCode.BAD_REQUEST,
                 "Ошибка отправки уведомления",
                 exception
-        );
-    }
-
-    @ExceptionHandler(TariffChangeAlreadyInProgressException.class)
-    public ResponseEntity<ErrorResponse> handleTariffChangeConflict(
-            TariffChangeAlreadyInProgressException exception,
-            HttpServletRequest request
-    ) {
-        String message = exception.getMessage();
-        if (message == null || message.isBlank()) {
-            message = TariffChangeAlreadyInProgressException.DEFAULT_MESSAGE;
-        }
-
-        return respond(
-                request,
-                HttpStatus.CONFLICT,
-                ErrorCode.CONFLICT,
-                message,
-                null
-        );
-    }
-
-    @ExceptionHandler(BillingIntegrationException.class)
-    public ResponseEntity<ErrorResponse> handleBillingIntegration(
-            BillingIntegrationException billingIntegrationFailure,
-            HttpServletRequest httpRequest
-    ) {
-        HttpStatus responseStatus = BillingIntegrationHttpMapping.resolvePersonalAccountHttpStatus(billingIntegrationFailure);
-        ErrorCode errorCode = BillingIntegrationHttpMapping.resolveErrorCode(responseStatus);
-        String clientMessage = BillingIntegrationHttpMapping.resolveClientMessage(responseStatus);
-        Throwable throwableForLog = billingIntegrationFailure.isLogFullStackTrace() ? billingIntegrationFailure : null;
-        return this.respond(httpRequest, responseStatus, errorCode, clientMessage, throwableForLog);
-    }
-
-    @ExceptionHandler(BillingBusinessException.class)
-    public ResponseEntity<ErrorResponse> handleBillingBusiness(
-            BillingBusinessException billingBusinessFailure,
-            HttpServletRequest httpRequest
-    ) {
-        return this.respond(
-                httpRequest,
-                HttpStatus.CONFLICT,
-                ErrorCode.CONFLICT,
-                billingBusinessFailure.getOutboxSanitizedMessage(),
-                null
         );
     }
 
@@ -386,46 +332,5 @@ public class GlobalExceptionHandler {
             InvalidOtpException ex
     ) {
         return respondCode(request, ex.getErrorCode(), null);
-    }
-
-    @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(
-            DataIntegrityViolationException constraintViolationException,
-            HttpServletRequest request
-    ) {
-        if (isUniqueConstraintViolation(constraintViolationException)) {
-            return this.respond(
-                    request,
-                    HttpStatus.CONFLICT,
-                    ErrorCode.CONFLICT,
-                    "Конфликт данных: операция уже существует",
-                    constraintViolationException
-            );
-        }
-
-        return this.respond(
-                request,
-                HttpStatus.BAD_REQUEST,
-                ErrorCode.BAD_REQUEST,
-                "Некорректный запрос",
-                constraintViolationException
-        );
-    }
-
-    private boolean isUniqueConstraintViolation(DataIntegrityViolationException constraintViolationException) {
-        String sqlStateValue = resolvePostgresSqlState(constraintViolationException);
-        return POSTGRES_UNIQUE_VIOLATION_SQL_STATE.equals(sqlStateValue);
-    }
-
-    private String resolvePostgresSqlState(DataIntegrityViolationException constraintViolationException) {
-        Throwable errorCause  = constraintViolationException;
-
-        for (int depthIndex = 0; depthIndex < MAX_CAUSE_CHAIN_DEPTH && errorCause != null; depthIndex++) {
-            if (errorCause instanceof PSQLException postgresSqlException) {
-                return postgresSqlException.getSQLState();
-            }
-            errorCause = errorCause.getCause();
-        }
-        return null;
     }
 }

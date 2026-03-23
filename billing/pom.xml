@@ -14,21 +14,17 @@
 
     <artifactId>web-system-personal-account-billing</artifactId>
     <name>Web System Personal Account - Billing Module</name>
-    <description>HTTP-клиент к billing-service</description>
+    <description>Интеграция с биллингом</description>
 
     <dependencies>
         <dependency>
             <groupId>kg.nurtelecom</groupId>
             <artifactId>web-system-personal-account-common</artifactId>
         </dependency>
+
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <scope>provided</scope>
+            <groupId>kg.nurtelecom</groupId>
+            <artifactId>web-system-personal-account-profile</artifactId>
         </dependency>
     </dependencies>
 

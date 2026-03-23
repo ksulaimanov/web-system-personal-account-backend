@@ -1,4 +1,4 @@
-package kg.nurtelecom.web_system_personal_account.common.exception.auth;
+package kg.nurtelecom.web_system_personal_account.common.exception;
 
 public class UserNotFoundException extends RuntimeException {
     public UserNotFoundException(String phone) {

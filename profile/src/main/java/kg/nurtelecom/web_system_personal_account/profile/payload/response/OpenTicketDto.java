@@ -4,10 +4,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.Instant;
-import java.util.UUID;
 
 public record OpenTicketDto(
-        UUID id,
+        @NotBlank
+        String id,
 
         @NotBlank
         String subject,

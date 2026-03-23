@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Min;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
-@ConfigurationProperties(prefix = "profile.limits")
+@ConfigurationProperties(prefix = "dashboard.limits")
 @Validated
 public record ProfileLimitsProperties(
 

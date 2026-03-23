@@ -1,85 +1,22 @@
-package kg.nurtelecom.web_system_personal_account
-        .profile.service;
+package kg.nurtelecom.web_system_personal_account.profile.service;
 
-import kg.nurtelecom.web_system_personal_account.profile.config.ProfileLimitsProperties;
-import kg.nurtelecom.web_system_personal_account.profile.payload.response.*;
-import kg.nurtelecom.web_system_personal_account.profile.provider.*;
-import lombok.RequiredArgsConstructor;
+import kg.nurtelecom.web_system_personal_account.profile.payload.response.ProfileResponse;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
 
 @Service
-@RequiredArgsConstructor
 public class ProfileService {
 
-    private static final String BLOCK_BALANCE = "balance";
-    private static final String BLOCK_TARIFF = "tariff";
-    private static final String BLOCK_SERVICES = "activeServices";
-    private static final String BLOCK_TRANSACTIONS = "recentTransactions";
-    private static final String BLOCK_TICKETS = "openTickets";
-    private static final String BLOCK_TARIFF_CHANGE = "tariffChange";
-
-    private final ProfileBlockFetcher profileBlockFetcher;
-
-    private final BalanceProvider balanceProvider;
-    private final TariffProvider tariffProvider;
-    private final ServicesProvider servicesProvider;
-    private final TransactionsProvider transactionsProvider;
-    private final TicketsProvider ticketsProvider;
-    private final TariffChangeProvider tariffChangeProvider;
-
-    private final ProfileLimitsProperties profileLimitsProperties;
-
     public ProfileResponse getProfile(UUID userId) {
-
-        BalanceDto balance = profileBlockFetcher.getObjectBlock(
-                BLOCK_BALANCE,
-                () -> balanceProvider.getBalance(userId)
-        );
-
-        TariffDto tariff = profileBlockFetcher.getObjectBlock(
-                BLOCK_TARIFF,
-                () -> tariffProvider.getTariff(userId)
-        );
-
-        List<ActiveServiceDto> activeServices = profileBlockFetcher.getListBlock(
-                BLOCK_SERVICES,
-                () -> servicesProvider.getActiveServices(
-                        userId,
-                        profileLimitsProperties.services()
-                )
-        );
-
-        List<RecentTransactionDto> recentTransactions = profileBlockFetcher.getListBlock(
-                BLOCK_TRANSACTIONS,
-                () -> transactionsProvider.getRecentTransactions(
-                        userId,
-                        profileLimitsProperties.transactions()
-                )
-        );
-
-        List<OpenTicketDto> openTickets = profileBlockFetcher.getListBlock(
-                BLOCK_TICKETS,
-                () -> ticketsProvider.getOpenTickets(
-                        userId,
-                        profileLimitsProperties.tickets()
-                )
-        );
-
-        TariffChangeDto tariffChange = profileBlockFetcher.getObjectBlock(
-                BLOCK_TARIFF_CHANGE,
-                () -> tariffChangeProvider.getTariffChange(userId)
-        );
-
         return new ProfileResponse(
-                balance,
-                tariff,
-                activeServices,
-                recentTransactions,
-                openTickets,
-                tariffChange
+                null,
+                null,
+                List.of(),
+                List.of(),
+                List.of(),
+                null
         );
     }
 }

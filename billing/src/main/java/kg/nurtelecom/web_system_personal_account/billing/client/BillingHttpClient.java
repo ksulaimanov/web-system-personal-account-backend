@@ -5,13 +5,13 @@ import kg.nurtelecom.web_system_personal_account.billing.payload.request.Transac
 import kg.nurtelecom.web_system_personal_account.billing.payload.response.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+
 
 @Component
 @RequiredArgsConstructor
@@ -27,10 +27,6 @@ public class BillingHttpClient {
             return billingRestClient.get()
                     .uri("/api/balances/{ban}", ban)
                     .retrieve()
-                    .onStatus(HttpStatusCode::isError, (req, res) -> {
-                        throw errorHandler.mapFailure("getBalance",
-                                new RuntimeException("HTTP " + res.getStatusCode()));
-                    })
                     .body(BillingBalanceResponse.class);
         } catch (Exception e) {
             throw errorHandler.mapFailure("getBalance", e);
@@ -42,10 +38,6 @@ public class BillingHttpClient {
             return billingRestClient.get()
                     .uri("/api/profiles/{ban}", ban)
                     .retrieve()
-                    .onStatus(HttpStatusCode::isError, (req, res) -> {
-                        throw errorHandler.mapFailure("getProfile",
-                                new RuntimeException("HTTP " + res.getStatusCode()));
-                    })
                     .body(BillingProfileResponse.class);
         } catch (Exception e) {
             throw errorHandler.mapFailure("getProfile", e);
@@ -57,10 +49,6 @@ public class BillingHttpClient {
             return billingRestClient.get()
                     .uri("/api/services/{ban}/enabled", ban)
                     .retrieve()
-                    .onStatus(HttpStatusCode::isError, (req, res) -> {
-                        throw errorHandler.mapFailure("getEnabledServices",
-                                new RuntimeException("HTTP " + res.getStatusCode()));
-                    })
                     .body(new ParameterizedTypeReference<List<BillingServiceResponse>>() {});
         } catch (Exception e) {
             throw errorHandler.mapFailure("getEnabledServices", e);
@@ -72,10 +60,6 @@ public class BillingHttpClient {
             return billingRestClient.get()
                     .uri("/api/price-plans/{ban}/available", ban)
                     .retrieve()
-                    .onStatus(HttpStatusCode::isError, (req, res) -> {
-                        throw errorHandler.mapFailure("getAvailablePricePlans",
-                                new RuntimeException("HTTP " + res.getStatusCode()));
-                    })
                     .body(new ParameterizedTypeReference<List<BillingTariffPlanResponse>>() {});
         } catch (Exception e) {
             throw errorHandler.mapFailure("getAvailablePricePlans", e);
@@ -97,10 +81,6 @@ public class BillingHttpClient {
                             .build(ban))
                     .body(body)
                     .retrieve()
-                    .onStatus(HttpStatusCode::isError, (req, res) -> {
-                        throw errorHandler.mapFailure("getTransactions",
-                                new RuntimeException("HTTP " + res.getStatusCode()));
-                    })
                     .body(new ParameterizedTypeReference<BillingPageResponse<BillingTransactionResponse>>() {});
         } catch (Exception e) {
             throw errorHandler.mapFailure("getTransactions", e);
@@ -110,13 +90,8 @@ public class BillingHttpClient {
     public void changePricePlan(String ban, String pricePlanId) {
         try {
             billingRestClient.post()
-                    .uri("/api/subscriptions/price-plans/{ban}/{pricePlanId}/change",
-                            ban, pricePlanId)
+                    .uri("/api/subscriptions/price-plans/{ban}/{pricePlanId}/change", ban, pricePlanId)
                     .retrieve()
-                    .onStatus(HttpStatusCode::isError, (req, res) -> {
-                        throw errorHandler.mapFailure("changePricePlan",
-                                new RuntimeException("HTTP " + res.getStatusCode()));
-                    })
                     .toBodilessEntity();
         } catch (Exception e) {
             throw errorHandler.mapFailure("changePricePlan", e);

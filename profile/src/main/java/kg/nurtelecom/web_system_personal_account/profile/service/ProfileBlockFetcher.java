@@ -1,4 +1,4 @@
-package kg.nurtelecom.web_system_personal_account.profile.service.dashboard;
+package kg.nurtelecom.web_system_personal_account.profile.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;

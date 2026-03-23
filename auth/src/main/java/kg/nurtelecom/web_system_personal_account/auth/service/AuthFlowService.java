@@ -14,6 +14,8 @@ import org.springframework.stereotype.Service;
 import java.util.Collections;
 import java.util.Map;
 
+import static kg.nurtelecom.web_system_personal_account.auth.service.PhoneNormalizer.normalizeBan;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -282,8 +284,9 @@ public class AuthFlowService {
             validateEmailRequired(email);
             email = normalizeEmail(email);
         }
+        String ban = normalizeBan(phone);
 
-        return userService.createUser(phone, email);
+        return userService.createUser(phone, email, ban);
     }
 
     private void validateEmailRequired(String email) {

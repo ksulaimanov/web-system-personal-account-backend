@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorCode;
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import kg.nurtelecom.web_system_personal_account.common.exception.*;
+import kg.nurtelecom.web_system_personal_account.common.exception.auth.*;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingBusinessException;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingIntegrationException;
 import kg.nurtelecom.web_system_personal_account.profile.exception.TariffChangeAlreadyInProgressException;

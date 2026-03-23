@@ -23,7 +23,8 @@ public enum ErrorCode {
     EMAIL_ALREADY_USED(HttpStatus.BAD_REQUEST, "Email is already in use"),
     EMAIL_REQUIRED(HttpStatus.BAD_REQUEST, "Email is required"),
     TELEGRAM_NOT_LINKED(HttpStatus.BAD_REQUEST, "Telegram account is not linked"),
-    PASSWORD_ALREADY_SET(HttpStatus.BAD_REQUEST, "Password is already set");
+    PASSWORD_ALREADY_SET(HttpStatus.BAD_REQUEST, "Password is already set"),
+    BAN_NOT_FOUND(HttpStatus.NOT_FOUND, "Ban Not Found");
 
     private final HttpStatus status;
     private final String message;

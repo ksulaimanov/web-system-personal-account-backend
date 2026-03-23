@@ -1,0 +1,51 @@
+package kg.nurtelecom.web_system_personal_account.profile.mapper;
+
+import kg.nurtelecom.web_system_personal_account.profile.payload.response.OpenTicketDto;
+import kg.nurtelecom.web_system_personal_account.support.entity.SupportTicket;
+import org.springframework.stereotype.Component;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+@Component
+public class SupportTicketProfileMapperDefault implements SupportTicketProfileMapper {
+
+    @Override
+    public OpenTicketDto mapToOpenTicketDto(SupportTicket ticket) {
+        if (ticket == null) {
+            return null;
+        }
+
+        UUID ticketId = ticket.getTicketId();
+        String ticketSubject = ticket.getSubject();
+        String ticketStatus = ticket.getStatus();
+        Instant ticketCreatedAt = ticket.getCreatedAt().toInstant();
+
+        return new OpenTicketDto(ticketId, ticketSubject, ticketStatus, ticketCreatedAt);
+    }
+
+    @Override
+    public List<OpenTicketDto> mapToOpenTicketDtoList(List<SupportTicket> tickets) {
+        if (tickets == null) {
+            return List.of();
+        }
+
+        List<OpenTicketDto> openTickets = new ArrayList<>(tickets.size());
+
+        for (SupportTicket ticket : tickets) {
+            if (ticket == null) {
+                continue;
+            }
+
+            OpenTicketDto mappedTicket = mapToOpenTicketDto(ticket);
+
+            if (mappedTicket != null) {
+                openTickets.add(mappedTicket);
+            }
+        }
+
+        return openTickets;
+    }
+}

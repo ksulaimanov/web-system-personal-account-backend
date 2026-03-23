@@ -11,7 +11,7 @@ public record BalanceDto(
         @NotNull
         BigDecimal amount,
 
-        @NotBlank
+        @NotNull
         ProfileCurrency currency
 ) {
 }

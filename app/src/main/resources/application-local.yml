@@ -1,7 +1,3 @@
-#spring:
-#  profiles:
-#    include: stub
-
 logging:
   level:
     kg.nurtelecom.web_system_personal_account: ${LOGGING_LEVEL:DEBUG}

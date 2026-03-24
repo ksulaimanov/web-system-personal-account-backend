@@ -55,6 +55,17 @@ public class BillingHttpClient {
         }
     }
 
+    public List<BillingServiceResponse> getAvailableServices(String ban) {
+        try {
+            return billingRestClient.get()
+                    .uri("/api/services/{ban}/available", ban)
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<List<BillingServiceResponse>>() {});
+        } catch (Exception e) {
+            throw errorHandler.mapFailure("getServicesCategories", e);
+        }
+    }
+
     public List<BillingServiceResponse> getEnabledServices(String ban) {
         try {
             return billingRestClient.get()

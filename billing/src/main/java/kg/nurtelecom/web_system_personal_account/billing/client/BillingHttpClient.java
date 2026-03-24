@@ -88,6 +88,17 @@ public class BillingHttpClient {
         }
     }
 
+    public BillingServiceResponse disableService(String ban, Long serviceId) {
+        try {
+            return billingRestClient.post()
+                    .uri("/api/subscriptions/services/{ban}/{serviceId}/disable", ban, serviceId)
+                    .retrieve()
+                    .body(BillingServiceResponse.class);
+        } catch (Exception e) {
+            throw errorHandler.mapFailure("getEnabledServices", e);
+        }
+    }
+
     public List<BillingTariffPlanResponse> getAvailableTariffPlans(String ban) {
         try {
             return billingRestClient.get()

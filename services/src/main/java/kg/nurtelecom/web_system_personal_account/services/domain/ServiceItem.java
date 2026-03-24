@@ -10,7 +10,7 @@ public record ServiceItem(
         BigDecimal price,
         String currency,
         String categoryId,
-        boolean enabled,
+        boolean isEnabled,
         Long displayOrder,
         Long serviceId,
         Long userId,

@@ -1,8 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.services.mapper;
 
-import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceCategoryResponse;
 import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceResponse;
-import kg.nurtelecom.web_system_personal_account.services.domain.ServiceCategory;
 import kg.nurtelecom.web_system_personal_account.services.domain.ServiceItem;
 import org.springframework.stereotype.Component;
 

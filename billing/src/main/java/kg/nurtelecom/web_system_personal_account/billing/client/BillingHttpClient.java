@@ -44,6 +44,17 @@ public class BillingHttpClient {
         }
     }
 
+    public List<BillingServiceResponse> getCategoryServices() {
+        try {
+            return billingRestClient.get()
+                    .uri("/api/services/categories")
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<List<BillingServiceResponse>>() {});
+        } catch (Exception e) {
+            throw errorHandler.mapFailure("getServicesCategories", e);
+        }
+    }
+
     public List<BillingServiceResponse> getEnabledServices(String ban) {
         try {
             return billingRestClient.get()

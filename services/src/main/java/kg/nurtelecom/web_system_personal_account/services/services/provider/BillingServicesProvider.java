@@ -6,6 +6,7 @@ import kg.nurtelecom.web_system_personal_account.billing.client.BillingHttpClien
 import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceResponse;
 import kg.nurtelecom.web_system_personal_account.profile.enums.ProfileCurrency;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.ActiveServiceDto;
+import kg.nurtelecom.web_system_personal_account.profile.payload.response.ServiceCategoryDto;
 import kg.nurtelecom.web_system_personal_account.profile.provider.ServicesProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -37,6 +38,33 @@ public class BillingServicesProvider implements ServicesProvider {
                 .limit(limit)
                 .map(this::toDto)
                 .toList();
+    }
+
+    @Override
+    public List<ServiceCategoryDto> getAvailableServices(UUID userId) {
+        String ban = resolveBan(userId);
+
+        List<BillingServiceResponse> services = billingHttpClient.getAvailableServices(ban);
+
+        if (services == null || services.isEmpty()) {
+            return List.of();
+        }
+
+        return services.stream()
+                .map(this::toCategories)
+                .toList();
+    }
+
+    private ServiceCategoryDto toCategories(BillingServiceResponse service) {
+        BigDecimal price = toMajor(Math.abs(service.cost()));
+
+        return new ServiceCategoryDto(
+                String.valueOf(service.id()),
+                service.title(),
+                service.subTitle(),
+                price,
+                service.categoryId()
+        );
     }
 
     private ActiveServiceDto toDto(BillingServiceResponse service) {

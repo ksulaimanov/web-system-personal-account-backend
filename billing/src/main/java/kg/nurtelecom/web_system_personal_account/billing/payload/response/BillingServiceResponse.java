@@ -13,8 +13,7 @@ public record BillingServiceResponse(
         Long displayOrder,
         Long serviceId,
         Long userId,
-        boolean isEnabled,
-
+        Boolean isEnabled,
         @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
         LocalDateTime creationDateTime
 ) {

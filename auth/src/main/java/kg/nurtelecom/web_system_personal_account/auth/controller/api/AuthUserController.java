@@ -13,10 +13,7 @@ import kg.nurtelecom.web_system_personal_account.auth.service.SessionCookieServi
 import kg.nurtelecom.web_system_personal_account.auth.service.SessionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -62,11 +59,13 @@ public class AuthUserController {
     @PostMapping("/otp/verify")
     public ResponseEntity<AuthResult> authenticateByOtp(
             @RequestBody @Valid OtpVerifyRequest request,
+            @RequestHeader(value = "X-Forwarded-For", required = false) String forwardedFor,
+            @RequestHeader(value = "X-Real-IP", required = false) String realIp,
+            @RequestHeader(value = "User-Agent", required = false) String userAgent,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse
     ) {
-        ClientInfo clientInfo = clientInfoExtractorService.extract(httpRequest);
-
+        ClientInfo clientInfo = clientInfoExtractorService.extract(forwardedFor, realIp, userAgent, httpRequest);
         AuthResult result = authFlowService.authenticateByOtp(
                 request.phone(),
                 request.channel(),
@@ -82,10 +81,13 @@ public class AuthUserController {
     @PostMapping("/login/password")
     public ResponseEntity<AuthResult> authenticateByPassword(
             @RequestBody @Valid PasswordRequest request,
+            @RequestHeader(value = "X-Forwarded-For", required = false) String forwardedFor,
+            @RequestHeader(value = "X-Real-IP", required = false) String realIp,
+            @RequestHeader(value = "User-Agent", required = false) String userAgent,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse
     ) {
-        ClientInfo clientInfo = clientInfoExtractorService.extract(httpRequest);
+        ClientInfo clientInfo = clientInfoExtractorService.extract(forwardedFor, realIp, userAgent, httpRequest);
 
         AuthResult result = authFlowService.authenticateByPassword(
                 request.phone(),
@@ -109,10 +111,13 @@ public class AuthUserController {
 
     @PostMapping("/password/change")
     public ResponseEntity<AuthResult> changePassword(
-            @RequestBody @Valid PasswordChangeRequest request, HttpServletRequest httpRequest
+            @RequestBody @Valid PasswordChangeRequest request,
+            @RequestHeader(value = "X-Forwarded-For", required = false) String forwardedFor,
+            @RequestHeader(value = "X-Real-IP", required = false) String realIp,
+            @RequestHeader(value = "User-Agent", required = false) String userAgent,
+            HttpServletRequest httpRequest
     ) {
-        ClientInfo clientInfo = clientInfoExtractorService.extract(httpRequest);
-
+        ClientInfo clientInfo = clientInfoExtractorService.extract(forwardedFor, realIp, userAgent, httpRequest);
         AuthResult result = authFlowService.changePassword(
                 request.phone(),
                 request.currentPassword(),

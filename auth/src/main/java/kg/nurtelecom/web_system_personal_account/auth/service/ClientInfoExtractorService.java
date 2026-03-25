@@ -7,20 +7,18 @@ import org.springframework.stereotype.Service;
 @Service
 public class ClientInfoExtractorService {
 
-    public ClientInfo extract(HttpServletRequest request) {
-        String ip = extractIp(request);
-        String userAgent = extractUserAgent(request);
-        return new ClientInfo(ip, userAgent);
+    public ClientInfo extract(String forwardedFor, String realIp, String userAgent, HttpServletRequest request) {
+        return new ClientInfo(
+                extractIp(forwardedFor, realIp, request),
+                extractUserAgent(userAgent)
+        );
     }
 
-    private String extractIp(HttpServletRequest request) {
-        String xff = request.getHeader("X-Forwarded-For");
-        if (xff != null && !xff.isBlank()) {
-            String[] ips = xff.split(",");
-            return ips[0].trim();
+    private String extractIp(String forwardedFor, String realIp, HttpServletRequest request) {
+        if (forwardedFor != null && !forwardedFor.isBlank()) {
+            return forwardedFor.split(",")[0].trim();
         }
 
-        String realIp = request.getHeader("X-Real-IP");
         if (realIp != null && !realIp.isBlank()) {
             return realIp.trim();
         }
@@ -28,8 +26,9 @@ public class ClientInfoExtractorService {
         return request.getRemoteAddr();
     }
 
-    private String extractUserAgent(HttpServletRequest request) {
-        String userAgent = request.getHeader("User-Agent");
-        return (userAgent == null || userAgent.isBlank()) ? "unknown" : userAgent;
+    private String extractUserAgent(String userAgent) {
+        return (userAgent == null || userAgent.isBlank())
+                ? "unknown"
+                : userAgent;
     }
 }

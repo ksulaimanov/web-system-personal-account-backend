@@ -3,6 +3,7 @@ package kg.nurtelecom.web_system_personal_account.auth.service;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserTelegramEntity;
 import kg.nurtelecom.web_system_personal_account.auth.enums.*;
+import kg.nurtelecom.web_system_personal_account.auth.payload.ClientInfo;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.OtpValidationResult;
 import kg.nurtelecom.web_system_personal_account.auth.telegram.TelegramLinkService;
@@ -80,8 +81,7 @@ public class AuthFlowService {
             AuthChannel channel,
             String otp,
             String email,
-            String ip,
-            String userAgent
+            ClientInfo clientInfo
     ) {
         String normalizedPhone = requireNormalizedPhone(phone);
 
@@ -99,8 +99,7 @@ public class AuthFlowService {
                     method,
                     false,
                     validation.getReason(),
-                    ip,
-                    userAgent,
+                    clientInfo,
                     Map.of("channel", channel.name())
             );
 
@@ -120,8 +119,7 @@ public class AuthFlowService {
                 method,
                 true,
                 null,
-                ip,
-                userAgent,
+                clientInfo,
                 Map.of(
                         "session_id", sessionId,
                         "channel", channel.name()
@@ -145,7 +143,7 @@ public class AuthFlowService {
         return success();
     }
 
-    public AuthResult changePassword(String phone, String currentPassword, String newPassword, String ip, String userAgent) {
+    public AuthResult changePassword(String phone, String currentPassword, String newPassword, ClientInfo clientInfo) {
         String normalizedPhone = requireNormalizedPhone(phone);
 
         AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
@@ -159,8 +157,7 @@ public class AuthFlowService {
                     AuthMethod.PASSWORD,
                     false,
                     AuthReason.INVALID_PASSWORD,
-                    ip,
-                    userAgent,
+                    clientInfo,
                     null
             );
 
@@ -173,15 +170,14 @@ public class AuthFlowService {
                 AuthMethod.PASSWORD,
                 true,
                 null,
-                ip,
-                userAgent,
+                clientInfo,
                 null
         );
 
         return success();
     }
 
-    public AuthResult authenticateByPassword(String phone, String password, String ip, String userAgent) {
+    public AuthResult authenticateByPassword(String phone, String password, ClientInfo clientInfo) {
         String normalizedPhone = requireNormalizedPhone(phone);
 
         AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
@@ -195,8 +191,7 @@ public class AuthFlowService {
                     AuthMethod.PASSWORD,
                     false,
                     AuthReason.INVALID_PASSWORD,
-                    ip,
-                    userAgent,
+                    clientInfo,
                     null
             );
 
@@ -211,8 +206,7 @@ public class AuthFlowService {
                 AuthMethod.PASSWORD,
                 true,
                 null,
-                ip,
-                userAgent,
+                clientInfo,
                 Map.of("session_id", sessionId)
         );
 
@@ -250,8 +244,7 @@ public class AuthFlowService {
             AuthMethod method,
             boolean success,
             AuthReason reason,
-            String ip,
-            String userAgent,
+            ClientInfo clientInfo,
             Map<String, Object> meta
     ) {
         try {
@@ -261,8 +254,7 @@ public class AuthFlowService {
                     method,
                     success,
                     reason != null ? reason.name() : null,
-                    ip,
-                    userAgent,
+                    clientInfo,
                     meta == null ? Collections.emptyMap() : meta
             );
         } catch (Exception e) {

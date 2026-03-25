@@ -3,10 +3,12 @@ package kg.nurtelecom.web_system_personal_account.auth.controller.api;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import kg.nurtelecom.web_system_personal_account.auth.payload.ClientInfo;
 import kg.nurtelecom.web_system_personal_account.auth.payload.request.*;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
 import kg.nurtelecom.web_system_personal_account.auth.security.SessionIdExtractor;
 import kg.nurtelecom.web_system_personal_account.auth.service.AuthFlowService;
+import kg.nurtelecom.web_system_personal_account.auth.service.ClientInfoExtractorService;
 import kg.nurtelecom.web_system_personal_account.auth.service.SessionCookieService;
 import kg.nurtelecom.web_system_personal_account.auth.service.SessionService;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +27,7 @@ public class AuthUserController {
     private final SessionService sessionService;
     private final SessionIdExtractor sessionIdExtractor;
     private final SessionCookieService sessionCookieService;
+    private final ClientInfoExtractorService clientInfoExtractorService;
 
     @PostMapping("/start")
     public ResponseEntity<AuthResult> startAuth(
@@ -62,20 +65,17 @@ public class AuthUserController {
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse
     ) {
-        String ip = httpRequest.getRemoteAddr();
-        String userAgent = httpRequest.getHeader("User-Agent");
+        ClientInfo clientInfo = clientInfoExtractorService.extract(httpRequest);
 
         AuthResult result = authFlowService.authenticateByOtp(
                 request.phone(),
                 request.channel(),
                 request.otp(),
                 request.email(),
-                ip,
-                userAgent
+                clientInfo
         );
 
         sessionCookieService.addSessionCookie(httpResponse, result.getSessionId());
-
         return ResponseEntity.ok(result);
     }
 
@@ -85,14 +85,12 @@ public class AuthUserController {
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse
     ) {
-        String ip = httpRequest.getRemoteAddr();
-        String userAgent = httpRequest.getHeader("User-Agent");
+        ClientInfo clientInfo = clientInfoExtractorService.extract(httpRequest);
 
         AuthResult result = authFlowService.authenticateByPassword(
                 request.phone(),
                 request.password(),
-                ip,
-                userAgent
+                clientInfo
         );
 
         sessionCookieService.addSessionCookie(httpResponse, result.getSessionId());
@@ -113,15 +111,13 @@ public class AuthUserController {
     public ResponseEntity<AuthResult> changePassword(
             @RequestBody @Valid PasswordChangeRequest request, HttpServletRequest httpRequest
     ) {
-        String ip = httpRequest.getRemoteAddr();
-        String userAgent = httpRequest.getHeader("User-Agent");
+        ClientInfo clientInfo = clientInfoExtractorService.extract(httpRequest);
 
         AuthResult result = authFlowService.changePassword(
                 request.phone(),
                 request.currentPassword(),
                 request.newPassword(),
-                ip,
-                userAgent
+                clientInfo
         );
 
         return ResponseEntity.ok(result);

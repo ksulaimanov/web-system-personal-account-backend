@@ -62,6 +62,7 @@ session:
 
 server:
   port: ${SERVER_PORT:8141}
+  forward-headers-strategy: framework
 
 outbox:
   backoff:
@@ -85,3 +86,4 @@ logging:
   pattern:
     console: "%clr(%d{HH:mm:ss}){green} %clr(%5p) %clr([%thread]){yellow} %clr([trace=%X{traceId}]){magenta} %clr(%logger{36}){cyan} - %msg%n"
     file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} : %msg%n"
+

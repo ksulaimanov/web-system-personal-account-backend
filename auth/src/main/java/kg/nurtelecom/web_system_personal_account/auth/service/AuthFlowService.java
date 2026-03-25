@@ -43,10 +43,10 @@ public class AuthFlowService {
             return selectMethod();
         }
 
-        return startEmailAuth(AuthChannel.EMAIL);
+        return needEmail(AuthChannel.EMAIL);
     }
 
-    public AuthResult sendOtpToEmail(String phone, String email) {
+    public AuthResult requestEmailOtp(String phone, String email) {
         String normalizedPhone = requireNormalizedPhone(phone);
 
         validateEmailRequired(email);
@@ -59,7 +59,7 @@ public class AuthFlowService {
         return otpSent(AuthChannel.EMAIL);
     }
 
-    public AuthResult sendOtpToTelegram(String phone) {
+    public AuthResult requestTelegramOtp(String phone) {
         String normalizedPhone = requireNormalizedPhone(phone);
 
         AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
@@ -309,7 +309,7 @@ public class AuthFlowService {
                 .build();
     }
 
-    private AuthResult startEmailAuth(AuthChannel channel) {
+    private AuthResult needEmail(AuthChannel channel) {
         return AuthResult.builder()
                 .status(AuthStatus.NEED_EMAIL)
                 .channel(channel)

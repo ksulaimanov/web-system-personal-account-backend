@@ -123,6 +123,30 @@ public class BillingServicesProvider implements ServicesProvider {
         );
     }
 
+    @Override
+    public ServiceOperationDto enableService(UUID userId, Long serviceId) {
+        String ban = resolveBan(userId);
+        BillingServiceResponse r = billingHttpClient.enableService(ban, serviceId);
+        return toOperation(r, userId);
+    }
+
+    @Override
+    public ServiceOperationDto disableService(UUID userId, Long serviceId) {
+        String ban = resolveBan(userId);
+        BillingServiceResponse r = billingHttpClient.disableService(ban, serviceId);
+        return toOperation(r, userId);
+    }
+
+    private ServiceOperationDto toOperation(BillingServiceResponse r, UUID userId) {
+        return new ServiceOperationDto(
+                r.id(),
+                r.serviceId(),
+                userId,
+                r.isEnabled(),
+                r.creationDateTime()
+        );
+    }
+
     private String resolveBan(UUID userId) {
         return authUserRepository.findById(userId)
                 .map(AuthUserEntity::getBillingAccountId)

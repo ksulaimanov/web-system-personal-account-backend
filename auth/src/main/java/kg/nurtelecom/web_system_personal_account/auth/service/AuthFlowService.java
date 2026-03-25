@@ -93,7 +93,7 @@ public class AuthFlowService {
                 .orElse(null);
 
         if (!validation.isSuccess()) {
-            audit(
+            logSecurityEvent(
                     userEntity,
                     AuthEventType.OTP_FAILED,
                     method,
@@ -114,7 +114,7 @@ public class AuthFlowService {
                 userEntity.getPhone()
         );
 
-        audit(
+        logSecurityEvent(
                 userEntity,
                 AuthEventType.LOGIN_SUCCESS,
                 method,
@@ -142,7 +142,7 @@ public class AuthFlowService {
 
         userService.setUserPassword(userEntity, password);
 
-        return success();
+        return buildSuccessResult();
     }
 
     public AuthResult changePassword(String phone, String currentPassword, String newPassword, String ip, String userAgent) {
@@ -153,7 +153,7 @@ public class AuthFlowService {
         boolean isChanged = userService.updateUserPassword(userEntity, currentPassword, newPassword);
 
         if (!isChanged) {
-            audit(
+            logSecurityEvent(
                     userEntity,
                     AuthEventType.PASSWORD_INVALID,
                     AuthMethod.PASSWORD,
@@ -167,7 +167,7 @@ public class AuthFlowService {
             throw new InvalidPasswordException();
         }
 
-        audit(
+        logSecurityEvent(
                 userEntity,
                 AuthEventType.PASSWORD_CHANGED,
                 AuthMethod.PASSWORD,
@@ -178,7 +178,7 @@ public class AuthFlowService {
                 null
         );
 
-        return success();
+        return buildSuccessResult();
     }
 
     public AuthResult authenticateByPassword(String phone, String password, String ip, String userAgent) {
@@ -189,7 +189,7 @@ public class AuthFlowService {
         boolean isValid = userService.isUserPasswordValid(userEntity, password);
 
         if (!isValid) {
-            audit(
+            logSecurityEvent(
                     userEntity,
                     AuthEventType.PASSWORD_INVALID,
                     AuthMethod.PASSWORD,
@@ -205,7 +205,7 @@ public class AuthFlowService {
 
         String sessionId = sessionService.createSession(userEntity.getId(), userEntity.getPhone());
 
-        audit(
+        logSecurityEvent(
                 userEntity,
                 AuthEventType.LOGIN_SUCCESS,
                 AuthMethod.PASSWORD,
@@ -244,7 +244,7 @@ public class AuthFlowService {
         return user.getPasswordHash() != null;
     }
 
-    private void audit(
+    private void logSecurityEvent(
             AuthUserEntity user,
             AuthEventType eventType,
             AuthMethod method,
@@ -333,7 +333,7 @@ public class AuthFlowService {
                 .build();
     }
 
-    private AuthResult success() {
+    private AuthResult buildSuccessResult() {
         return AuthResult.builder()
                 .status(AuthStatus.SUCCESS)
                 .build();

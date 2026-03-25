@@ -72,7 +72,7 @@ public class JiraTicketCreateHandler implements OutboxEventHandler {
 
     private String extractIssueKeyOrThrow(JiraCreateIssueResponse response) {
         if (response == null || response.issueKey() == null || response.issueKey().isBlank()) {
-            throw new JiraPermanentException("Jira response does not contain issueKey");
+            throw new JiraAdapterException("Jira response does not contain issueKey");
         }
         return response.issueKey();
     }

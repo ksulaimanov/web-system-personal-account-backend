@@ -13,7 +13,7 @@ public final class OutboxErrorClassifier {
             case Exception failureException when BillingOutboxFailureRules.isPermanentOutboxFailure(failureException) ->
                     true;
             case PermanentOutboxException permanentOutboxException -> true;
-            case JiraPermanentException jiraPermanentException -> true;
+            case JiraAdapterException jiraAdapterException -> true;
             case IllegalArgumentException illegalArgumentException -> true;
             default -> false;
         };

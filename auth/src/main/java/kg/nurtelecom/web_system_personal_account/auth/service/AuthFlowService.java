@@ -48,13 +48,14 @@ public class AuthFlowService {
 
     public AuthResult requestEmailOtp(String phone, String email) {
         String normalizedPhone = requireNormalizedPhone(phone);
+        String normalizedEmail;
 
         validateEmailRequired(email);
-        email = normalizeEmail(email);
+        normalizedEmail = normalizeEmail(email);
 
-        ensureEmailNotTaken(normalizedPhone, email);
+        ensureEmailNotTaken(normalizedPhone, normalizedEmail);
 
-        otpService.issueOtp(normalizedPhone, email, AuthChannel.EMAIL);
+        otpService.issueOtp(normalizedPhone, normalizedEmail, AuthChannel.EMAIL);
 
         return otpSent(AuthChannel.EMAIL);
     }
@@ -276,13 +277,15 @@ public class AuthFlowService {
             return user;
         }
 
+        String normalizedEmail = email;
+
         if (channel == AuthChannel.EMAIL) {
             validateEmailRequired(email);
-            email = normalizeEmail(email);
+            normalizedEmail = normalizeEmail(email);
         }
         String ban = normalizeBan(phone);
 
-        return userService.createUser(phone, email, ban);
+        return userService.createUser(phone, normalizedEmail, ban);
     }
 
     private void validateEmailRequired(String email) {

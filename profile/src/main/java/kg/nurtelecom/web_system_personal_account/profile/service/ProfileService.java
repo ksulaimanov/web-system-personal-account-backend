@@ -3,6 +3,8 @@ package kg.nurtelecom.web_system_personal_account.profile.service;
 import kg.nurtelecom.web_system_personal_account.profile.config.ProfileLimitsProperties;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.*;
 import kg.nurtelecom.web_system_personal_account.profile.provider.*;
+import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceEnabledDto;
+import kg.nurtelecom.web_system_personal_account.services.provider.ServicesProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -43,7 +45,7 @@ public class ProfileService {
                 () -> tariffProvider.getTariff(userId)
         );
 
-        List<ActiveServiceDto> activeServices = profileBlockFetcher.getListBlock(
+        List<ServiceEnabledDto> activeServices = profileBlockFetcher.getListBlock(
                 BLOCK_SERVICES,
                 () -> servicesProvider.getActiveServices(
                         userId,

@@ -1,11 +1,13 @@
 package kg.nurtelecom.web_system_personal_account.profile.payload.response;
 
+import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceEnabledDto;
+
 import java.util.List;
 
 public record ProfileResponse(
         BalanceDto balance,
         TariffDto tariff,
-        List<ActiveServiceDto> activeServices,
+        List<ServiceEnabledDto> activeServices,
         List<RecentTransactionDto> recentTransactions,
         List<OpenTicketDto> openTickets,
         TariffChangeDto tariffChange

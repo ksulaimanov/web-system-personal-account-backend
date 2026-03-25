@@ -30,7 +30,7 @@ public class BillingBalanceProvider implements BalanceProvider {
 
         BigDecimal amount = toMajor(Math.abs(response.balanceValue()));
 
-        return new BalanceDto(amount, ProfileCurrency.KGS);
+        return new BalanceDto(amount);
     }
 
     private String resolveBan(UUID userId) {

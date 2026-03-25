@@ -1,7 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
-import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserTelegramEntity;
 import kg.nurtelecom.web_system_personal_account.auth.enums.*;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.OtpValidationResult;
@@ -64,11 +63,8 @@ public class AuthFlowService {
         String normalizedPhone = requireNormalizedPhone(phone);
 
         AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
-        AuthUserTelegramEntity telegramEntity = telegramService.getActiveByUserId(userEntity.getId());
-
-        if (telegramEntity == null) {
-            throw new TelegramNotLinkedException();
-        }
+        telegramService.findActiveByUserId(userEntity.getId())
+                .orElseThrow(TelegramNotLinkedException::new);
 
         otpService.issueOtp(normalizedPhone, normalizedPhone, AuthChannel.TELEGRAM);
 
@@ -237,7 +233,7 @@ public class AuthFlowService {
     }
 
     private boolean hasTelegram(AuthUserEntity user) {
-        return telegramService.getActiveByUserId(user.getId()) != null;
+        return telegramService.findActiveByUserId(user.getId()).isPresent();
     }
 
     private boolean hasPassword(AuthUserEntity user) {

@@ -131,7 +131,7 @@ public class AuthFlowService {
         return buildSuccess(userEntity, sessionId);
     }
 
-    public AuthResult setupPassword(String phone, String password) {
+    public AuthResult initializePassword(String phone, String password) {
         String normalizedPhone = requireNormalizedPhone(phone);
 
         AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
@@ -150,7 +150,7 @@ public class AuthFlowService {
 
         AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
 
-        boolean isChanged = userService.changeUserPassword(userEntity, currentPassword, newPassword);
+        boolean isChanged = userService.updateUserPassword(userEntity, currentPassword, newPassword);
 
         if (!isChanged) {
             audit(
@@ -186,7 +186,7 @@ public class AuthFlowService {
 
         AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
 
-        boolean isValid = userService.verifyUserPassword(userEntity, password);
+        boolean isValid = userService.isUserPasswordValid(userEntity, password);
 
         if (!isValid) {
             audit(

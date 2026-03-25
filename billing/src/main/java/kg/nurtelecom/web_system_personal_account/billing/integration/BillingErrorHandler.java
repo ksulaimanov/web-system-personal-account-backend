@@ -78,12 +78,7 @@ public class BillingErrorHandler {
             String billingOperationName,
             RestClientResponseException httpError
     ) {
-        log.warn(
-                "traceId={} operation={} error={}",
-                this.readTraceId(),
-                billingOperationName,
-                ERROR_BUSINESS_REJECTION
-        );
+        logFailure(billingOperationName, ERROR_BUSINESS_REJECTION, false, httpError);
         return BillingBusinessException.rejected(billingOperationName, httpError);
     }
 

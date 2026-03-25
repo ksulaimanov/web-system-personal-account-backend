@@ -5,7 +5,10 @@ import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserReposit
 import kg.nurtelecom.web_system_personal_account.billing.client.BillingHttpClient;
 import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceResponse;
 import kg.nurtelecom.web_system_personal_account.billing.util.BillingMoneyUtils;
+import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceAvailableDto;
+import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceCategoryDto;
 import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceEnabledDto;
+import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceOperationDto;
 import kg.nurtelecom.web_system_personal_account.services.provider.ServicesProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -20,6 +23,45 @@ public class BillingServicesProvider implements ServicesProvider {
 
     private final BillingHttpClient billingHttpClient;
     private final AuthUserRepository authUserRepository;
+
+    @Override
+    public List<ServiceCategoryDto> getCategoryServices(UUID userId) {
+        List<BillingServiceResponse> raw = billingHttpClient.getCategoryServices();
+
+        if (raw == null || raw.isEmpty()) {
+            return List.of();
+        }
+
+        return raw.stream()
+                .map(s -> new ServiceCategoryDto(
+                        String.valueOf(s.id()),
+                        s.title(),
+                        s.displayOrder()
+                ))
+                .toList();
+    }
+
+
+    @Override
+    public List<ServiceAvailableDto> getAvailableServices(UUID userId) {
+        String ban = resolveBan(userId);
+
+        List<BillingServiceResponse> raw = billingHttpClient.getAvailableServices(ban);
+
+        if (raw == null || raw.isEmpty()) {
+            return List.of();
+        }
+
+        return raw.stream()
+                .map(s -> new ServiceAvailableDto(
+                        String.valueOf(s.id()),
+                        s.title(),
+                        s.subTitle(),
+                        BillingMoneyUtils.toMajor(Math.abs(s.cost())),
+                        s.categoryId()
+                ))
+                .toList();
+    }
 
     @Override
     public List<ServiceEnabledDto> getActiveServices(UUID userId, int limit) {

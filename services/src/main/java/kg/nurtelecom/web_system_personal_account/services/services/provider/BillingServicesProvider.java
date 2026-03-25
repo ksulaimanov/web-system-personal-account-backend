@@ -27,6 +27,45 @@ public class BillingServicesProvider implements ServicesProvider {
     private final AuthUserRepository authUserRepository;
 
     @Override
+    public List<ServiceCategoryDto> getCategoryServices(UUID userId) {
+        List<BillingServiceResponse> raw = billingHttpClient.getCategoryServices();
+
+        if (raw == null || raw.isEmpty()) {
+            return List.of();
+        }
+
+        return raw.stream()
+                .map(s -> new ServiceCategoryDto(
+                        String.valueOf(s.id()),
+                        s.title(),
+                        s.displayOrder()
+                ))
+                .toList();
+    }
+
+
+    @Override
+    public List<ServiceAvailableDto> getAvailableServices(UUID userId) {
+        String ban = resolveBan(userId);
+
+        List<BillingServiceResponse> raw = billingHttpClient.getAvailableServices(ban);
+
+        if (raw == null || raw.isEmpty()) {
+            return List.of();
+        }
+
+        return raw.stream()
+                .map(s -> new ServiceAvailableDto(
+                        String.valueOf(s.id()),
+                        s.title(),
+                        s.subTitle(),
+                        BillingMoneyUtils.toMajor(Math.abs(s.cost())),
+                        s.categoryId()
+                ))
+                .toList();
+    }
+
+    @Override
     public List<ServiceEnabledDto> getActiveServices(UUID userId, int limit) {
         String ban = resolveBan(userId);
 

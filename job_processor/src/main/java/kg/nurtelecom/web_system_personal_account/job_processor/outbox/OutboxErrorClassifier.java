@@ -8,14 +8,13 @@ public final class OutboxErrorClassifier {
     }
 
     public static boolean isPermanent(Throwable throwable) {
-        return switch (throwable) {
-            case null -> false;
-            case Exception failureException when BillingOutboxFailureRules.isPermanentOutboxFailure(failureException) ->
-                    true;
-            case PermanentOutboxException permanentOutboxException -> true;
-            case JiraAdapterException jiraAdapterException -> true;
-            case IllegalArgumentException illegalArgumentException -> true;
-            default -> false;
-        };
+        if (throwable == null) return false;
+
+        if (throwable instanceof PermanentOutboxFailure) return true;
+
+        if (throwable instanceof Exception ex) {
+            return BillingOutboxFailureRules.isPermanentOutboxFailure(ex);
+        }
+        return false;
     }
 }

@@ -1,5 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
+import jakarta.transaction.Transactional;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
 import kg.nurtelecom.web_system_personal_account.common.exception.auth.UserNotFoundException;
@@ -9,8 +10,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 import java.util.UUID;
-
-import static kg.nurtelecom.web_system_personal_account.auth.service.PhoneNormalizer.normalizeBan;
 
 @Service
 @RequiredArgsConstructor
@@ -39,6 +38,7 @@ public class AuthUserService {
         return repository.findByEmail(email);
     }
 
+    @Transactional
     public AuthUserEntity createUser(String phone, String email, String ban) {
         AuthUserEntity authUserEntity = new AuthUserEntity();
         authUserEntity.setPhone(phone);

@@ -57,6 +57,12 @@ billing:
 otp:
   ttl: ${OTP_TTL_SECONDS}
 
+auth:
+  security:
+    public-paths:
+      - /api/auth/**
+      - /health
+
 session:
   ttl: ${SESSION_TTL_SECONDS}
 
@@ -86,4 +92,3 @@ logging:
   pattern:
     console: "%clr(%d{HH:mm:ss}){green} %clr(%5p) %clr([%thread]){yellow} %clr([trace=%X{traceId}]){magenta} %clr(%logger{36}){cyan} - %msg%n"
     file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} : %msg%n"
-

@@ -3,7 +3,10 @@ package kg.nurtelecom.web_system_personal_account.services.services.provider;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
 import kg.nurtelecom.web_system_personal_account.billing.client.BillingHttpClient;
-import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceResponse;
+import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceAvailableResponse;
+import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceCategoryResponse;
+import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceEnabledResponse;
+import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceOperationResponse;
 import kg.nurtelecom.web_system_personal_account.billing.util.BillingMoneyUtils;
 import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceAvailableDto;
 import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceCategoryDto;
@@ -14,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -26,19 +30,48 @@ public class BillingServicesProvider implements ServicesProvider {
 
     @Override
     public List<ServiceCategoryDto> getCategoryServices(UUID userId) {
-        return List.of();
+        List<BillingServiceCategoryResponse> raw = billingHttpClient.getCategoryServices();
+
+        if (raw == null || raw.isEmpty()) {
+            return List.of();
+        }
+
+        return raw.stream()
+                .map(s -> new ServiceCategoryDto(
+                        String.valueOf(s.id()),
+                        s.title(),
+                        s.displayOrder()
+                ))
+                .toList();
     }
+
 
     @Override
     public List<ServiceAvailableDto> getAvailableServices(UUID userId) {
-        return List.of();
+        String ban = resolveBan(userId);
+
+        List<BillingServiceAvailableResponse> raw = billingHttpClient.getAvailableServices(ban);
+
+        if (raw == null || raw.isEmpty()) {
+            return List.of();
+        }
+
+        return raw.stream()
+                .map(s -> new ServiceAvailableDto(
+                        String.valueOf(s.id()),
+                        s.title(),
+                        s.subTitle(),
+                        BillingMoneyUtils.toMajor(Math.abs(s.cost())),
+                        s.categoryId()
+                ))
+                .toList();
     }
 
     @Override
     public List<ServiceEnabledDto> getActiveServices(UUID userId, int limit) {
         String ban = resolveBan(userId);
 
-        List<BillingServiceResponse> services = billingHttpClient.getEnabledServices(ban);
+        List<BillingServiceEnabledResponse> services = billingHttpClient.getEnabledServices(ban);
 
         if (services == null || services.isEmpty()) {
             return List.of();
@@ -46,21 +79,41 @@ public class BillingServicesProvider implements ServicesProvider {
 
         return services.stream()
                 .limit(limit)
-                .map(this::toActive)
+                .map(this::toEnabled)
                 .toList();
     }
 
     @Override
     public ServiceOperationDto enableService(UUID userId, Long serviceId) {
-        return null;
+        String ban = resolveBan(userId);
+
+        BillingServiceOperationResponse services = billingHttpClient.enableService(ban, serviceId);
+
+        return new ServiceOperationDto(
+                services.id(),
+                serviceId,
+                userId,
+                true,
+                LocalDateTime.now()
+        );
     }
 
     @Override
     public ServiceOperationDto disableService(UUID userId, Long serviceId) {
-        return null;
+        String ban = resolveBan(userId);
+
+        BillingServiceOperationResponse services = billingHttpClient.disableService(ban, serviceId);
+
+        return new ServiceOperationDto(
+                services.id(),
+                serviceId,
+                userId,
+                false,
+                LocalDateTime.now()
+        );
     }
 
-    private ServiceEnabledDto toActive(BillingServiceResponse service) {
+    private ServiceEnabledDto toEnabled(BillingServiceEnabledResponse service) {
         BigDecimal price = BillingMoneyUtils.toMajor(Math.abs(service.cost()));
 
         return new ServiceEnabledDto(

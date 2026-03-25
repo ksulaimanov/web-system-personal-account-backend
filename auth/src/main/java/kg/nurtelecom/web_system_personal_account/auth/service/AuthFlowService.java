@@ -1,7 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
-import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserTelegramEntity;
 import kg.nurtelecom.web_system_personal_account.auth.enums.*;
 import kg.nurtelecom.web_system_personal_account.auth.payload.ClientInfo;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
@@ -45,31 +44,29 @@ public class AuthFlowService {
             return selectMethod();
         }
 
-        return startEmailAuth(AuthChannel.EMAIL);
+        return needEmail(AuthChannel.EMAIL);
     }
 
-    public AuthResult sendOtpToEmail(String phone, String email) {
+    public AuthResult requestEmailOtp(String phone, String email) {
         String normalizedPhone = requireNormalizedPhone(phone);
+        String normalizedEmail;
 
         validateEmailRequired(email);
-        email = normalizeEmail(email);
+        normalizedEmail = normalizeEmail(email);
 
-        ensureEmailNotTaken(normalizedPhone, email);
+        ensureEmailNotTaken(normalizedPhone, normalizedEmail);
 
-        otpService.issueOtp(normalizedPhone, email, AuthChannel.EMAIL);
+        otpService.issueOtp(normalizedPhone, normalizedEmail, AuthChannel.EMAIL);
 
         return otpSent(AuthChannel.EMAIL);
     }
 
-    public AuthResult sendOtpToTelegram(String phone) {
+    public AuthResult requestTelegramOtp(String phone) {
         String normalizedPhone = requireNormalizedPhone(phone);
 
         AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
-        AuthUserTelegramEntity telegramEntity = telegramService.getActiveByUserId(userEntity.getId());
-
-        if (telegramEntity == null) {
-            throw new TelegramNotLinkedException();
-        }
+        telegramService.findActiveByUserId(userEntity.getId())
+                .orElseThrow(TelegramNotLinkedException::new);
 
         otpService.issueOtp(normalizedPhone, normalizedPhone, AuthChannel.TELEGRAM);
 
@@ -231,7 +228,7 @@ public class AuthFlowService {
     }
 
     private boolean hasTelegram(AuthUserEntity user) {
-        return telegramService.getActiveByUserId(user.getId()) != null;
+        return telegramService.findActiveByUserId(user.getId()).isPresent();
     }
 
     private boolean hasPassword(AuthUserEntity user) {
@@ -275,13 +272,15 @@ public class AuthFlowService {
             return user;
         }
 
+        String normalizedEmail = email;
+
         if (channel == AuthChannel.EMAIL) {
             validateEmailRequired(email);
-            email = normalizeEmail(email);
+            normalizedEmail = normalizeEmail(email);
         }
         String ban = normalizeBan(phone);
 
-        return userService.createUser(phone, email, ban);
+        return userService.createUser(phone, normalizedEmail, ban);
     }
 
     private void validateEmailRequired(String email) {
@@ -308,7 +307,7 @@ public class AuthFlowService {
                 .build();
     }
 
-    private AuthResult startEmailAuth(AuthChannel channel) {
+    private AuthResult needEmail(AuthChannel channel) {
         return AuthResult.builder()
                 .status(AuthStatus.NEED_EMAIL)
                 .channel(channel)

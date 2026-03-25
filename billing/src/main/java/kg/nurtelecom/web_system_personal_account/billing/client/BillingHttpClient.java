@@ -28,8 +28,8 @@ public class BillingHttpClient {
                     .uri("/api/balances/{ban}", ban)
                     .retrieve()
                     .body(BillingBalanceResponse.class);
-        } catch (Exception e) {
-            throw errorHandler.mapFailure("getBalance", e);
+        } catch (Exception ex) {
+            throw errorHandler.mapFailure("getBalance", ex);
         }
     }
 
@@ -39,63 +39,63 @@ public class BillingHttpClient {
                     .uri("/api/profiles/{ban}", ban)
                     .retrieve()
                     .body(BillingProfileResponse.class);
-        } catch (Exception e) {
-            throw errorHandler.mapFailure("getProfile", e);
+        } catch (Exception ex) {
+            throw errorHandler.mapFailure("getProfile", ex);
         }
     }
 
-    public List<BillingServiceResponse> getCategoryServices() {
+    public List<BillingServiceCategoryResponse> getCategoryServices() {
         try {
             return billingRestClient.get()
                     .uri("/api/services/categories")
                     .retrieve()
-                    .body(new ParameterizedTypeReference<List<BillingServiceResponse>>() {});
-        } catch (Exception e) {
-            throw errorHandler.mapFailure("getServicesCategories", e);
+                    .body(new ParameterizedTypeReference<List<BillingServiceCategoryResponse>>() {});
+        } catch (Exception ex) {
+            throw errorHandler.mapFailure("getServicesCategories", ex);
         }
     }
 
-    public List<BillingServiceResponse> getAvailableServices(String ban) {
+    public List<BillingServiceAvailableResponse> getAvailableServices(String ban) {
         try {
             return billingRestClient.get()
                     .uri("/api/services/{ban}/available", ban)
                     .retrieve()
-                    .body(new ParameterizedTypeReference<List<BillingServiceResponse>>() {});
-        } catch (Exception e) {
-            throw errorHandler.mapFailure("getServicesCategories", e);
+                    .body(new ParameterizedTypeReference<List<BillingServiceAvailableResponse>>() {});
+        } catch (Exception ex) {
+            throw errorHandler.mapFailure("getServicesCategories", ex);
         }
     }
 
-    public List<BillingServiceResponse> getEnabledServices(String ban) {
+    public List<BillingServiceEnabledResponse> getEnabledServices(String ban) {
         try {
             return billingRestClient.get()
                     .uri("/api/services/{ban}/enabled", ban)
                     .retrieve()
-                    .body(new ParameterizedTypeReference<List<BillingServiceResponse>>() {});
-        } catch (Exception e) {
-            throw errorHandler.mapFailure("getEnabledServices", e);
+                    .body(new ParameterizedTypeReference<List<BillingServiceEnabledResponse>>() {});
+        } catch (Exception ex) {
+            throw errorHandler.mapFailure("getEnabledServices", ex);
         }
     }
 
-    public BillingServiceResponse enableService(String ban, Long serviceId) {
+    public BillingServiceOperationResponse enableService(String ban, Long serviceId) {
         try {
             return billingRestClient.post()
                     .uri("/api/subscriptions/services/{ban}/{serviceId}/enable", ban, serviceId)
                     .retrieve()
-                    .body(BillingServiceResponse.class);
-        } catch (Exception e) {
-            throw errorHandler.mapFailure("getEnabledServices", e);
+                    .body(BillingServiceOperationResponse.class);
+        } catch (Exception ex) {
+            throw errorHandler.mapFailure("getEnabledServices", ex);
         }
     }
 
-    public BillingServiceResponse disableService(String ban, Long serviceId) {
+    public BillingServiceOperationResponse disableService(String ban, Long serviceId) {
         try {
             return billingRestClient.post()
                     .uri("/api/subscriptions/services/{ban}/{serviceId}/disable", ban, serviceId)
                     .retrieve()
-                    .body(BillingServiceResponse.class);
-        } catch (Exception e) {
-            throw errorHandler.mapFailure("getEnabledServices", e);
+                    .body(BillingServiceOperationResponse.class);
+        } catch (Exception ex) {
+            throw errorHandler.mapFailure("getEnabledServices", ex);
         }
     }
 
@@ -105,8 +105,8 @@ public class BillingHttpClient {
                     .uri("/api/price-plans/{ban}/available", ban)
                     .retrieve()
                     .body(new ParameterizedTypeReference<List<BillingTariffPlanResponse>>() {});
-        } catch (Exception e) {
-            throw errorHandler.mapFailure("getAvailablePricePlans", e);
+        } catch (Exception ex) {
+            throw errorHandler.mapFailure("getAvailablePricePlans", ex);
         }
     }
 
@@ -126,8 +126,8 @@ public class BillingHttpClient {
                     .body(body)
                     .retrieve()
                     .body(new ParameterizedTypeReference<BillingPageResponse<BillingTransactionResponse>>() {});
-        } catch (Exception e) {
-            throw errorHandler.mapFailure("getTransactions", e);
+        } catch (Exception ex) {
+            throw errorHandler.mapFailure("getTransactions", ex);
         }
     }
 
@@ -137,8 +137,8 @@ public class BillingHttpClient {
                     .uri("/api/subscriptions/price-plans/{ban}/{pricePlanId}/change", ban, pricePlanId)
                     .retrieve()
                     .toBodilessEntity();
-        } catch (Exception e) {
-            throw errorHandler.mapFailure("changePricePlan", e);
+        } catch (Exception ex) {
+            throw errorHandler.mapFailure("changePricePlan", ex);
         }
     }
 }

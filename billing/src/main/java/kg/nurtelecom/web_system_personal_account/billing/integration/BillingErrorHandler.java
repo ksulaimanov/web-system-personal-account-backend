@@ -60,7 +60,7 @@ public class BillingErrorHandler {
             return toIntegrationException(
                     billingOperationName,
                     BillingIntegrationErrorCode.BILLING_HTTP_5XX,
-                    HttpStatus.BAD_GATEWAY.value(),
+                    HttpStatus.SERVICE_UNAVAILABLE.value(),
                     false,
                     httpError
             );
@@ -147,11 +147,41 @@ public class BillingErrorHandler {
         Objects.requireNonNull(integrationErrorCodeName, "integrationErrorCodeName");
         Objects.requireNonNull(cause, "cause");
         String traceId = this.readTraceId();
+        String failureType = cause.getClass().getSimpleName();
+        String sanitizedMessage = sanitizeMessage(cause);
         if (logAtErrorLevel) {
-            log.error("traceId={} operation={} error={}", traceId, billingOperationName, integrationErrorCodeName, cause);
+            log.error(
+                    "traceId={} operation={} error={} failureType={} failureMessage={}",
+                    traceId,
+                    billingOperationName,
+                    integrationErrorCodeName,
+                    failureType,
+                    sanitizedMessage
+            );
         } else {
-            log.warn("traceId={} operation={} error={}", traceId, billingOperationName, integrationErrorCodeName, cause);
+            log.warn(
+                    "traceId={} operation={} error={} failureType={} failureMessage={}",
+                    traceId,
+                    billingOperationName,
+                    integrationErrorCodeName,
+                    failureType,
+                    sanitizedMessage
+            );
         }
+    }
+
+    private String sanitizeMessage(Exception cause) {
+        String message = cause.getMessage();
+        if (message == null || message.isBlank()) {
+            return "";
+        }
+        if (cause instanceof RestClientResponseException restClientResponseException) {
+            return "status=%s statusText=%s".formatted(
+                    restClientResponseException.getStatusCode().value(),
+                    restClientResponseException.getStatusText()
+            );
+        }
+        return message;
     }
 
     private String readTraceId() {

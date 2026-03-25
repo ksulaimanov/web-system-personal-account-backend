@@ -3,6 +3,8 @@ package kg.nurtelecom.web_system_personal_account.services.services.provider;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
 import kg.nurtelecom.web_system_personal_account.billing.client.BillingHttpClient;
+import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceAvailableResponse;
+import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceCategoryResponse;
 import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceEnabledResponse;
 import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceOperationResponse;
 import kg.nurtelecom.web_system_personal_account.billing.util.BillingMoneyUtils;
@@ -28,7 +30,7 @@ public class BillingServicesProvider implements ServicesProvider {
 
     @Override
     public List<ServiceCategoryDto> getCategoryServices(UUID userId) {
-        List<BillingServiceResponse> raw = billingHttpClient.getCategoryServices();
+        List<BillingServiceCategoryResponse> raw = billingHttpClient.getCategoryServices();
 
         if (raw == null || raw.isEmpty()) {
             return List.of();
@@ -48,7 +50,7 @@ public class BillingServicesProvider implements ServicesProvider {
     public List<ServiceAvailableDto> getAvailableServices(UUID userId) {
         String ban = resolveBan(userId);
 
-        List<BillingServiceResponse> raw = billingHttpClient.getAvailableServices(ban);
+        List<BillingServiceAvailableResponse> raw = billingHttpClient.getAvailableServices(ban);
 
         if (raw == null || raw.isEmpty()) {
             return List.of();
@@ -120,30 +122,6 @@ public class BillingServicesProvider implements ServicesProvider {
                 service.subTitle(),
                 price,
                 service.categoryId()
-        );
-    }
-
-    @Override
-    public ServiceOperationDto enableService(UUID userId, Long serviceId) {
-        String ban = resolveBan(userId);
-        BillingServiceResponse r = billingHttpClient.enableService(ban, serviceId);
-        return toOperation(r, userId);
-    }
-
-    @Override
-    public ServiceOperationDto disableService(UUID userId, Long serviceId) {
-        String ban = resolveBan(userId);
-        BillingServiceResponse r = billingHttpClient.disableService(ban, serviceId);
-        return toOperation(r, userId);
-    }
-
-    private ServiceOperationDto toOperation(BillingServiceResponse r, UUID userId) {
-        return new ServiceOperationDto(
-                r.id(),
-                r.serviceId(),
-                userId,
-                r.isEnabled(),
-                r.creationDateTime()
         );
     }
 

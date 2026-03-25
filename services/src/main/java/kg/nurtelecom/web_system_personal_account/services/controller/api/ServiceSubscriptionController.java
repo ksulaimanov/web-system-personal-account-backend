@@ -20,17 +20,13 @@ public class ServiceSubscriptionController {
     private final ServicesProvider servicesProvider;
 
     @PostMapping("/{serviceId}/enable")
-    public ResponseEntity<ServiceOperationDto> enableServices(
-            @PathVariable("serviceId") Long serviceId
-    ) {
+    public ResponseEntity<ServiceOperationDto> enableServices(@PathVariable("serviceId") Long serviceId) {
         UUID userId = resolveUserId();
         return ResponseEntity.ok(servicesProvider.enableService(userId, serviceId));
     }
 
     @PostMapping("/{serviceId}/disable")
-    public ResponseEntity<ServiceOperationDto> disableServices(
-            @PathVariable("serviceId") Long serviceId
-    ) {
+    public ResponseEntity<ServiceOperationDto> disableServices(@PathVariable("serviceId") Long serviceId) {
         UUID userId = resolveUserId();
         return ResponseEntity.ok(servicesProvider.disableService(userId, serviceId));
     }

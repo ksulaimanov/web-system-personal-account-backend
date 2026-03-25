@@ -3,12 +3,13 @@ package kg.nurtelecom.web_system_personal_account.services.controller.api;
 import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceAvailableDto;
 import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceCategoryDto;
 import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceEnabledDto;
-import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceOperationDto;
 import kg.nurtelecom.web_system_personal_account.services.provider.ServicesProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.UUID;
@@ -36,18 +37,6 @@ public class ServicesController {
     public ResponseEntity<List<ServiceCategoryDto>> getCategoryServices() {
         UUID userId = resolveUserId();
         return ResponseEntity.ok(servicesProvider.getCategoryServices(userId));
-    }
-
-    @PostMapping("/{serviceId}/enable")
-    public ResponseEntity<ServiceOperationDto> enableService(@PathVariable Long serviceId) {
-        UUID userId = resolveUserId();
-        return ResponseEntity.ok(servicesProvider.enableService(userId, serviceId));
-    }
-
-    @PostMapping("/{serviceId}/disable")
-    public ResponseEntity<ServiceOperationDto> disableService(@PathVariable Long serviceId) {
-        UUID userId = resolveUserId();
-        return ResponseEntity.ok(servicesProvider.disableService(userId, serviceId));
     }
 
     private UUID resolveUserId() {

@@ -258,7 +258,10 @@ public class AuthFlowService {
                     meta == null ? Collections.emptyMap() : meta
             );
         } catch (Exception e) {
-            log.error("Audit failed", e);
+            log.error(
+                    "Audit logging failed: userId={}, eventType={}, method={}, success={}",
+                    user != null ? user.getId() : null,
+                    eventType, method, success, e);
         }
     }
 

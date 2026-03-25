@@ -52,26 +52,20 @@ public class BillingErrorHandler {
 
     private RuntimeException fromHttpError(String billingOperationName, RestClientResponseException httpError) {
         Objects.requireNonNull(httpError, "httpError");
-        int responseStatusCode = httpError.getStatusCode().value();
-        if (responseStatusCode == HttpStatus.CONFLICT.value()) {
+
+        if (httpError.getStatusCode().value() == HttpStatus.CONFLICT.value()) {
             return fromBusinessRejection(billingOperationName, httpError);
         }
-        if (responseStatusCode >= HttpStatus.INTERNAL_SERVER_ERROR.value()) {
-            return toIntegrationException(
-                    billingOperationName,
-                    BillingIntegrationErrorCode.BILLING_HTTP_5XX,
-                    HttpStatus.SERVICE_UNAVAILABLE.value(),
-                    false,
-                    httpError
-            );
-        }
-        return toIntegrationException(
-                billingOperationName,
-                BillingIntegrationErrorCode.BILLING_HTTP_4XX,
-                HttpStatus.BAD_GATEWAY.value(),
-                true,
-                httpError
-        );
+
+        boolean is5xx = httpError.getStatusCode().is5xxServerError();
+        BillingIntegrationErrorCode errorCode = is5xx
+                ? BillingIntegrationErrorCode.BILLING_HTTP_5XX
+                : BillingIntegrationErrorCode.BILLING_HTTP_4XX;
+        int responseHttpStatus = is5xx
+                ? HttpStatus.SERVICE_UNAVAILABLE.value()
+                : HttpStatus.BAD_GATEWAY.value();
+
+        return toIntegrationException(billingOperationName, errorCode, responseHttpStatus, !is5xx, httpError);
     }
 
     private RuntimeException fromBusinessRejection(

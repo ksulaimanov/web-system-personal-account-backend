@@ -44,12 +44,56 @@ public class BillingHttpClient {
         }
     }
 
+    public List<BillingServiceResponse> getCategoryServices() {
+        try {
+            return billingRestClient.get()
+                    .uri("/api/services/categories")
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<List<BillingServiceResponse>>() {});
+        } catch (Exception e) {
+            throw errorHandler.mapFailure("getServicesCategories", e);
+        }
+    }
+
+    public List<BillingServiceResponse> getAvailableServices(String ban) {
+        try {
+            return billingRestClient.get()
+                    .uri("/api/services/{ban}/available", ban)
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<List<BillingServiceResponse>>() {});
+        } catch (Exception e) {
+            throw errorHandler.mapFailure("getServicesCategories", e);
+        }
+    }
+
     public List<BillingServiceResponse> getEnabledServices(String ban) {
         try {
             return billingRestClient.get()
                     .uri("/api/services/{ban}/enabled", ban)
                     .retrieve()
                     .body(new ParameterizedTypeReference<List<BillingServiceResponse>>() {});
+        } catch (Exception e) {
+            throw errorHandler.mapFailure("getEnabledServices", e);
+        }
+    }
+
+    public BillingServiceResponse enableService(String ban, Long serviceId) {
+        try {
+            return billingRestClient.post()
+                    .uri("/api/subscriptions/services/{ban}/{serviceId}/enable", ban, serviceId)
+                    .retrieve()
+                    .body(BillingServiceResponse.class);
+        } catch (Exception e) {
+            throw errorHandler.mapFailure("getEnabledServices", e);
+        }
+    }
+
+    public BillingServiceResponse disableService(String ban, Long serviceId) {
+        try {
+            return billingRestClient.post()
+                    .uri("/api/subscriptions/services/{ban}/{serviceId}/disable", ban, serviceId)
+                    .retrieve()
+                    .body(BillingServiceResponse.class);
         } catch (Exception e) {
             throw errorHandler.mapFailure("getEnabledServices", e);
         }

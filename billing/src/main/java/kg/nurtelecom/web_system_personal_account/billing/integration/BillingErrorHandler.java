@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeoutException;
 
@@ -22,6 +23,18 @@ import java.util.concurrent.TimeoutException;
 public class BillingErrorHandler {
 
     private static final String ERROR_BUSINESS_REJECTION = "BILLING_BUSINESS_REJECTION";
+
+    private static final List<Class<? extends Exception>> NETWORK_EXCEPTION_TYPES = List.of(
+            ResourceAccessException.class,
+            ConnectException.class,
+            UnknownHostException.class,
+            IOException.class
+    );
+
+    private static final List<Class<? extends Exception>> TIMEOUT_EXCEPTION_TYPES = List.of(
+            TimeoutException.class,
+            SocketTimeoutException.class
+    );
 
     public RuntimeException mapFailure(String billingOperationName, Exception failure) {
         Objects.requireNonNull(billingOperationName, "billingOperationName");
@@ -32,22 +45,30 @@ public class BillingErrorHandler {
     }
 
     private RuntimeException mapKnownException(String billingOperationName, Exception failure) {
-        return switch (failure) {
-            case BillingIntegrationException billingIntegrationFailure -> billingIntegrationFailure;
-            case BillingBusinessException billingBusinessFailure -> billingBusinessFailure;
-            case RestClientResponseException billingHttpFailure ->
-                    fromHttpError(billingOperationName, billingHttpFailure);
-            case ResourceAccessException billingResourceAccessFailure ->
-                    fromNetworkOrIo(billingOperationName, billingResourceAccessFailure);
-            case TimeoutException billingTimeoutFailure -> fromTimeout(billingOperationName, billingTimeoutFailure);
-            case SocketTimeoutException billingSocketTimeoutFailure ->
-                    fromTimeout(billingOperationName, billingSocketTimeoutFailure);
-            case ConnectException billingConnectFailure -> fromNetworkOrIo(billingOperationName, billingConnectFailure);
-            case UnknownHostException billingUnknownHostFailure ->
-                    fromNetworkOrIo(billingOperationName, billingUnknownHostFailure);
-            case IOException billingIoFailure -> fromNetworkOrIo(billingOperationName, billingIoFailure);
-            default -> fromUnexpected(billingOperationName, failure);
-        };
+        if (failure instanceof BillingIntegrationException e) {
+            return e;
+        }
+        if (failure instanceof BillingBusinessException e) {
+            return e;
+        }
+        if (failure instanceof RestClientResponseException e) {
+            return fromHttpError(billingOperationName, e);
+        }
+        if (isTimeoutException(failure)) {
+            return fromTimeout(billingOperationName, failure);
+        }
+        if (isNetworkException(failure)) {
+            return fromNetworkOrIo(billingOperationName, failure);
+        }
+        return fromUnexpected(billingOperationName, failure);
+    }
+
+    private boolean isNetworkException(Exception failure) {
+        return NETWORK_EXCEPTION_TYPES.stream().anyMatch(type -> type.isInstance(failure));
+    }
+
+    private boolean isTimeoutException(Exception failure) {
+        return TIMEOUT_EXCEPTION_TYPES.stream().anyMatch(type -> type.isInstance(failure));
     }
 
     private RuntimeException fromHttpError(String billingOperationName, RestClientResponseException httpError) {

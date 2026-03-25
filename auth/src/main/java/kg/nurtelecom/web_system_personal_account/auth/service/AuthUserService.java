@@ -57,7 +57,7 @@ public class AuthUserService {
         repository.save(userEntity);
     }
 
-    public boolean changeUserPassword(AuthUserEntity userEntity, String oldPassword, String newPassword) {
+    public boolean updateUserPassword(AuthUserEntity userEntity, String oldPassword, String newPassword) {
         String currentPasswordHash = userEntity.getPasswordHash();
 
         if (currentPasswordHash == null) {
@@ -79,7 +79,7 @@ public class AuthUserService {
         return true;
     }
 
-    public boolean verifyUserPassword(AuthUserEntity userEntity, String password) {
+    public boolean isUserPasswordValid(AuthUserEntity userEntity, String password) {
         if (userEntity.getPasswordHash() == null) {
             return false;
         }

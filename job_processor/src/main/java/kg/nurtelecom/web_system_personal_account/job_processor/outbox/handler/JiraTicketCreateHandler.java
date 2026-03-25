@@ -27,7 +27,7 @@ public class JiraTicketCreateHandler implements OutboxEventHandler {
 
     @Override
     @Transactional
-    public void handleOutboxEvent(OutboxEvent event) throws Exception {
+    public void handleOutboxEvent(OutboxEvent event) {
         validateEvent(event);
 
         UUID ticketId = event.getAggregateId();
@@ -51,7 +51,7 @@ public class JiraTicketCreateHandler implements OutboxEventHandler {
         return ticket.getJiraIssueKey() != null && !ticket.getJiraIssueKey().isBlank();
     }
 
-    private void createAndUpdateJiraKey(UUID ticketId, SupportTicket ticket) throws Exception {
+    private void createAndUpdateJiraKey(UUID ticketId, SupportTicket ticket) {
         JiraCreateIssueRequest request = mapToJiraRequest(ticket);
         JiraCreateIssueResponse response = jiraAdapter.createIssue(request);
         String issueKey = extractIssueKeyOrThrow(response);

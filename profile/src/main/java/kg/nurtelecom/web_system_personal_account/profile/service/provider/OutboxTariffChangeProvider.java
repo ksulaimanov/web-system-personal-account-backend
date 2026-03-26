@@ -1,7 +1,7 @@
 package kg.nurtelecom.web_system_personal_account.profile.service.provider;
 
-import kg.nurtelecom.web_system_personal_account.common.port.TariffChangeInfo;
-import kg.nurtelecom.web_system_personal_account.common.port.TariffChangePort;
+import kg.nurtelecom.web_system_personal_account.common.tariff_change.TariffChangeInfo;
+import kg.nurtelecom.web_system_personal_account.common.tariff_change.TariffChangePort;
 import kg.nurtelecom.web_system_personal_account.profile.enums.TariffChangeStatus;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.TariffChangeDto;
 import kg.nurtelecom.web_system_personal_account.profile.provider.TariffChangeProvider;

@@ -2,8 +2,6 @@ package kg.nurtelecom.web_system_personal_account.common.exception.billing;
 
 public final class BillingOutboxFailureRules {
 
-    private static final int MAX_CAUSE_CHAIN_DEPTH = 20;
-
     private BillingOutboxFailureRules() {
     }
 
@@ -11,28 +9,41 @@ public final class BillingOutboxFailureRules {
         if (failure == null) {
             return false;
         }
-        return inspectCauseChain(failure);
-    }
 
-    private static boolean inspectCauseChain(Exception failure) {
-        Exception currentFailure = failure;
-        for (int depth = 0; depth < MAX_CAUSE_CHAIN_DEPTH && currentFailure != null; depth++) {
-            if (currentFailure instanceof BillingBusinessException) {
-                return true;
-            }
-            if (currentFailure instanceof BillingIntegrationException billingIntegrationException) {
-                return billingIntegrationException.isPermanentOutboxFailure();
-            }
-            currentFailure = nextExceptionCause(currentFailure);
+        Exception unwrappedFailure = unwrapExecutorStyleWrappers(failure);
+        if (unwrappedFailure instanceof BillingBusinessException) {
+            return true;
+        }
+        if (unwrappedFailure instanceof BillingIntegrationException billingIntegrationException) {
+            return billingIntegrationException.isPermanentOutboxFailure();
         }
         return false;
     }
 
-    private static Exception nextExceptionCause(Exception failure) {
-        Throwable cause = failure.getCause();
-        if (cause instanceof Exception) {
-            return (Exception) cause;
+    private static Exception unwrapExecutorStyleWrappers(Exception failure) {
+        Exception current = failure;
+        int depth = 0;
+        final int maxDepth = 12;
+
+        while (current != null && depth < maxDepth) {
+            if (current instanceof BillingBusinessException || current instanceof BillingIntegrationException) {
+                return current;
+            }
+
+            if (!(current instanceof java.util.concurrent.ExecutionException
+                    || current instanceof java.util.concurrent.CompletionException)) {
+                return current;
+            }
+
+            Throwable cause = current.getCause();
+            if (!(cause instanceof Exception causeException)) {
+                return current;
+            }
+
+            current = causeException;
+            depth++;
         }
-        return null;
+
+        return current;
     }
 }

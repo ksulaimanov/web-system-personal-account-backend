@@ -84,7 +84,7 @@ public class BillingHttpClient {
                     .retrieve()
                     .body(BillingServiceOperationResponse.class);
         } catch (Exception ex) {
-            throw errorHandler.mapFailure("getEnabledServices", ex);
+            throw errorHandler.mapFailure("enableService", ex);
         }
     }
 
@@ -95,7 +95,7 @@ public class BillingHttpClient {
                     .retrieve()
                     .body(BillingServiceOperationResponse.class);
         } catch (Exception ex) {
-            throw errorHandler.mapFailure("getEnabledServices", ex);
+            throw errorHandler.mapFailure("disableService", ex);
         }
     }
 

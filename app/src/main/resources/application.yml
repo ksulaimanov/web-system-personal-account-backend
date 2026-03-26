@@ -57,11 +57,18 @@ billing:
 otp:
   ttl: ${OTP_TTL_SECONDS}
 
+auth:
+  security:
+    public-paths:
+      - /api/auth/**
+      - /health
+
 session:
   ttl: ${SESSION_TTL_SECONDS}
 
 server:
   port: ${SERVER_PORT:8141}
+  forward-headers-strategy: framework
 
 outbox:
   backoff:

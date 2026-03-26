@@ -5,6 +5,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import kg.nurtelecom.web_system_personal_account.auth.redis.model.SessionEntry;
+import kg.nurtelecom.web_system_personal_account.auth.config.AuthSecurityProperties;
 import kg.nurtelecom.web_system_personal_account.auth.security.SessionIdExtractor;
 import kg.nurtelecom.web_system_personal_account.auth.security.handler.JsonAuthenticationEntryPoint;
 import kg.nurtelecom.web_system_personal_account.auth.service.SessionService;
@@ -14,6 +15,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
+import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -27,6 +29,8 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
     private final SessionService sessionService;
     private final JsonAuthenticationEntryPoint entryPoint;
     private final SessionIdExtractor sessionIdExtractor;
+    private final AuthSecurityProperties authSecurityProperties;
+    private final AntPathMatcher pathMatcher = new AntPathMatcher();
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -36,7 +40,7 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 
         String path = request.getRequestURI();
 
-        if (path.startsWith("/api/auth/") || path.equals("/health")) {
+        if (isPublicPath(path)) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -69,6 +73,14 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
         SecurityContextHolder.getContext().setAuthentication(auth);
 
         filterChain.doFilter(request, response);
+    }
+
+    private boolean isPublicPath(String path) {
+        return authSecurityProperties.getPublicPaths()
+                .stream()
+                .anyMatch(pattern -> pathMatcher
+                        .match(pattern, path)
+                );
     }
 
     private static final class SessionInvalidException

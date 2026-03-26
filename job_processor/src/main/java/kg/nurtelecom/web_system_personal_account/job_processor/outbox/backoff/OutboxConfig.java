@@ -9,12 +9,7 @@ import org.springframework.context.annotation.Configuration;
 public class OutboxConfig {
 
     @Bean
-    public OutboxBackoffConfig outboxBackoffConfig(OutboxBackoffProperties properties) {
-        return new OutboxBackoffConfig(properties);
-    }
-
-    @Bean
-    public OutboxBackoffCalculator outboxBackoffCalculator(OutboxBackoffConfig outboxBackoffConfig) {
-        return new OutboxBackoffCalculator(outboxBackoffConfig);
+    public OutboxBackoffCalculator outboxBackoffCalculator(OutboxBackoffProperties properties) {
+        return new OutboxBackoffCalculator(new OutboxBackoffConfig(properties));
     }
 }

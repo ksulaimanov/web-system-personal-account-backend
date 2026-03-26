@@ -4,6 +4,7 @@ import kg.nurtelecom.web_system_personal_account.auth.entity.AuthSecurityEventEn
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthEventType;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthMethod;
+import kg.nurtelecom.web_system_personal_account.auth.payload.ClientInfo;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthSecurityEventRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,8 +23,7 @@ public class AuthSecurityEventService {
         AuthMethod authMethod,
         boolean success,
         String failReason,
-        String ip,
-        String userAgent,
+        ClientInfo clientInfo,
         Map<String, Object> meta
         ) {
 
@@ -34,12 +34,10 @@ public class AuthSecurityEventService {
         event.setAuthMethod(authMethod);
         event.setSuccess(success);
         event.setFailReason(failReason);
-        event.setIpAddress(ip);
-        event.setUserAgent(userAgent);
+        event.setIpAddress(clientInfo.ip());
+        event.setUserAgent(clientInfo.userAgent());
 
         event.setMeta(meta);
-        event.setIpAddress(ip);
-
 
         repository.save(event);
     }

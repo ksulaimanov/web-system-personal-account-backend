@@ -78,6 +78,7 @@ session:
 
 server:
   port: ${SERVER_PORT:8141}
+  forward-headers-strategy: framework
 
 outbox:
   backoff:

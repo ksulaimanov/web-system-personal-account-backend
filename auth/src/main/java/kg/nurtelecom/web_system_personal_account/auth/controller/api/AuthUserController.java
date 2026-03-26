@@ -3,18 +3,17 @@ package kg.nurtelecom.web_system_personal_account.auth.controller.api;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import kg.nurtelecom.web_system_personal_account.auth.payload.ClientInfo;
 import kg.nurtelecom.web_system_personal_account.auth.payload.request.*;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
 import kg.nurtelecom.web_system_personal_account.auth.security.SessionIdExtractor;
 import kg.nurtelecom.web_system_personal_account.auth.service.AuthFlowService;
+import kg.nurtelecom.web_system_personal_account.auth.service.ClientInfoExtractorService;
 import kg.nurtelecom.web_system_personal_account.auth.service.SessionCookieService;
 import kg.nurtelecom.web_system_personal_account.auth.service.SessionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -25,6 +24,7 @@ public class AuthUserController {
     private final SessionService sessionService;
     private final SessionIdExtractor sessionIdExtractor;
     private final SessionCookieService sessionCookieService;
+    private final ClientInfoExtractorService clientInfoExtractorService;
 
     @PostMapping("/start")
     public ResponseEntity<AuthResult> startAuth(
@@ -59,40 +59,40 @@ public class AuthUserController {
     @PostMapping("/otp/verify")
     public ResponseEntity<AuthResult> authenticateByOtp(
             @RequestBody @Valid OtpVerifyRequest request,
+            @RequestHeader(value = "X-Forwarded-For", required = false) String forwardedFor,
+            @RequestHeader(value = "X-Real-IP", required = false) String realIp,
+            @RequestHeader(value = "User-Agent", required = false) String userAgent,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse
     ) {
-        String ip = httpRequest.getRemoteAddr();
-        String userAgent = httpRequest.getHeader("User-Agent");
-
+        ClientInfo clientInfo = clientInfoExtractorService.extract(forwardedFor, realIp, userAgent, httpRequest);
         AuthResult result = authFlowService.authenticateByOtp(
                 request.phone(),
                 request.channel(),
                 request.otp(),
                 request.email(),
-                ip,
-                userAgent
+                clientInfo
         );
 
         sessionCookieService.addSessionCookie(httpResponse, result.getSessionId());
-
         return ResponseEntity.ok(result);
     }
 
     @PostMapping("/login/password")
     public ResponseEntity<AuthResult> authenticateByPassword(
             @RequestBody @Valid PasswordRequest request,
+            @RequestHeader(value = "X-Forwarded-For", required = false) String forwardedFor,
+            @RequestHeader(value = "X-Real-IP", required = false) String realIp,
+            @RequestHeader(value = "User-Agent", required = false) String userAgent,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse
     ) {
-        String ip = httpRequest.getRemoteAddr();
-        String userAgent = httpRequest.getHeader("User-Agent");
+        ClientInfo clientInfo = clientInfoExtractorService.extract(forwardedFor, realIp, userAgent, httpRequest);
 
         AuthResult result = authFlowService.authenticateByPassword(
                 request.phone(),
                 request.password(),
-                ip,
-                userAgent
+                clientInfo
         );
 
         sessionCookieService.addSessionCookie(httpResponse, result.getSessionId());
@@ -111,17 +111,18 @@ public class AuthUserController {
 
     @PostMapping("/password/change")
     public ResponseEntity<AuthResult> changePassword(
-            @RequestBody @Valid PasswordChangeRequest request, HttpServletRequest httpRequest
+            @RequestBody @Valid PasswordChangeRequest request,
+            @RequestHeader(value = "X-Forwarded-For", required = false) String forwardedFor,
+            @RequestHeader(value = "X-Real-IP", required = false) String realIp,
+            @RequestHeader(value = "User-Agent", required = false) String userAgent,
+            HttpServletRequest httpRequest
     ) {
-        String ip = httpRequest.getRemoteAddr();
-        String userAgent = httpRequest.getHeader("User-Agent");
-
+        ClientInfo clientInfo = clientInfoExtractorService.extract(forwardedFor, realIp, userAgent, httpRequest);
         AuthResult result = authFlowService.changePassword(
                 request.phone(),
                 request.currentPassword(),
                 request.newPassword(),
-                ip,
-                userAgent
+                clientInfo
         );
 
         return ResponseEntity.ok(result);

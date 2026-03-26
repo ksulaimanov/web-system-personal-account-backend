@@ -1,5 +1,8 @@
 package kg.nurtelecom.web_system_personal_account.common.exception;
 
+import lombok.Getter;
+
+@Getter
 public class NotificationException extends RuntimeException {
 
     private final NotificationErrorCode errorCode;
@@ -17,11 +20,4 @@ public class NotificationException extends RuntimeException {
         this.traceId = traceId;
     }
 
-    public NotificationErrorCode getErrorCode() {
-        return errorCode;
-    }
-
-    public String getTraceId() {
-        return traceId;
-    }
 }

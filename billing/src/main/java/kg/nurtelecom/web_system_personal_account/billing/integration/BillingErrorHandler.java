@@ -1,10 +1,10 @@
 package kg.nurtelecom.web_system_personal_account.billing.integration;
 
+import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingBusinessException;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingIntegrationErrorCode;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingIntegrationException;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
@@ -195,10 +195,6 @@ public class BillingErrorHandler {
     }
 
     private String readTraceId() {
-        String traceIdValue = MDC.get("traceId");
-        if (traceIdValue == null) {
-            return "";
-        }
-        return traceIdValue;
+        return ErrorResponse.currentTraceId();
     }
 }

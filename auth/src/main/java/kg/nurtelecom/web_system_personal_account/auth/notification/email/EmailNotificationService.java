@@ -5,17 +5,15 @@ import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
 import kg.nurtelecom.web_system_personal_account.auth.notification.NotificationService;
+import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import kg.nurtelecom.web_system_personal_account.common.exception.NotificationErrorCode;
 import kg.nurtelecom.web_system_personal_account.common.exception.NotificationException;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
-
-import java.util.UUID;
 
 @Component
 @Slf4j
@@ -43,7 +41,7 @@ public class EmailNotificationService implements NotificationService {
     @Override
     public void sendOtp(String email, String code) {
         String traceId = resolveTraceId();
-        String maskedEmail = EmailMask.maskEmail(email);
+        String maskedEmail = EmailMasker.maskEmail(email);
 
         if (!isValidEmail(email)) {
             log.warn(
@@ -117,8 +115,7 @@ public class EmailNotificationService implements NotificationService {
     }
 
     private String resolveTraceId() {
-        String traceId = MDC.get("traceId");
-        return traceId != null ? traceId : UUID.randomUUID().toString();
+        return ErrorResponse.currentTraceId();
     }
 
     private String safeMessage(Exception exception) {

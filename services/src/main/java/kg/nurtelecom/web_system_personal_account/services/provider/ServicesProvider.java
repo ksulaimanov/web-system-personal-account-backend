@@ -1,8 +1,8 @@
 package kg.nurtelecom.web_system_personal_account.services.provider;
 
-import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceEnabledDto;
 import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceAvailableDto;
 import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceCategoryDto;
+import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceEnabledDto;
 import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceOperationDto;
 
 import java.util.List;

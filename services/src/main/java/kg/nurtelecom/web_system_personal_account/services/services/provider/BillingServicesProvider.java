@@ -2,6 +2,7 @@ package kg.nurtelecom.web_system_personal_account.services.services.provider;
 
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
+import kg.nurtelecom.web_system_personal_account.auth.service.AuthUserService;
 import kg.nurtelecom.web_system_personal_account.billing.client.BillingHttpClient;
 import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceAvailableResponse;
 import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceCategoryResponse;
@@ -24,7 +25,7 @@ import java.util.UUID;
 public class BillingServicesProvider implements ServicesProvider {
 
     private final BillingHttpClient billingHttpClient;
-    private final AuthUserRepository authUserRepository;
+    private final AuthUserService authUserService;
     private final BillingServicesMapper billingServicesMapper;
 
     @Override
@@ -53,20 +54,17 @@ public class BillingServicesProvider implements ServicesProvider {
     public ServiceOperationDto enableService(UUID userId, Long serviceId) {
         String ban = resolveBan(userId);
         BillingServiceOperationResponse billingOperation = billingHttpClient.enableService(ban, serviceId);
-        return billingServicesMapper.toOperation(billingOperation, userId);
+        return billingServicesMapper.toEnableOperation(billingOperation);
     }
 
     @Override
     public ServiceOperationDto disableService(UUID userId, Long serviceId) {
         String ban = resolveBan(userId);
         BillingServiceOperationResponse billingOperation = billingHttpClient.disableService(ban, serviceId);
-        return billingServicesMapper.toOperation(billingOperation, userId);
+        return billingServicesMapper.toDisableOperation(billingOperation);
     }
 
     private String resolveBan(UUID userId) {
-        return authUserRepository.findById(userId)
-                .map(AuthUserEntity::getBillingAccountId)
-                .filter(ban -> ban != null && !ban.isBlank())
-                .orElseThrow(() -> new IllegalStateException("BAN not found for userId=" + userId));
+        return authUserService.getBanByUserId(userId);
     }
 }

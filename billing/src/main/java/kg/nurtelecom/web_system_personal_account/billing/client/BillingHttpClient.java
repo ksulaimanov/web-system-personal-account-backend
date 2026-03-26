@@ -62,7 +62,7 @@ public class BillingHttpClient {
                     .retrieve()
                     .body(new ParameterizedTypeReference<List<BillingServiceAvailableResponse>>() {});
         } catch (Exception ex) {
-            throw errorHandler.mapFailure("getServicesCategories", ex);
+            throw errorHandler.mapFailure("getAvailableServices", ex);
         }
     }
 

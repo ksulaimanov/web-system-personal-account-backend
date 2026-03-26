@@ -5,16 +5,10 @@ import jakarta.validation.constraints.NotBlank;
 import java.math.BigDecimal;
 
 public record ServiceAvailableDto(
-    @NotBlank
     String id,
-
-    @NotBlank
     String title,
-
     String subTitle,
-
     BigDecimal cost,
-
     Long categoryId
 ){
 }

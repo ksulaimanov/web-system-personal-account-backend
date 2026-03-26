@@ -11,8 +11,8 @@ import kg.nurtelecom.web_system_personal_account.services.payload.response.Servi
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 
 import static kg.nurtelecom.web_system_personal_account.billing.util.BillingMoneyUtils.toMajor;
 
@@ -46,13 +46,23 @@ public class BillingServicesMapper {
                 .toList();
     }
 
-    public ServiceOperationDto toOperation(BillingServiceOperationResponse billingOperation, UUID userId) {
+    public ServiceOperationDto toEnableOperation(BillingServiceOperationResponse billingOperation) {
         return new ServiceOperationDto(
                 billingOperation.id(),
                 billingOperation.serviceId(),
-                userId,
-                billingOperation.isEnabled(),
-                billingOperation.creationDateTime()
+                billingOperation.userId(),
+                true,
+                LocalDateTime.now()
+        );
+    }
+
+    public ServiceOperationDto toDisableOperation(BillingServiceOperationResponse billingOperation) {
+        return new ServiceOperationDto(
+                billingOperation.id(),
+                billingOperation.serviceId(),
+                billingOperation.userId(),
+                false,
+                LocalDateTime.now()
         );
     }
 

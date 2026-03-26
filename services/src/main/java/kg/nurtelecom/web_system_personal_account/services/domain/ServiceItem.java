@@ -8,7 +8,6 @@ public record ServiceItem(
         String name,
         String description,
         BigDecimal price,
-        String currency,
         String categoryId,
         boolean isEnabled,
         Long displayOrder,

@@ -12,8 +12,6 @@ import static kg.nurtelecom.web_system_personal_account.billing.util.BillingMone
 @Component
 public class BillingServiceItemMapper {
 
-    private static final String CURRENCY_KGS = "KGS";
-
     public List<ServiceItem> mapAll(
             List<BillingServiceResponse> billingServices,
             boolean defaultEnabledWhenAbsent
@@ -34,7 +32,6 @@ public class BillingServiceItemMapper {
                 billingService.title(),
                 billingService.subTitle(),
                 priceMajorUnits,
-                CURRENCY_KGS,
                 categoryIdAsString(billingService.categoryId()),
                 enabled,
                 billingService.displayOrder(),

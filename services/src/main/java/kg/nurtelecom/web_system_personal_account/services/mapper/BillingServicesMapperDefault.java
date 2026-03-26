@@ -4,7 +4,6 @@ import kg.nurtelecom.web_system_personal_account.billing.payload.response.Billin
 import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceResponse;
 import kg.nurtelecom.web_system_personal_account.services.domain.ServiceCategory;
 import kg.nurtelecom.web_system_personal_account.services.domain.ServiceItem;
-import kg.nurtelecom.web_system_personal_account.services.domain.ServicesResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -30,18 +29,5 @@ public class BillingServicesMapperDefault implements BillingServicesMapper {
     @Override
     public List<ServiceCategory> toCategories(List<BillingServiceCategoryResponse> billing) {
         return serviceCategoryMapper.mapAll(billing);
-    }
-
-    @Override
-    public ServicesResponse toResponse(
-            List<BillingServiceResponse> connected,
-            List<BillingServiceResponse> available,
-            List<BillingServiceCategoryResponse> categories
-    ) {
-        return new ServicesResponse(
-                toConnectedServices(connected),
-                toAvailableServices(available),
-                toCategories(categories)
-        );
     }
 }

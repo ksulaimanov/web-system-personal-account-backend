@@ -3,6 +3,7 @@ package kg.nurtelecom.web_system_personal_account.job_processor.outbox.handler;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.*;
 import kg.nurtelecom.web_system_personal_account.support.entity.SupportTicket;
 import kg.nurtelecom.web_system_personal_account.support.repository.SupportTicketRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,18 +12,13 @@ import java.util.UUID;
 
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class JiraTicketCreateHandler implements OutboxEventHandler {
 
     private static final String AGGREGATE_TYPE = "support_ticket";
 
     private final SupportTicketRepository supportTicketRepository;
     private final JiraAdapter jiraAdapter;
-
-    public JiraTicketCreateHandler(SupportTicketRepository supportTicketRepository,
-                                   JiraAdapter jiraAdapter) {
-        this.supportTicketRepository = supportTicketRepository;
-        this.jiraAdapter = jiraAdapter;
-    }
 
     @Override
     public String getEventType() {
@@ -31,7 +27,7 @@ public class JiraTicketCreateHandler implements OutboxEventHandler {
 
     @Override
     @Transactional
-    public void handleOutboxEvent(OutboxEvent event) throws Exception{
+    public void handleOutboxEvent(OutboxEvent event) {
         validateEvent(event);
 
         UUID ticketId = event.getAggregateId();
@@ -55,7 +51,7 @@ public class JiraTicketCreateHandler implements OutboxEventHandler {
         return ticket.getJiraIssueKey() != null && !ticket.getJiraIssueKey().isBlank();
     }
 
-    private void createAndUpdateJiraKey(UUID ticketId, SupportTicket ticket) throws Exception {
+    private void createAndUpdateJiraKey(UUID ticketId, SupportTicket ticket) {
         JiraCreateIssueRequest request = mapToJiraRequest(ticket);
         JiraCreateIssueResponse response = jiraAdapter.createIssue(request);
         String issueKey = extractIssueKeyOrThrow(response);
@@ -72,7 +68,7 @@ public class JiraTicketCreateHandler implements OutboxEventHandler {
 
     private String extractIssueKeyOrThrow(JiraCreateIssueResponse response) {
         if (response == null || response.issueKey() == null || response.issueKey().isBlank()) {
-            throw new JiraPermanentException("Jira response does not contain issueKey");
+            throw new JiraAdapterException("Jira response does not contain issueKey");
         }
         return response.issueKey();
     }

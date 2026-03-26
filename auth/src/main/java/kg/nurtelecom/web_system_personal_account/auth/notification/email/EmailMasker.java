@@ -1,6 +1,8 @@
 package kg.nurtelecom.web_system_personal_account.auth.notification.email;
 
-public final class EmailMask {
+public final class EmailMasker {
+
+    private EmailMasker() {}
 
     public static String maskEmail(String email) {
         if (email == null || email.isBlank()) {

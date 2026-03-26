@@ -28,10 +28,9 @@ public class TelegramLinkService {
         return telegramRepository.findByUserId(userId);
     }
 
-    public AuthUserTelegramEntity getActiveByUserId(UUID id) {
-        return telegramRepository.findByUserId(id)
-                .filter(AuthUserTelegramEntity::isActive)
-                .orElse(null);
+    public Optional<AuthUserTelegramEntity> findActiveByUserId(UUID userId) {
+        return telegramRepository.findByUserId(userId)
+                .filter(AuthUserTelegramEntity::isActive);
     }
 
     public void linkTelegramToUser(String phone, long chatId) {

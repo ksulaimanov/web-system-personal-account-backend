@@ -1,4 +1,4 @@
-package kg.nurtelecom.web_system_personal_account.auth.redis;
+package kg.nurtelecom.web_system_personal_account.auth.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;

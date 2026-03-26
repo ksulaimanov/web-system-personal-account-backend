@@ -3,10 +3,9 @@ package kg.nurtelecom.web_system_personal_account.auth.notification;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 public class NotificationDispatcher {
@@ -14,11 +13,18 @@ public class NotificationDispatcher {
     private final Map<AuthChannel, NotificationService> serviceMap;
 
     public NotificationDispatcher(List<NotificationService> services) {
-        this.serviceMap = services.stream()
-                .collect(Collectors.toMap(
-                        NotificationService::getChannel,
-                        Function.identity()
-                ));
+        this.serviceMap = new HashMap<>();
+
+        for (NotificationService service : services) {
+            NotificationService existingService = serviceMap.putIfAbsent(
+                    service.getChannel(),
+                    service
+            );
+
+            if (existingService != null) {
+                throw new IllegalStateException("Duplicate notification service for channel: " + service.getChannel());
+            }
+        }
     }
 
     public void sendOtp(String destination, AuthChannel channel, String code) {

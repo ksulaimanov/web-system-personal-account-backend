@@ -3,7 +3,7 @@ package kg.nurtelecom.web_system_personal_account.auth.service;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
 import kg.nurtelecom.web_system_personal_account.auth.notification.NotificationDispatcher;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.OtpValidationResult;
-import kg.nurtelecom.web_system_personal_account.auth.redis.model.OtpEntry;
+import kg.nurtelecom.web_system_personal_account.auth.storage.model.OtpEntry;
 import kg.nurtelecom.web_system_personal_account.auth.storage.OtpStorage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

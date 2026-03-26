@@ -39,7 +39,7 @@ public class AuthUserController {
     public ResponseEntity<AuthResult> sendOtpToEmail(
             @RequestBody @Valid EmailRequest request
     ) {
-        AuthResult result = authFlowService.sendOtpToEmail(
+        AuthResult result = authFlowService.requestEmailOtp(
                 request.phone(),
                 request.email()
         );
@@ -51,7 +51,7 @@ public class AuthUserController {
     public ResponseEntity<AuthResult> sendOtpToTelegram(
             @RequestBody @Valid TelegramRequest request
     ) {
-        AuthResult result = authFlowService.sendOtpToTelegram(request.phone());
+        AuthResult result = authFlowService.requestTelegramOtp(request.phone());
 
         return ResponseEntity.ok(result);
     }

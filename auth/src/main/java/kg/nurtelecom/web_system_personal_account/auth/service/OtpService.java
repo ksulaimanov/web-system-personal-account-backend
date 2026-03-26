@@ -9,8 +9,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Optional;
-import java.util.Random;
 
 @Service
 @RequiredArgsConstructor
@@ -19,6 +20,7 @@ public class OtpService {
     private static final SecureRandom RANDOM = new SecureRandom();
     private final OtpStorage otpStorage;
     private final NotificationDispatcher notificationDispatcher;
+    private final OtpBlockPolicy otpBlockPolicy;
 
     public void issueOtp(String key, String target, AuthChannel channel) {
         String code = buildOtp();
@@ -26,7 +28,7 @@ public class OtpService {
                 code,
                 0,
                 System.currentTimeMillis(),
-                0
+                null
         );
         otpStorage.saveOtp(key, channel, otpEntry);
         notificationDispatcher.sendOtp(target, channel, code);
@@ -62,10 +64,11 @@ public class OtpService {
     }
 
     private OtpValidationResult checkBlocked(OtpEntry entry) {
-        long now = System.currentTimeMillis();
+        Instant now = Instant.now();
 
-        if (entry.getBlockedUntil() > now) {
-            long retryAfter = (entry.getBlockedUntil() - now) / 1000;
+        if (entry.getBlockedUntil() != null && entry.getBlockedUntil().isAfter(now)) {
+            long retryAfter = Duration.between(now, entry.getBlockedUntil()).getSeconds();
+
             return OtpValidationResult.blocked(retryAfter);
         }
 
@@ -83,35 +86,19 @@ public class OtpService {
     ) {
         entry.setAttempts(entry.getAttempts() + 1);
 
-        long blockSeconds = calculateBlockTime(entry.getAttempts());
+        Duration blockDuration = otpBlockPolicy.resolveBlockDuration(entry.getAttempts());
 
-        if (blockSeconds > 0) {
-            entry.setBlockedUntil(System.currentTimeMillis() + blockSeconds * 1000);
+        if (!blockDuration.isZero()) {
+            entry.setBlockedUntil(Instant.now().plus(blockDuration));
         }
 
         otpStorage.saveOtp(phone, channel, entry);
 
-        if (blockSeconds > 0) {
-            return OtpValidationResult.blocked(blockSeconds);
+        if (!blockDuration.isZero()) {
+            return OtpValidationResult.blocked(blockDuration.getSeconds());
         }
 
         return OtpValidationResult.invalid();
-    }
-
-    private long calculateBlockTime(int attempts) {
-        if (attempts >= 15) {
-            return 86400;
-        }
-        if (attempts == 10) {
-            return 600;
-        }
-        if (attempts == 8) {
-            return 180;
-        }
-        if (attempts == 5) {
-            return 60;
-        }
-        return 0;
     }
 
     private OtpValidationResult handleSuccess(String phone, AuthChannel channel) {

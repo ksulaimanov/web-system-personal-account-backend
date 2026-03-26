@@ -1,6 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.auth.telegram;
 
-import kg.nurtelecom.web_system_personal_account.auth.service.PhoneNormalizer;
+import kg.nurtelecom.web_system_personal_account.auth.util.PhoneNormalizer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

@@ -47,7 +47,7 @@ public class ProfileService {
 
         List<ServiceEnabledDto> activeServices = profileBlockFetcher.getListBlock(
                 BLOCK_SERVICES,
-                () -> servicesProvider.getActiveServices(
+                () -> servicesProvider.getEnabledServices(
                         userId,
                         profileLimitsProperties.services()
                 )

@@ -10,7 +10,6 @@ import kg.nurtelecom.web_system_personal_account.common.exception.billing.Billin
 import kg.nurtelecom.web_system_personal_account.profile.exception.TariffChangeAlreadyInProgressException;
 import lombok.extern.slf4j.Slf4j;
 import org.postgresql.util.PSQLException;
-import org.slf4j.MDC;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -33,11 +32,7 @@ public class GlobalExceptionHandler {
     private static final int MAX_CAUSE_CHAIN_DEPTH = 20;
 
     private String getTraceId() {
-        String traceIdValue = MDC.get("traceId");
-        if (traceIdValue == null) {
-            return "";
-        }
-        return traceIdValue;
+        return ErrorResponse.currentTraceId();
     }
 
     private String codeString(ErrorCode errorCode) {
@@ -224,6 +219,10 @@ public class GlobalExceptionHandler {
             Exception exception,
             HttpServletRequest request
     ) {
+        if (exception instanceof CodeAwareException codeAwareException) {
+            return this.respondCode(request, codeAwareException.getCode(), null);
+        }
+
         return this.respond(
                 request,
                 HttpStatus.INTERNAL_SERVER_ERROR,
@@ -322,70 +321,6 @@ public class GlobalExceptionHandler {
                 "Сервис временно недоступен",
                 exception
         );
-    }
-
-    @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleUserNotFound(
-            HttpServletRequest request,
-            UserNotFoundException ex
-    ) {
-        return respondCode(request, ErrorCode.NOT_FOUND, null);
-    }
-
-    @ExceptionHandler(InvalidPhoneException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidPhone(
-            HttpServletRequest request,
-            InvalidPhoneException ex
-    ) {
-        return respondCode(request, ErrorCode.INVALID_PHONE, null);
-    }
-
-    @ExceptionHandler(InvalidPasswordException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidPassword(
-            HttpServletRequest request,
-            InvalidPasswordException ex
-    ) {
-        return respondCode(request, ErrorCode.INVALID_PASSWORD, null);
-    }
-
-    @ExceptionHandler(EmailAlreadyUsedException.class)
-    public ResponseEntity<ErrorResponse> handleEmailAlreadyUsed(
-            HttpServletRequest request,
-            EmailAlreadyUsedException ex
-    ) {
-        return respondCode(request, ErrorCode.EMAIL_ALREADY_USED, null);
-    }
-
-    @ExceptionHandler(EmailRequiredException.class)
-    public ResponseEntity<ErrorResponse> handleEmailRequired(
-            HttpServletRequest request,
-            EmailRequiredException ex
-    ) {
-        return respondCode(request, ErrorCode.EMAIL_REQUIRED, null);
-    }
-
-    @ExceptionHandler(TelegramNotLinkedException.class)
-    public ResponseEntity<ErrorResponse> handleTelegramNotLinked(
-            HttpServletRequest request,
-            TelegramNotLinkedException ex
-    ) {
-        return respondCode(request, ErrorCode.TELEGRAM_NOT_LINKED, null);
-    }
-
-    @ExceptionHandler(PasswordAlreadySetException.class)
-    public ResponseEntity<ErrorResponse> handlePasswordAlreadySet(
-            HttpServletRequest request,
-            PasswordAlreadySetException ex
-    ) {
-        return respondCode(request, ErrorCode.PASSWORD_ALREADY_SET, null);
-    }
-
-    @ExceptionHandler(InvalidOtpException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidOtp(
-            HttpServletRequest request,
-            InvalidOtpException ex
-    ) {
-        return respondCode(request, ex.getErrorCode(), null);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

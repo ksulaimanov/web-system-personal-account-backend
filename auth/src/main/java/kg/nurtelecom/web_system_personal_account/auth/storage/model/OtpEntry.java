@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.io.Serializable;
+import java.time.Instant;
 
 @Getter
 @Setter
@@ -16,5 +17,5 @@ public class OtpEntry implements Serializable {
     private String code;
     private int attempts;
     private long createdAt;
-    private long blockedUntil;
+    private Instant blockedUntil;
 }

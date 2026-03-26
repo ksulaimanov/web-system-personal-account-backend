@@ -21,10 +21,10 @@ public class ServicesController {
 
     private final ServicesProvider servicesProvider;
 
-    @GetMapping
-    public ResponseEntity<List<ServiceEnabledDto>> getActiveServices() {
+    @GetMapping("/enabled")
+    public ResponseEntity<List<ServiceEnabledDto>> getEnabledServices() {
         UUID userId = resolveUserId();
-        return ResponseEntity.ok(servicesProvider.getActiveServices(userId, 20));
+        return ResponseEntity.ok(servicesProvider.getEnabledServices(userId, 20));
     }
 
     @GetMapping("/available")

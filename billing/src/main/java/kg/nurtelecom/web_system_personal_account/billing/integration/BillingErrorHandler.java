@@ -1,10 +1,10 @@
 package kg.nurtelecom.web_system_personal_account.billing.integration;
 
+import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingBusinessException;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingIntegrationErrorCode;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingIntegrationException;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeoutException;
 
@@ -22,6 +23,18 @@ import java.util.concurrent.TimeoutException;
 public class BillingErrorHandler {
 
     private static final String ERROR_BUSINESS_REJECTION = "BILLING_BUSINESS_REJECTION";
+
+    private static final List<Class<? extends Exception>> NETWORK_EXCEPTION_TYPES = List.of(
+            ResourceAccessException.class,
+            ConnectException.class,
+            UnknownHostException.class,
+            IOException.class
+    );
+
+    private static final List<Class<? extends Exception>> TIMEOUT_EXCEPTION_TYPES = List.of(
+            TimeoutException.class,
+            SocketTimeoutException.class
+    );
 
     public RuntimeException mapFailure(String billingOperationName, Exception failure) {
         Objects.requireNonNull(billingOperationName, "billingOperationName");
@@ -32,58 +45,55 @@ public class BillingErrorHandler {
     }
 
     private RuntimeException mapKnownException(String billingOperationName, Exception failure) {
-        return switch (failure) {
-            case BillingIntegrationException billingIntegrationFailure -> billingIntegrationFailure;
-            case BillingBusinessException billingBusinessFailure -> billingBusinessFailure;
-            case RestClientResponseException billingHttpFailure ->
-                    fromHttpError(billingOperationName, billingHttpFailure);
-            case ResourceAccessException billingResourceAccessFailure ->
-                    fromNetworkOrIo(billingOperationName, billingResourceAccessFailure);
-            case TimeoutException billingTimeoutFailure -> fromTimeout(billingOperationName, billingTimeoutFailure);
-            case SocketTimeoutException billingSocketTimeoutFailure ->
-                    fromTimeout(billingOperationName, billingSocketTimeoutFailure);
-            case ConnectException billingConnectFailure -> fromNetworkOrIo(billingOperationName, billingConnectFailure);
-            case UnknownHostException billingUnknownHostFailure ->
-                    fromNetworkOrIo(billingOperationName, billingUnknownHostFailure);
-            case IOException billingIoFailure -> fromNetworkOrIo(billingOperationName, billingIoFailure);
-            default -> fromUnexpected(billingOperationName, failure);
-        };
+        if (failure instanceof BillingIntegrationException e) {
+            return e;
+        }
+        if (failure instanceof BillingBusinessException e) {
+            return e;
+        }
+        if (failure instanceof RestClientResponseException e) {
+            return fromHttpError(billingOperationName, e);
+        }
+        if (isTimeoutException(failure)) {
+            return fromTimeout(billingOperationName, failure);
+        }
+        if (isNetworkException(failure)) {
+            return fromNetworkOrIo(billingOperationName, failure);
+        }
+        return fromUnexpected(billingOperationName, failure);
+    }
+
+    private boolean isNetworkException(Exception failure) {
+        return NETWORK_EXCEPTION_TYPES.stream().anyMatch(type -> type.isInstance(failure));
+    }
+
+    private boolean isTimeoutException(Exception failure) {
+        return TIMEOUT_EXCEPTION_TYPES.stream().anyMatch(type -> type.isInstance(failure));
     }
 
     private RuntimeException fromHttpError(String billingOperationName, RestClientResponseException httpError) {
         Objects.requireNonNull(httpError, "httpError");
-        int responseStatusCode = httpError.getStatusCode().value();
-        if (responseStatusCode == HttpStatus.CONFLICT.value()) {
+
+        if (httpError.getStatusCode().value() == HttpStatus.CONFLICT.value()) {
             return fromBusinessRejection(billingOperationName, httpError);
         }
-        if (responseStatusCode >= HttpStatus.INTERNAL_SERVER_ERROR.value()) {
-            return toIntegrationException(
-                    billingOperationName,
-                    BillingIntegrationErrorCode.BILLING_HTTP_5XX,
-                    HttpStatus.SERVICE_UNAVAILABLE.value(),
-                    false,
-                    httpError
-            );
-        }
-        return toIntegrationException(
-                billingOperationName,
-                BillingIntegrationErrorCode.BILLING_HTTP_4XX,
-                HttpStatus.BAD_GATEWAY.value(),
-                true,
-                httpError
-        );
+
+        boolean is5xx = httpError.getStatusCode().is5xxServerError();
+        BillingIntegrationErrorCode errorCode = is5xx
+                ? BillingIntegrationErrorCode.BILLING_HTTP_5XX
+                : BillingIntegrationErrorCode.BILLING_HTTP_4XX;
+        int responseHttpStatus = is5xx
+                ? HttpStatus.SERVICE_UNAVAILABLE.value()
+                : HttpStatus.BAD_GATEWAY.value();
+
+        return toIntegrationException(billingOperationName, errorCode, responseHttpStatus, !is5xx, httpError);
     }
 
     private RuntimeException fromBusinessRejection(
             String billingOperationName,
             RestClientResponseException httpError
     ) {
-        log.warn(
-                "traceId={} operation={} error={}",
-                this.readTraceId(),
-                billingOperationName,
-                ERROR_BUSINESS_REJECTION
-        );
+        logFailure(billingOperationName, ERROR_BUSINESS_REJECTION, false, httpError);
         return BillingBusinessException.rejected(billingOperationName, httpError);
     }
 
@@ -185,10 +195,6 @@ public class BillingErrorHandler {
     }
 
     private String readTraceId() {
-        String traceIdValue = MDC.get("traceId");
-        if (traceIdValue == null) {
-            return "";
-        }
-        return traceIdValue;
+        return ErrorResponse.currentTraceId();
     }
 }

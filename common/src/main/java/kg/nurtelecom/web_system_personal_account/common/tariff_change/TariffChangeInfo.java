@@ -1,4 +1,4 @@
-package kg.nurtelecom.web_system_personal_account.common.port;
+package kg.nurtelecom.web_system_personal_account.common.tariff_change;
 
 import java.time.Instant;
 

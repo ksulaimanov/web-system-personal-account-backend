@@ -12,17 +12,13 @@ import org.telegram.telegrambots.meta.generics.TelegramClient;
 public class TelegramConfig {
 
     @Bean
-    public TelegramClient telegramClient(
-            @Value("${spring.telegram.bot.api}") String botToken
-    ) {
+    public TelegramClient telegramClient(@Value("${spring.telegram.bot.api}") String botToken) {
         return new OkHttpTelegramClient(botToken);
     }
 
     @Bean
-    public TelegramBotsLongPollingApplication telegramBotsApplication(
-            TelegramOtpBot bot,
-            @Value("${spring.telegram.bot.api}") String botToken
-    ) throws Exception {
+    public TelegramBotsLongPollingApplication telegramBotsApplication(TelegramOtpBot bot,
+                                                                      @Value("${spring.telegram.bot.api}") String botToken) throws Exception {
         TelegramBotsLongPollingApplication application = new TelegramBotsLongPollingApplication();
         application.registerBot(botToken, bot);
 

@@ -19,12 +19,14 @@ public enum ErrorCode {
     INVALID_PASSWORD(HttpStatus.UNAUTHORIZED, "Invalid password"),
     INVALID_OTP(HttpStatus.BAD_REQUEST, "Invalid verification code"),
     OTP_EXPIRED(HttpStatus.BAD_REQUEST, "Verification code has expired"),
+    OTP_BLOCKED(HttpStatus.BAD_REQUEST, "Verification code is blocked"),
     TOO_MANY_ATTEMPTS(HttpStatus.BAD_REQUEST, "Too many attempts. Please try again later"),
     EMAIL_ALREADY_USED(HttpStatus.BAD_REQUEST, "Email is already in use"),
     EMAIL_REQUIRED(HttpStatus.BAD_REQUEST, "Email is required"),
     TELEGRAM_NOT_LINKED(HttpStatus.BAD_REQUEST, "Telegram account is not linked"),
     PASSWORD_ALREADY_SET(HttpStatus.BAD_REQUEST, "Password is already set"),
-    BAN_NOT_FOUND(HttpStatus.NOT_FOUND, "Ban Not Found");
+    BAN_NOT_FOUND(HttpStatus.NOT_FOUND, "Ban Not Found"),
+    REDIS_UNAVAILABLE(HttpStatus.NOT_FOUND, "Redis unavailable");
 
     private final HttpStatus status;
     private final String message;

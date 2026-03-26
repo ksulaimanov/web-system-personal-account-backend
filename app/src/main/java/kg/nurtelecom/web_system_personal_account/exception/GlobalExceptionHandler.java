@@ -3,8 +3,9 @@ package kg.nurtelecom.web_system_personal_account.exception;
 import jakarta.servlet.http.HttpServletRequest;
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorCode;
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
-import kg.nurtelecom.web_system_personal_account.common.exception.*;
-import kg.nurtelecom.web_system_personal_account.common.exception.auth.*;
+import kg.nurtelecom.web_system_personal_account.common.exception.CodeAwareException;
+import kg.nurtelecom.web_system_personal_account.common.exception.NotificationErrorCode;
+import kg.nurtelecom.web_system_personal_account.common.exception.NotificationException;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingBusinessException;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingIntegrationException;
 import kg.nurtelecom.web_system_personal_account.profile.exception.TariffChangeAlreadyInProgressException;
@@ -306,20 +307,6 @@ public class GlobalExceptionHandler {
                 ErrorCode.NOT_FOUND,
                 "Ресурс не найден",
                 null
-        );
-    }
-
-    @ExceptionHandler(RedisUnavailableException.class)
-    public ResponseEntity<ErrorResponse> handleRedisUnavailable(
-            RedisUnavailableException exception,
-            HttpServletRequest request
-    ) {
-        return this.respond(
-                request,
-                HttpStatus.SERVICE_UNAVAILABLE,
-                ErrorCode.SERVICE_UNAVAILABLE,
-                "Сервис временно недоступен",
-                exception
         );
     }
 

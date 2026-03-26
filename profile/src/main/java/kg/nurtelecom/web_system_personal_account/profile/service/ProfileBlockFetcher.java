@@ -1,7 +1,7 @@
 package kg.nurtelecom.web_system_personal_account.profile.service;
 
+import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -31,7 +31,7 @@ public class ProfileBlockFetcher {
     }
 
     private void logBlockError(String blockName, Exception exception) {
-        String traceId = MDC.get("traceId");
+        String traceId = ErrorResponse.currentTraceId();
 
         log.warn(
                 "traceId={} block={} dashboard block fetch failed, exceptionType={} message={}",

@@ -5,18 +5,17 @@ import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserTelegramEnt
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
 import kg.nurtelecom.web_system_personal_account.auth.notification.NotificationService;
 import kg.nurtelecom.web_system_personal_account.auth.telegram.TelegramLinkService;
+import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import kg.nurtelecom.web_system_personal_account.common.exception.NotificationErrorCode;
 import kg.nurtelecom.web_system_personal_account.common.exception.NotificationException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
 
 import java.util.Optional;
-import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -78,7 +77,6 @@ public class TelegramNotificationService implements NotificationService {
     }
 
     private String resolveTraceId() {
-        String traceId = MDC.get("traceId");
-        return traceId != null ? traceId : UUID.randomUUID().toString();
+        return ErrorResponse.currentTraceId();
     }
 }

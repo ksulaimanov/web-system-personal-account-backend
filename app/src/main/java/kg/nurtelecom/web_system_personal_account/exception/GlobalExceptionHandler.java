@@ -10,7 +10,6 @@ import kg.nurtelecom.web_system_personal_account.common.exception.billing.Billin
 import kg.nurtelecom.web_system_personal_account.profile.exception.TariffChangeAlreadyInProgressException;
 import lombok.extern.slf4j.Slf4j;
 import org.postgresql.util.PSQLException;
-import org.slf4j.MDC;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -33,11 +32,7 @@ public class GlobalExceptionHandler {
     private static final int MAX_CAUSE_CHAIN_DEPTH = 20;
 
     private String getTraceId() {
-        String traceIdValue = MDC.get("traceId");
-        if (traceIdValue == null) {
-            return "";
-        }
-        return traceIdValue;
+        return ErrorResponse.currentTraceId();
     }
 
     private String codeString(ErrorCode errorCode) {

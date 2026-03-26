@@ -4,7 +4,6 @@ import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.enums.*;
 import kg.nurtelecom.web_system_personal_account.auth.payload.ClientInfo;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
-import kg.nurtelecom.web_system_personal_account.auth.payload.response.OtpValidationResult;
 import kg.nurtelecom.web_system_personal_account.auth.telegram.TelegramLinkService;
 import kg.nurtelecom.web_system_personal_account.auth.util.AuthUserDataNormalizer;
 import kg.nurtelecom.web_system_personal_account.common.exception.auth.*;
@@ -83,23 +82,25 @@ public class AuthFlowService {
 
         AuthMethod method = resolveMethod(channel);
 
-        OtpValidationResult validation = otpService.validateOtp(normalizedPhone, channel, otp);
         AuthUserEntity userEntity = userService
                 .findUserByPhone(normalizedPhone)
                 .orElse(null);
 
-        if (!validation.isSuccess()) {
+        try {
+            otpService.validateOtp(normalizedPhone, channel, otp);
+        } catch (RuntimeException ex) {
+
             logSecurityEvent(
                     userEntity,
                     AuthEventType.OTP_FAILED,
                     method,
                     false,
-                    validation.getReason(),
+                    resolveReason(ex),
                     clientInfo,
                     Map.of("channel", channel.name())
             );
 
-            throw new InvalidOtpException();
+            throw ex;
         }
 
         userEntity = resolveOrCreateUser(userEntity, channel, normalizedPhone, email);
@@ -280,6 +281,19 @@ public class AuthFlowService {
         String ban = AuthUserDataNormalizer.normalizeBan(phone);
 
         return userService.createUser(phone, normalizedEmail, ban);
+    }
+
+    private AuthReason resolveReason(Exception ex) {
+        if (ex instanceof OtpExpiredException) {
+            return AuthReason.OTP_EXPIRED;
+        }
+        if (ex instanceof OtpBlockedException) {
+            return AuthReason.TOO_MANY_ATTEMPTS;
+        }
+        if (ex instanceof InvalidOtpException) {
+            return AuthReason.INVALID_OTP;
+        }
+        return null;
     }
 
     private void validateEmailRequired(String email) {

@@ -26,9 +26,6 @@ public record RecentTransactionDto(
         @NotNull
         BigDecimal amount,
 
-        @NotNull
-        ProfileCurrency currency,
-
         @NotBlank
         String status
 ) {

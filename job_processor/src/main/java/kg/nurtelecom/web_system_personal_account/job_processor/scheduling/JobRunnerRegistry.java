@@ -1,5 +1,7 @@
-package kg.nurtelecom.web_system_personal_account.common.scheduling;
+package kg.nurtelecom.web_system_personal_account.job_processor.scheduling;
 
+import jakarta.annotation.PostConstruct;
+import kg.nurtelecom.web_system_personal_account.common.scheduling.ScheduledJob;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.env.Environment;
@@ -7,7 +9,6 @@ import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Component;
 
-import jakarta.annotation.PostConstruct;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -53,14 +54,12 @@ public class JobRunnerRegistry {
         if (enabledValue == null) {
             return false;
         }
-        boolean enabled = enabledValue.equalsIgnoreCase("true");
-        return enabled;
+        return enabledValue.equalsIgnoreCase("true");
     }
 
     private String getCron(ScheduledJob job) {
         String cronEnvKey = job.getJobNamePrefix() + "_CRON";
-        String cronExpression = springEnvironment.getProperty(cronEnvKey);
-        return cronExpression;
+        return springEnvironment.getProperty(cronEnvKey);
     }
 
     private String getCronIfEnabled(ScheduledJob job) {

@@ -1,11 +1,11 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
-import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserTelegramEntity;
 import kg.nurtelecom.web_system_personal_account.auth.enums.*;
+import kg.nurtelecom.web_system_personal_account.auth.payload.ClientInfo;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
-import kg.nurtelecom.web_system_personal_account.auth.payload.response.OtpValidationResult;
 import kg.nurtelecom.web_system_personal_account.auth.telegram.TelegramLinkService;
+import kg.nurtelecom.web_system_personal_account.auth.util.AuthUserDataNormalizer;
 import kg.nurtelecom.web_system_personal_account.common.exception.auth.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -13,8 +13,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 import java.util.Map;
-
-import static kg.nurtelecom.web_system_personal_account.auth.service.PhoneNormalizer.normalizeBan;
 
 @Slf4j
 @Service
@@ -44,31 +42,29 @@ public class AuthFlowService {
             return selectMethod();
         }
 
-        return startEmailAuth(AuthChannel.EMAIL);
+        return needEmail(AuthChannel.EMAIL);
     }
 
-    public AuthResult sendOtpToEmail(String phone, String email) {
+    public AuthResult requestEmailOtp(String phone, String email) {
         String normalizedPhone = requireNormalizedPhone(phone);
+        String normalizedEmail;
 
         validateEmailRequired(email);
-        email = normalizeEmail(email);
+        normalizedEmail = normalizeEmail(email);
 
-        ensureEmailNotTaken(normalizedPhone, email);
+        ensureEmailNotTaken(normalizedPhone, normalizedEmail);
 
-        otpService.issueOtp(normalizedPhone, email, AuthChannel.EMAIL);
+        otpService.issueOtp(normalizedPhone, normalizedEmail, AuthChannel.EMAIL);
 
         return otpSent(AuthChannel.EMAIL);
     }
 
-    public AuthResult sendOtpToTelegram(String phone) {
+    public AuthResult requestTelegramOtp(String phone) {
         String normalizedPhone = requireNormalizedPhone(phone);
 
         AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
-        AuthUserTelegramEntity telegramEntity = telegramService.getActiveByUserId(userEntity.getId());
-
-        if (telegramEntity == null) {
-            throw new TelegramNotLinkedException();
-        }
+        telegramService.findActiveByUserId(userEntity.getId())
+                .orElseThrow(TelegramNotLinkedException::new);
 
         otpService.issueOtp(normalizedPhone, normalizedPhone, AuthChannel.TELEGRAM);
 
@@ -80,31 +76,31 @@ public class AuthFlowService {
             AuthChannel channel,
             String otp,
             String email,
-            String ip,
-            String userAgent
+            ClientInfo clientInfo
     ) {
         String normalizedPhone = requireNormalizedPhone(phone);
 
         AuthMethod method = resolveMethod(channel);
 
-        OtpValidationResult validation = otpService.validateOtp(normalizedPhone, channel, otp);
         AuthUserEntity userEntity = userService
                 .findUserByPhone(normalizedPhone)
                 .orElse(null);
 
-        if (!validation.isSuccess()) {
-            audit(
+        try {
+            otpService.validateOtp(normalizedPhone, channel, otp);
+        } catch (RuntimeException ex) {
+
+            logSecurityEvent(
                     userEntity,
                     AuthEventType.OTP_FAILED,
                     method,
                     false,
-                    validation.getReason(),
-                    ip,
-                    userAgent,
+                    resolveReason(ex),
+                    clientInfo,
                     Map.of("channel", channel.name())
             );
 
-            throw new InvalidOtpException();
+            throw ex;
         }
 
         userEntity = resolveOrCreateUser(userEntity, channel, normalizedPhone, email);
@@ -114,14 +110,13 @@ public class AuthFlowService {
                 userEntity.getPhone()
         );
 
-        audit(
+        logSecurityEvent(
                 userEntity,
                 AuthEventType.LOGIN_SUCCESS,
                 method,
                 true,
                 null,
-                ip,
-                userAgent,
+                clientInfo,
                 Map.of(
                         "session_id", sessionId,
                         "channel", channel.name()
@@ -131,7 +126,7 @@ public class AuthFlowService {
         return buildSuccess(userEntity, sessionId);
     }
 
-    public AuthResult setupPassword(String phone, String password) {
+    public AuthResult initializePassword(String phone, String password) {
         String normalizedPhone = requireNormalizedPhone(phone);
 
         AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
@@ -142,61 +137,58 @@ public class AuthFlowService {
 
         userService.setUserPassword(userEntity, password);
 
-        return success();
+        return buildSuccessResult();
     }
 
-    public AuthResult changePassword(String phone, String currentPassword, String newPassword, String ip, String userAgent) {
+    public AuthResult changePassword(String phone, String currentPassword, String newPassword, ClientInfo clientInfo) {
         String normalizedPhone = requireNormalizedPhone(phone);
 
         AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
 
-        boolean isChanged = userService.changeUserPassword(userEntity, currentPassword, newPassword);
+        boolean isChanged = userService.updateUserPassword(userEntity, currentPassword, newPassword);
 
         if (!isChanged) {
-            audit(
+            logSecurityEvent(
                     userEntity,
                     AuthEventType.PASSWORD_INVALID,
                     AuthMethod.PASSWORD,
                     false,
                     AuthReason.INVALID_PASSWORD,
-                    ip,
-                    userAgent,
+                    clientInfo,
                     null
             );
 
             throw new InvalidPasswordException();
         }
 
-        audit(
+        logSecurityEvent(
                 userEntity,
                 AuthEventType.PASSWORD_CHANGED,
                 AuthMethod.PASSWORD,
                 true,
                 null,
-                ip,
-                userAgent,
+                clientInfo,
                 null
         );
 
-        return success();
+        return buildSuccessResult();
     }
 
-    public AuthResult authenticateByPassword(String phone, String password, String ip, String userAgent) {
+    public AuthResult authenticateByPassword(String phone, String password, ClientInfo clientInfo) {
         String normalizedPhone = requireNormalizedPhone(phone);
 
         AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
 
-        boolean isValid = userService.verifyUserPassword(userEntity, password);
+        boolean isValid = userService.isUserPasswordValid(userEntity, password);
 
         if (!isValid) {
-            audit(
+            logSecurityEvent(
                     userEntity,
                     AuthEventType.PASSWORD_INVALID,
                     AuthMethod.PASSWORD,
                     false,
                     AuthReason.INVALID_PASSWORD,
-                    ip,
-                    userAgent,
+                    clientInfo,
                     null
             );
 
@@ -205,14 +197,13 @@ public class AuthFlowService {
 
         String sessionId = sessionService.createSession(userEntity.getId(), userEntity.getPhone());
 
-        audit(
+        logSecurityEvent(
                 userEntity,
                 AuthEventType.LOGIN_SUCCESS,
                 AuthMethod.PASSWORD,
                 true,
                 null,
-                ip,
-                userAgent,
+                clientInfo,
                 Map.of("session_id", sessionId)
         );
 
@@ -220,7 +211,7 @@ public class AuthFlowService {
     }
 
     private String requireNormalizedPhone(String phone) {
-        String normalized = PhoneNormalizer.normalize(phone);
+        String normalized = AuthUserDataNormalizer.normalize(phone);
 
         if (normalized == null) {
             throw new InvalidPhoneException();
@@ -237,21 +228,20 @@ public class AuthFlowService {
     }
 
     private boolean hasTelegram(AuthUserEntity user) {
-        return telegramService.getActiveByUserId(user.getId()) != null;
+        return telegramService.findActiveByUserId(user.getId()).isPresent();
     }
 
     private boolean hasPassword(AuthUserEntity user) {
         return user.getPasswordHash() != null;
     }
 
-    private void audit(
+    private void logSecurityEvent(
             AuthUserEntity user,
             AuthEventType eventType,
             AuthMethod method,
             boolean success,
             AuthReason reason,
-            String ip,
-            String userAgent,
+            ClientInfo clientInfo,
             Map<String, Object> meta
     ) {
         try {
@@ -261,12 +251,14 @@ public class AuthFlowService {
                     method,
                     success,
                     reason != null ? reason.name() : null,
-                    ip,
-                    userAgent,
+                    clientInfo,
                     meta == null ? Collections.emptyMap() : meta
             );
         } catch (Exception e) {
-            log.error("Audit failed", e);
+            log.error(
+                    "Audit logging failed: userId={}, eventType={}, method={}, success={}",
+                    user != null ? user.getId() : null,
+                    eventType, method, success, e);
         }
     }
 
@@ -280,13 +272,28 @@ public class AuthFlowService {
             return user;
         }
 
+        String normalizedEmail = email;
+
         if (channel == AuthChannel.EMAIL) {
             validateEmailRequired(email);
-            email = normalizeEmail(email);
+            normalizedEmail = normalizeEmail(email);
         }
-        String ban = normalizeBan(phone);
+        String ban = AuthUserDataNormalizer.normalizeBan(phone);
 
-        return userService.createUser(phone, email, ban);
+        return userService.createUser(phone, normalizedEmail, ban);
+    }
+
+    private AuthReason resolveReason(Exception ex) {
+        if (ex instanceof OtpExpiredException) {
+            return AuthReason.OTP_EXPIRED;
+        }
+        if (ex instanceof OtpBlockedException) {
+            return AuthReason.TOO_MANY_ATTEMPTS;
+        }
+        if (ex instanceof InvalidOtpException) {
+            return AuthReason.INVALID_OTP;
+        }
+        return null;
     }
 
     private void validateEmailRequired(String email) {
@@ -313,7 +320,7 @@ public class AuthFlowService {
                 .build();
     }
 
-    private AuthResult startEmailAuth(AuthChannel channel) {
+    private AuthResult needEmail(AuthChannel channel) {
         return AuthResult.builder()
                 .status(AuthStatus.NEED_EMAIL)
                 .channel(channel)
@@ -333,7 +340,7 @@ public class AuthFlowService {
                 .build();
     }
 
-    private AuthResult success() {
+    private AuthResult buildSuccessResult() {
         return AuthResult.builder()
                 .status(AuthStatus.SUCCESS)
                 .build();

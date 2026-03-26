@@ -22,14 +22,10 @@ public final class BillingIntegrationException extends RuntimeException {
         this.billingOperationName = billingOperationName;
         this.errorCode = errorCode;
         this.personalAccountHttpStatus = personalAccountHttpStatus;
-        this.logFullStackTrace = resolveLogFullStackTrace(errorCode);
+        this.logFullStackTrace = false;
     }
 
     public boolean isPermanentOutboxFailure() {
         return errorCode.isPermanentOutboxFailure();
-    }
-
-    private static boolean resolveLogFullStackTrace(BillingIntegrationErrorCode integrationErrorCode) {
-        return integrationErrorCode != BillingIntegrationErrorCode.BILLING_HTTP_4XX;
     }
 }

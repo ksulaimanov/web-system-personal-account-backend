@@ -1,12 +1,14 @@
 package kg.nurtelecom.web_system_personal_account.billing.integration;
 
-import java.util.Objects;
-import java.util.Optional;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+
+import java.util.List;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
 
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingBusinessException;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingIntegrationException;
+import lombok.NonNull;
 import lombok.experimental.UtilityClass;
 
 @UtilityClass
@@ -14,36 +16,30 @@ public final class BillingFailureUnwrapper {
 
     private static final int MAX_DELEGATING_UNWRAP_DEPTH = 12;
 
-    public static Exception unwrapExecutorStyleWrappers(Exception initialFailure) {
-        Objects.requireNonNull(initialFailure, "initialFailure");
-        Exception currentFailure = initialFailure;
-        for (int depth = 0; depth < MAX_DELEGATING_UNWRAP_DEPTH && currentFailure != null; depth++) {
-            if (isBillingDomainException(currentFailure)) {
-                return currentFailure;
-            }
-            Optional<Exception> nextFailure = tryUnwrapSingleExecutorStyleLayer(currentFailure);
-            if (nextFailure.isEmpty()) {
+    public static Exception unwrapExecutorStyleWrappers(@NonNull Exception initialFailure) {
+        List<Throwable> throwableList = ExceptionUtils.getThrowableList(initialFailure);
+
+        Exception lastException = initialFailure;
+        int limit = Math.min(MAX_DELEGATING_UNWRAP_DEPTH, throwableList.size());
+        for (int depth = 0; depth < limit; depth++) {
+            Throwable throwable = throwableList.get(depth);
+            if (!(throwable instanceof Exception exception)) {
                 break;
             }
-            currentFailure = nextFailure.get();
+
+            lastException = exception;
+            if (isBillingDomainException(exception)) {
+                return exception;
+            }
+            if (!isExecutorStyleWrapper(exception)) {
+                break;
+            }
         }
-        return currentFailure;
+        return lastException;
     }
 
     private static boolean isBillingDomainException(Exception failure) {
         return failure instanceof BillingIntegrationException || failure instanceof BillingBusinessException;
-    }
-
-    private static Optional<Exception> tryUnwrapSingleExecutorStyleLayer(Exception failure) {
-        Objects.requireNonNull(failure, "failure");
-        if (!isExecutorStyleWrapper(failure)) {
-            return Optional.empty();
-        }
-        Throwable cause = failure.getCause();
-        if (cause instanceof Exception causeException) {
-            return Optional.of(causeException);
-        }
-        return Optional.empty();
     }
 
     private static boolean isExecutorStyleWrapper(Exception failure) {

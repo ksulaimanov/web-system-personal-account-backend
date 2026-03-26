@@ -1,17 +1,21 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
+import jakarta.transaction.Transactional;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
+import kg.nurtelecom.web_system_personal_account.auth.util.AuthUserDataNormalizer;
 import kg.nurtelecom.web_system_personal_account.common.exception.auth.UserNotFoundException;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BanNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.Optional;
 import java.util.UUID;
 
-import static kg.nurtelecom.web_system_personal_account.auth.service.PhoneNormalizer.normalizeBan;
-
+@Validated
 @Service
 @RequiredArgsConstructor
 public class AuthUserService {
@@ -28,7 +32,7 @@ public class AuthUserService {
                 .orElseThrow(() -> new UserNotFoundException(phone));
     }
 
-    public String getBanByUserId(UUID userId) {
+    public String getBanByUserId(@NotNull UUID userId) {
         return repository.findById(userId)
                 .map(AuthUserEntity::getBillingAccountId)
                 .filter(ban -> ban != null && !ban.isBlank())
@@ -39,10 +43,11 @@ public class AuthUserService {
         return repository.findByEmail(email);
     }
 
-    public AuthUserEntity createUser(String phone, String email, String ban) {
+    @Transactional
+    public AuthUserEntity createUser(@NotNull String phone, @NotNull String email, @NotNull String ban) {
         AuthUserEntity authUserEntity = new AuthUserEntity();
         authUserEntity.setPhone(phone);
-        authUserEntity.setEmail(email.trim().toLowerCase());
+        authUserEntity.setEmail(AuthUserDataNormalizer.normalizeEmail(email));
         authUserEntity.setEmailVerified(true);
         authUserEntity.setBillingAccountId(ban);
 
@@ -50,14 +55,16 @@ public class AuthUserService {
         return authUserEntity;
     }
 
-    public void setUserPassword(AuthUserEntity userEntity, String password) {
+    @Transactional
+    public void setUserPassword(@NotNull AuthUserEntity userEntity, String password) {
         String userPasswordHash = passwordService.generatePasswordHash(password);
         userEntity.setPasswordHash(userPasswordHash);
 
         repository.save(userEntity);
     }
 
-    public boolean changeUserPassword(AuthUserEntity userEntity, String oldPassword, String newPassword) {
+    @Transactional
+    public boolean updateUserPassword(@NotNull AuthUserEntity userEntity, String oldPassword, @NotBlank String newPassword) {
         String currentPasswordHash = userEntity.getPasswordHash();
 
         if (currentPasswordHash == null) {
@@ -79,7 +86,7 @@ public class AuthUserService {
         return true;
     }
 
-    public boolean verifyUserPassword(AuthUserEntity userEntity, String password) {
+    public boolean isUserPasswordValid(@NotNull AuthUserEntity userEntity, String password) {
         if (userEntity.getPasswordHash() == null) {
             return false;
         }

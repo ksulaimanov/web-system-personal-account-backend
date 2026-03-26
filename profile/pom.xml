@@ -35,6 +35,10 @@
         </dependency>
         <dependency>
             <groupId>kg.nurtelecom</groupId>
+            <artifactId>web-system-personal-account-services</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>kg.nurtelecom</groupId>
             <artifactId>web-system-personal-account-job-processor</artifactId>
         </dependency>
 

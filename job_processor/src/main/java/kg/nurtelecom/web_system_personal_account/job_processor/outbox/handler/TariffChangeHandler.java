@@ -32,7 +32,7 @@ public class TariffChangeHandler implements OutboxEventHandler {
     public void handleOutboxEvent(OutboxEvent event) throws Exception {
         TariffChangeRequestedPayload payload = parsePayload(event);
         String ban = payload.getBan();
-        String pricePlanId  = payload.getTariffPlanId();
+        String pricePlanId = payload.getTariffPlanId();
 
         log.info("Processing tariff change, eventId={}, pricePlanId={}", event.getEventId(), pricePlanId);
 

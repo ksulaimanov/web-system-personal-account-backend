@@ -1,8 +1,8 @@
 package kg.nurtelecom.web_system_personal_account.job_processor.adapter;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import kg.nurtelecom.web_system_personal_account.common.port.TariffChangeInfo;
-import kg.nurtelecom.web_system_personal_account.common.port.TariffChangePort;
+import kg.nurtelecom.web_system_personal_account.common.tariff_change.TariffChangeInfo;
+import kg.nurtelecom.web_system_personal_account.common.tariff_change.TariffChangePort;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEvent;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxStatus;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.handler.TariffChangeRequestedPayload;

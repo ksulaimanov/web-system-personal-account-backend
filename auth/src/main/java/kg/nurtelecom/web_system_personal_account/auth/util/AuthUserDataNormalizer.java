@@ -4,7 +4,7 @@ package kg.nurtelecom.web_system_personal_account.auth.util;
 import lombok.experimental.UtilityClass;
 
 @UtilityClass
-public class PhoneNormalizer {
+public class AuthUserDataNormalizer {
 
     public String normalize(String raw) {
 

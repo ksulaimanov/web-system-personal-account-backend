@@ -1,6 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.auth.telegram;
 
-import kg.nurtelecom.web_system_personal_account.auth.util.PhoneNormalizer;
+import kg.nurtelecom.web_system_personal_account.auth.util.AuthUserDataNormalizer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -81,7 +81,7 @@ public class TelegramOtpBot implements LongPollingSingleThreadUpdateConsumer {
 
     public void sendLinkSuccessMessage(Message message, long chatId) {
         String phoneNumber = message.getContact().getPhoneNumber();
-        String normalizedPhoneNumber = PhoneNormalizer.normalize(phoneNumber);
+        String normalizedPhoneNumber = AuthUserDataNormalizer.normalize(phoneNumber);
         telegramLinkService.linkTelegramToUser(normalizedPhoneNumber, chatId);
 
         SendMessage reply = SendMessage.builder()

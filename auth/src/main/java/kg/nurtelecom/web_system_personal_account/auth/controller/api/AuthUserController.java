@@ -104,7 +104,7 @@ public class AuthUserController {
     public ResponseEntity<AuthResult> setupPassword(
             @RequestBody @Valid PasswordRequest request
     ) {
-        AuthResult result = authFlowService.setupPassword(request.phone(), request.password());
+        AuthResult result = authFlowService.initializePassword(request.phone(), request.password());
 
         return ResponseEntity.ok(result);
     }

@@ -64,7 +64,7 @@ public class AuthUserService {
     }
 
     @Transactional
-    public boolean changeUserPassword(@NotNull AuthUserEntity userEntity, String oldPassword, @NotBlank String newPassword) {
+    public boolean updateUserPassword(@NotNull AuthUserEntity userEntity, String oldPassword, @NotBlank String newPassword) {
         String currentPasswordHash = userEntity.getPasswordHash();
 
         if (currentPasswordHash == null) {
@@ -86,7 +86,7 @@ public class AuthUserService {
         return true;
     }
 
-    public boolean verifyUserPassword(@NotNull AuthUserEntity userEntity, String password) {
+    public boolean isUserPasswordValid(@NotNull AuthUserEntity userEntity, String password) {
         if (userEntity.getPasswordHash() == null) {
             return false;
         }

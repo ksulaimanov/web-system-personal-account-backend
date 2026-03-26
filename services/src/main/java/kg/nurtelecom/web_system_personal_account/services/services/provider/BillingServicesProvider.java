@@ -68,7 +68,7 @@ public class BillingServicesProvider implements ServicesProvider {
     }
 
     @Override
-    public List<ServiceEnabledDto> getActiveServices(UUID userId, int limit) {
+    public List<ServiceEnabledDto> getEnabledServices(UUID userId, int limit) {
         String ban = resolveBan(userId);
 
         List<BillingServiceEnabledResponse> services = billingHttpClient.getEnabledServices(ban);

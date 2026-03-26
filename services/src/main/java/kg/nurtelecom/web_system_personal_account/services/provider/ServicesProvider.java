@@ -12,7 +12,7 @@ public interface ServicesProvider {
 
     List<ServiceCategoryDto> getCategoryServices(UUID userId);
     List<ServiceAvailableDto> getAvailableServices(UUID userId);
-    List<ServiceEnabledDto> getActiveServices(UUID userId, int limit);
+    List<ServiceEnabledDto> getEnabledServices(UUID userId, int limit);
     ServiceOperationDto enableService(UUID userId, Long serviceId);
     ServiceOperationDto disableService(UUID userId, Long serviceId);
 }

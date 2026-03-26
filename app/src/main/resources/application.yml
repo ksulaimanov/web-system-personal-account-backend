@@ -56,6 +56,16 @@ billing:
 
 otp:
   ttl: ${OTP_TTL_SECONDS}
+  block:
+    rules:
+      - attempts: 5
+        duration: "120s"
+      - attempts: 10
+        duration: "5m"
+      - attempts: 15
+        duration: "10m"
+      - attempts: 20
+        duration: "1d"
 
 session:
   ttl: ${SESSION_TTL_SECONDS}

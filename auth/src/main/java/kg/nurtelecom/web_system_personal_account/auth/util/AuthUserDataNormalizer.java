@@ -35,6 +35,14 @@ public class AuthUserDataNormalizer {
         return digits;
     }
 
+    public String normalizeEmail(String email) {
+        if (email == null || email.isBlank()) {
+            return null;
+        }
+
+        return email.trim().toLowerCase();
+    }
+
     public String normalizeBan(String raw) {
         String normalized = normalize(raw);
 

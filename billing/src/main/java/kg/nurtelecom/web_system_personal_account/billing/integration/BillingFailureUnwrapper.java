@@ -2,13 +2,13 @@ package kg.nurtelecom.web_system_personal_account.billing.integration;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
-import java.util.Objects;
 import java.util.List;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
 
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingBusinessException;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingIntegrationException;
+import lombok.NonNull;
 import lombok.experimental.UtilityClass;
 
 @UtilityClass
@@ -16,8 +16,7 @@ public final class BillingFailureUnwrapper {
 
     private static final int MAX_DELEGATING_UNWRAP_DEPTH = 12;
 
-    public static Exception unwrapExecutorStyleWrappers(Exception initialFailure) {
-        Objects.requireNonNull(initialFailure, "initialFailure");
+    public static Exception unwrapExecutorStyleWrappers(@NonNull Exception initialFailure) {
         List<Throwable> throwableList = ExceptionUtils.getThrowableList(initialFailure);
 
         Exception lastException = initialFailure;

@@ -35,6 +35,8 @@ public class AuthFlowService {
         }
 
         if (hasTelegram(userEntity)) {
+            otpService.issueOtp(normalizedPhone, normalizedPhone, AuthChannel.TELEGRAM);
+
             return otpSent(AuthChannel.TELEGRAM);
         }
 

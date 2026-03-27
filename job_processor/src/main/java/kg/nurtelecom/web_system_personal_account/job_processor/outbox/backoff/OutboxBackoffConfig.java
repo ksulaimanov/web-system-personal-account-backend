@@ -1,5 +1,8 @@
 package kg.nurtelecom.web_system_personal_account.job_processor.outbox.backoff;
 
+import lombok.Getter;
+
+@Getter
 public class OutboxBackoffConfig {
 
     private final BackoffMode mode;
@@ -12,15 +15,4 @@ public class OutboxBackoffConfig {
         this.maxSeconds = properties.getMaxSeconds();
     }
 
-    public BackoffMode getMode() {
-        return mode;
-    }
-
-    public int getBaseSeconds() {
-        return baseSeconds;
-    }
-
-    public int getMaxSeconds() {
-        return maxSeconds;
-    }
 }

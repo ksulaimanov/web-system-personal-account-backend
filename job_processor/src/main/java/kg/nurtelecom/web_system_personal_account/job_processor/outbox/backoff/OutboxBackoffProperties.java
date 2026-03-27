@@ -7,10 +7,10 @@ import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
-@ConfigurationProperties(prefix = "outbox.backoff")
-@Validated
 @Getter
 @Setter
+@Validated
+@ConfigurationProperties(prefix = "outbox.backoff")
 public class OutboxBackoffProperties {
 
     @NotNull
@@ -22,3 +22,5 @@ public class OutboxBackoffProperties {
     @Min(1)
     private int maxSeconds;
 }
+
+

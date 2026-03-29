@@ -20,6 +20,7 @@ import org.springframework.web.client.RestClientException;
 public class JiraHttpClient implements JiraAdapter {
 
     private static final String ISSUE_PATH = "/rest/api/3/issue";
+    private static final String GET_FIELDS = "status,comment";
 
     private final RestClient jiraRestClient;
 
@@ -57,6 +58,47 @@ public class JiraHttpClient implements JiraAdapter {
         } catch (RestClientException ex) {
             log.error("Jira временно недоступна при создании задачи: summary={}, error={}",
                     body.getFields().getSummary(), ex.getMessage());
+            throw new JiraHttpClientException("Jira временно недоступна", ex, false);
+        }
+    }
+
+    @Override
+    public JiraIssueGetResponse getIssue(String issueKey) {
+        try {
+            JiraIssueGetResponse response = jiraRestClient.get()
+                    .uri(u -> u.path(ISSUE_PATH + "/{key}")
+                            .queryParam("fields", GET_FIELDS)
+                            .build(issueKey))
+                    .retrieve()
+                    .onStatus(HttpStatusCode::is4xxClientError, (req, res) -> {
+                        throw new HttpClientErrorException(
+                                res.getStatusCode(),
+                                "Jira: задача не найдена или нет доступа: " + issueKey
+                        );
+                    })
+                    .body(JiraIssueGetResponse.class);
+
+            if (response == null) {
+                throw new JiraHttpClientException(
+                        "Jira вернул null для задачи: " + issueKey, true
+                );
+            }
+
+            log.debug("Получена задача из Jira: key={}, status={}",
+                    issueKey, response.statusName());
+            return response;
+
+        } catch (JiraHttpClientException ex) {
+            throw ex;
+        } catch (HttpClientErrorException ex) {
+            log.error("Jira 4xx при получении задачи {}: status={}, body={}",
+                    issueKey, ex.getStatusCode(), ex.getResponseBodyAsString());
+            throw new JiraHttpClientException(
+                    "Jira 4xx error: " + ex.getStatusCode(), ex, true
+            );
+        } catch (RestClientException ex) {
+            log.error("Jira временно недоступна при получении задачи {}: {}",
+                    issueKey, ex.getMessage());
             throw new JiraHttpClientException("Jira временно недоступна", ex, false);
         }
     }

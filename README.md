@@ -107,6 +107,12 @@ SMTP_WRITE_TIMEOUT_MS=5000
 BILLING_URL=http://localhost:48080 (Local run)
 BILLING_API_KEY=
 
+# ── Jira ─────────────────────────────────────────────────
+JIRA_BASE_URL=https://wspajira.atlassian.net
+JIRA_EMAIL=
+JIRA_API_TOKEN=
+JIRA_PROJECT_KEY=
+
 # Outbox service
 OUTBOX_JOB_ENABLED=true
 OUTBOX_CRON="0/10 * * * * *"
@@ -134,6 +140,12 @@ BILLING_API_KEY=9c53c9b3-6c05-45fc-89f8-28aee9c339da
 > ```env
 > BILLING_URL=http://host.docker.internal:48080
 > ```
+
+### Jira
+
+The backend creates Jira issues via the **Cloud REST API v3**.
+
+Set `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN`, and `JIRA_PROJECT_KEY` in your `.env`.
 
 ---
 

@@ -1,9 +1,8 @@
 package kg.nurtelecom.web_system_personal_account.billing.util;
 
-import lombok.experimental.UtilityClass;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import lombok.experimental.UtilityClass;
 
 @UtilityClass
 public class BillingMoneyUtils {

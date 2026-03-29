@@ -40,7 +40,9 @@ public class BillingTariffProvider implements TariffProvider {
         String ban = authUserService.getBanByUserId(userId);
         List<BillingTariffPlanResponse> plans = billingHttpClient.getAvailableTariffPlans(ban);
 
-        if (plans == null) return List.of();
+        if (plans == null) {
+            return List.of();
+        }
 
         return plans.stream()
                 .map(plan -> new TariffPlanResponse(

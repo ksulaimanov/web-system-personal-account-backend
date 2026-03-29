@@ -8,10 +8,14 @@ public final class OutboxErrorClassifier {
     }
 
     public static boolean isPermanent(Throwable throwable) {
-        if (throwable == null) return false;
+        if (throwable == null) {
+            return false;
+        }
 
-        if (throwable instanceof PermanentOutboxFailure) return true;
-
+        if (throwable instanceof PermanentOutboxFailure) {
+            return true;
+        }
+        
         if (throwable instanceof Exception ex) {
             return BillingOutboxFailureRules.isPermanentOutboxFailure(ex);
         }

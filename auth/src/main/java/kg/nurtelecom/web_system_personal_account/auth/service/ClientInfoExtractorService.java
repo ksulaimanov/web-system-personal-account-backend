@@ -27,8 +27,6 @@ public class ClientInfoExtractorService {
     }
 
     private String extractUserAgent(String userAgent) {
-        return (userAgent == null || userAgent.isBlank())
-                ? "unknown"
-                : userAgent;
+        return (userAgent == null || userAgent.isBlank()) ? "unknown" : userAgent;
     }
 }

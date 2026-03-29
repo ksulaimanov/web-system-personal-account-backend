@@ -7,8 +7,6 @@ import kg.nurtelecom.web_system_personal_account.auth.config.OtpBlockProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-
-
 @Service
 @RequiredArgsConstructor
 public class OtpBlockPolicy {

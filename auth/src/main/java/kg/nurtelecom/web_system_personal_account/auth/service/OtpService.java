@@ -1,5 +1,8 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
+import java.security.SecureRandom;
+import java.time.Duration;
+import java.time.Instant;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
 import kg.nurtelecom.web_system_personal_account.auth.notification.NotificationDispatcher;
 import kg.nurtelecom.web_system_personal_account.auth.storage.OtpStorage;
@@ -9,10 +12,6 @@ import kg.nurtelecom.web_system_personal_account.common.exception.auth.OtpBlocke
 import kg.nurtelecom.web_system_personal_account.common.exception.auth.OtpExpiredException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.security.SecureRandom;
-import java.time.Duration;
-import java.time.Instant;
 
 @Service
 @RequiredArgsConstructor

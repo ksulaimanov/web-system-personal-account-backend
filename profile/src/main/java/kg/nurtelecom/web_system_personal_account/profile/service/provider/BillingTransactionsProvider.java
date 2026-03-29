@@ -84,8 +84,8 @@ public class BillingTransactionsProvider implements TransactionsProvider {
         BigDecimal amount = toMajor(Math.abs(transactionResponse.amount()));
 
         String description = (
-                transactionResponse.description() != null && !transactionResponse.description().isBlank())
-                ? transactionResponse.description() : transactionResponse.title();
+                transactionResponse.description() != null && !transactionResponse.description().isBlank()) ? 
+                transactionResponse.description() : transactionResponse.title();
 
         String status = transactionResponse.type() != null ? transactionResponse.type().toUpperCase() : "UNKNOWN";
 

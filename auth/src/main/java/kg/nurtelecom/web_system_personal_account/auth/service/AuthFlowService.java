@@ -1,5 +1,7 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
+import java.util.Collections;
+import java.util.Map;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.enums.*;
 import kg.nurtelecom.web_system_personal_account.auth.payload.ClientInfo;
@@ -11,8 +13,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
-import java.util.Map;
 
 @Slf4j
 @Service
@@ -48,12 +48,12 @@ public class AuthFlowService {
     }
 
     public AuthResult requestEmailOtp(String phone, String email) {
-        String normalizedPhone = requireNormalizedPhone(phone);
-        String normalizedEmail;
-
+        
         validateEmailRequired(email);
-        normalizedEmail = normalizeEmail(email);
 
+        String normalizedEmail = normalizeEmail(email);
+        String normalizedPhone = requireNormalizedPhone(phone);
+        
         ensureEmailNotTaken(normalizedPhone, normalizedEmail);
 
         otpService.issueOtp(normalizedPhone, normalizedEmail, AuthChannel.EMAIL);

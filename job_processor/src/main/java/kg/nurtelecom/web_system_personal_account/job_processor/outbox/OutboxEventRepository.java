@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -67,4 +68,7 @@ public interface OutboxEventRepository extends JpaRepository<OutboxEvent, UUID> 
         """, nativeQuery = true)
     void markFailed(@Param("eventId") UUID eventId,
                     @Param("lastError") String lastError);
+
+    Optional<OutboxEvent> findTopByAggregateIdAndAggregateTypeOrderByCreatedAtDesc(
+            UUID aggregateId, String aggregateType);
 }

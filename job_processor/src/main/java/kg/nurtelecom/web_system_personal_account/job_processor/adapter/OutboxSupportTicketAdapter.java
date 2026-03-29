@@ -7,6 +7,7 @@ import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEven
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxStatus;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.handler.OutboxEventType;
 import kg.nurtelecom.web_system_personal_account.support.port.SupportOutboxPort;
+import kg.nurtelecom.web_system_personal_account.support.port.SupportOutboxQueryPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -16,7 +17,7 @@ import java.util.UUID;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class OutboxSupportTicketAdapter implements SupportOutboxPort {
+public class OutboxSupportTicketAdapter implements SupportOutboxPort, SupportOutboxQueryPort {
 
     private static final String AGGREGATE_TYPE = "support_ticket";
 
@@ -37,5 +38,13 @@ public class OutboxSupportTicketAdapter implements SupportOutboxPort {
         outboxEventRepository.save(event);
 
         log.debug("Outbox-событие ticket.create_in_jira запланировано для ticketId={}", ticketId);
+    }
+
+    @Override
+    public String resolveSyncStatus(UUID ticketId) {
+        return outboxEventRepository
+                .findTopByAggregateIdAndAggregateTypeOrderByCreatedAtDesc(ticketId, AGGREGATE_TYPE)
+                .map(event -> event.getStatus().name())
+                .orElse(null);
     }
 }

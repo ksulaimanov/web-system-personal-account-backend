@@ -9,6 +9,9 @@ import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.OffsetDateTime;
+import java.util.UUID;
+
 @Getter
 @Setter
 @Entity
@@ -30,6 +33,12 @@ public class SupportTicket {
 
     @Column(name = "category", nullable = false, length = 64)
     private String category;
+
+    @Column(name = "priority", length = 16)
+    private String priority;
+
+    @Column(name = "finance_subtype", length = 32)
+    private String financeSubtype;
 
     @Column(name = "status", nullable = false, length = 32)
     private String status;

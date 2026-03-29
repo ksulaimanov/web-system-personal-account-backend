@@ -42,6 +42,10 @@
         </dependency>
         <dependency>
             <groupId>kg.nurtelecom</groupId>
+            <artifactId>web-system-personal-account-jira</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>kg.nurtelecom</groupId>
             <artifactId>web-system-personal-account-settings</artifactId>
         </dependency>
         <dependency>

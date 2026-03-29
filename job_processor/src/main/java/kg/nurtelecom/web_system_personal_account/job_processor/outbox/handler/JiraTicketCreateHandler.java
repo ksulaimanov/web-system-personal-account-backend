@@ -1,14 +1,19 @@
 package kg.nurtelecom.web_system_personal_account.job_processor.outbox.handler;
 
-import kg.nurtelecom.web_system_personal_account.job_processor.outbox.*;
+import java.util.UUID;
+import kg.nurtelecom.web_system_personal_account.job_processor.outbox.JiraAdapter;
+import kg.nurtelecom.web_system_personal_account.job_processor.outbox.JiraAdapterException;
+import kg.nurtelecom.web_system_personal_account.job_processor.outbox.JiraCreateIssueRequest;
+import kg.nurtelecom.web_system_personal_account.job_processor.outbox.JiraCreateIssueResponse;
+import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEvent;
+import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEventHandler;
+import kg.nurtelecom.web_system_personal_account.job_processor.outbox.PermanentOutboxException;
 import kg.nurtelecom.web_system_personal_account.support.entity.SupportTicket;
 import kg.nurtelecom.web_system_personal_account.support.repository.SupportTicketRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.UUID;
 
 @Component
 @Slf4j

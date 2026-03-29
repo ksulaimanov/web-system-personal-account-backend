@@ -1,16 +1,22 @@
 package kg.nurtelecom.web_system_personal_account.support.controller.api;
 
 import jakarta.validation.Valid;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.support.payload.request.SupportTicketCreateRequest;
+import kg.nurtelecom.web_system_personal_account.support.payload.response.SupportTicketListItemResponse;
 import kg.nurtelecom.web_system_personal_account.support.payload.response.SupportTicketStatusResponse;
 import kg.nurtelecom.web_system_personal_account.support.service.SupportTicketService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
-import java.util.UUID;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/support/tickets")
@@ -18,6 +24,14 @@ import java.util.UUID;
 public class SupportTicketController {
 
     private final SupportTicketService service;
+
+    @GetMapping
+    public ResponseEntity<List<SupportTicketListItemResponse>> getTickets() {
+        UUID userId = resolveUserId();
+        List<SupportTicketListItemResponse> userTickets = service.getUserTickets(userId);
+
+        return ResponseEntity.ok(userTickets);
+    }
 
     @PostMapping
     public ResponseEntity<Map<String, UUID>> createTicket(@Valid @RequestBody SupportTicketCreateRequest request) {

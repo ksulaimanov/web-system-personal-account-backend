@@ -1,5 +1,7 @@
 package kg.nurtelecom.web_system_personal_account.support.adapter;
 
+import java.util.List;
+import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.jira.adapter.JiraAdapter;
 import kg.nurtelecom.web_system_personal_account.jira.client.JiraClientProperties;
 import kg.nurtelecom.web_system_personal_account.jira.payload.request.JiraIssueBody;
@@ -12,8 +14,6 @@ import kg.nurtelecom.web_system_personal_account.support.payload.response.Suppor
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor

@@ -21,9 +21,7 @@
         <module>support</module>
         <module>billing</module>
         <module>settings</module>
-
         <module>job_processor</module>
-
         <module>app</module>
     </modules>
 
@@ -148,5 +146,4 @@
             </plugin>
         </plugins>
     </build>
-
 </project>

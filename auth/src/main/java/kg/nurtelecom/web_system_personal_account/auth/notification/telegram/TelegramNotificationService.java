@@ -1,5 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.auth.notification.telegram;
 
+import java.util.Optional;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserTelegramEntity;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
@@ -14,8 +15,6 @@ import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
-
-import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor

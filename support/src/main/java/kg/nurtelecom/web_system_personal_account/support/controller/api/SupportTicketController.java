@@ -2,7 +2,7 @@ package kg.nurtelecom.web_system_personal_account.support.controller.api;
 
 import jakarta.validation.Valid;
 import kg.nurtelecom.web_system_personal_account.support.payload.request.SupportTicketCreateRequest;
-import kg.nurtelecom.web_system_personal_account.support.payload.response.SupportTicketStatusResponse;
+import kg.nurtelecom.web_system_personal_account.support.payload.response.SupportTicketDetailResponse;
 import kg.nurtelecom.web_system_personal_account.support.service.SupportTicketService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -28,10 +28,10 @@ public class SupportTicketController {
     }
 
     @GetMapping("/{ticketId}")
-    public ResponseEntity<SupportTicketStatusResponse> getTicketStatus(@PathVariable UUID ticketId) {
+    public ResponseEntity<SupportTicketDetailResponse> getTicketDetail(@PathVariable UUID ticketId) {
         UUID userId = resolveUserId();
 
-        return ResponseEntity.ok(service.getTicketStatus(userId, ticketId));
+        return ResponseEntity.ok(service.getTicketDetail(userId, ticketId));
     }
 
     private UUID resolveUserId() {

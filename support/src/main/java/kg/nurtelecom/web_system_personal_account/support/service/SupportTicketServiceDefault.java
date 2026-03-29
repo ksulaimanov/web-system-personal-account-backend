@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional;
 import kg.nurtelecom.web_system_personal_account.support.adapter.SupportTicketAdapter;
 import kg.nurtelecom.web_system_personal_account.support.entity.SupportTicket;
 import kg.nurtelecom.web_system_personal_account.support.enums.JiraIssueType;
+import kg.nurtelecom.web_system_personal_account.support.enums.SupportTicketStatus;
 import kg.nurtelecom.web_system_personal_account.support.payload.request.SupportTicketCreateRequest;
 import kg.nurtelecom.web_system_personal_account.support.payload.response.SupportTicketStatusResponse;
 import kg.nurtelecom.web_system_personal_account.support.port.SupportOutboxPort;
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Slf4j
@@ -28,7 +30,7 @@ public class SupportTicketServiceDefault implements SupportTicketService {
     public UUID createTicket(UUID userId, SupportTicketCreateRequest request) {
         validateRequest(request);
 
-        SupportTicket ticket;
+        SupportTicket ticket = buildTicket(userId, request);
         repository.save(ticket);
 
         outboxPort.scheduleJiraTicketCreation(ticket.getTicketId());
@@ -65,5 +67,28 @@ public class SupportTicketServiceDefault implements SupportTicketService {
             throw new IllegalArgumentException(
                     "Поле financeType обязательно для финансовой заявки (FINANCE)");
         }
+    }
+
+    private SupportTicket buildTicket(UUID userId, SupportTicketCreateRequest request) {
+        SupportTicket ticket = new SupportTicket();
+        ticket.setTicketId(UUID.randomUUID());
+        ticket.setUserId(userId);
+        ticket.setSubject(request.subject());
+        ticket.setDescription(request.description());
+        ticket.setCategory(request.issueType().name());
+
+
+        if (request.priority() != null) {
+            ticket.setPriority(request.priority().name());
+        }
+        if (request.financeType() != null) {
+            ticket.setFinanceSubtype(request.financeType().name());
+        }
+
+        ticket.setStatus(SupportTicketStatus.OPEN.getDisplayName());
+        ticket.setCreatedAt(OffsetDateTime.now());
+        ticket.setUpdatedAt(OffsetDateTime.now());
+
+        return ticket;
     }
 }

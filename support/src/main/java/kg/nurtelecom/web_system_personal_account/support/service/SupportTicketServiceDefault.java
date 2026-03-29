@@ -1,19 +1,23 @@
 package kg.nurtelecom.web_system_personal_account.support.service;
 
 import jakarta.transaction.Transactional;
+import kg.nurtelecom.web_system_personal_account.common.exception.support.SupportTicketNotFoundException;
 import kg.nurtelecom.web_system_personal_account.support.adapter.SupportTicketAdapter;
 import kg.nurtelecom.web_system_personal_account.support.entity.SupportTicket;
 import kg.nurtelecom.web_system_personal_account.support.enums.JiraIssueType;
 import kg.nurtelecom.web_system_personal_account.support.enums.SupportTicketStatus;
 import kg.nurtelecom.web_system_personal_account.support.payload.request.SupportTicketCreateRequest;
+import kg.nurtelecom.web_system_personal_account.support.payload.response.SupportTicketDetailResponse;
 import kg.nurtelecom.web_system_personal_account.support.payload.response.SupportTicketStatusResponse;
 import kg.nurtelecom.web_system_personal_account.support.port.SupportOutboxPort;
+import kg.nurtelecom.web_system_personal_account.support.port.SupportOutboxQueryPort;
 import kg.nurtelecom.web_system_personal_account.support.repository.SupportTicketRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Slf4j
@@ -23,6 +27,7 @@ public class SupportTicketServiceDefault implements SupportTicketService {
 
     private final SupportTicketRepository repository;
     private final SupportOutboxPort outboxPort;
+    private final SupportOutboxQueryPort outboxQueryPort;
     private final SupportTicketAdapter jiraAdapter;
 
     @Override
@@ -56,6 +61,31 @@ public class SupportTicketServiceDefault implements SupportTicketService {
         }
 
         return jiraAdapter.getTicketStatus(ticket.getJiraIssueKey(), ticketId);
+    }
+
+    @Override
+    public SupportTicketDetailResponse getTicketDetail(UUID userId, UUID ticketId) {
+        SupportTicket ticket = repository.findByTicketIdAndUserId(ticketId, userId)
+                .orElseThrow(() -> new SupportTicketNotFoundException(ticketId));
+
+        String syncStatus = outboxQueryPort.resolveSyncStatus(ticketId);
+
+        return new SupportTicketDetailResponse(
+                ticket.getTicketId(),
+                ticket.getSubject(),
+                ticket.getDescription(),
+                ticket.getCategory(),
+                ticket.getPriority(),
+                ticket.getStatus(),
+                ticket.getResolution(),
+                ticket.getJiraIssueKey(),
+                syncStatus,
+                List.of(),
+                List.of(),
+                null,
+                ticket.getCreatedAt(),
+                ticket.getUpdatedAt()
+        );
     }
 
     private void validateRequest(SupportTicketCreateRequest request) {

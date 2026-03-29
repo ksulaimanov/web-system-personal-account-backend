@@ -1,13 +1,13 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
+import java.util.Optional;
+import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.auth.redis.model.SessionEntry;
 import kg.nurtelecom.web_system_personal_account.auth.storage.SessionStorage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor

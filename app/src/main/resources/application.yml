@@ -54,6 +54,15 @@ billing:
     connect-timeout: 3s
     read-timeout: 5s
 
+jira:
+  client:
+    base-url: ${JIRA_BASE_URL}
+    email: ${JIRA_EMAIL}
+    api-token: ${JIRA_API_TOKEN}
+    project-key: ${JIRA_PROJECT_KEY}
+    connect-timeout: 3s
+    read-timeout: 5s
+
 otp:
   ttl: ${OTP_TTL_SECONDS}
   block:

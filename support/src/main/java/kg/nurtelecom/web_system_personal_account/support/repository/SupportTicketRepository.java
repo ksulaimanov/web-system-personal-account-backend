@@ -27,4 +27,5 @@ public interface SupportTicketRepository extends JpaRepository<SupportTicket, UU
             Collection<String> statuses,
             Pageable pageable
     );
-}
+
+    List<SupportTicket> findByUserIdOrderByCreatedAtDesc(UUID userId);}

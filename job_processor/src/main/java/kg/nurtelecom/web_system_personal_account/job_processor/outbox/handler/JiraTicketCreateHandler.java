@@ -1,13 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.job_processor.outbox.handler;
 
 import java.util.UUID;
-import kg.nurtelecom.web_system_personal_account.job_processor.outbox.JiraAdapter;
-import kg.nurtelecom.web_system_personal_account.job_processor.outbox.JiraAdapterException;
-import kg.nurtelecom.web_system_personal_account.job_processor.outbox.JiraCreateIssueRequest;
-import kg.nurtelecom.web_system_personal_account.job_processor.outbox.JiraCreateIssueResponse;
-import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEvent;
-import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEventHandler;
-import kg.nurtelecom.web_system_personal_account.job_processor.outbox.PermanentOutboxException;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEvent;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEventHandler;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.PermanentOutboxException;

@@ -1,5 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.profile.controller.api;
 
+import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.ProfileResponse;
 import kg.nurtelecom.web_system_personal_account.profile.service.ProfileService;
 import lombok.RequiredArgsConstructor;

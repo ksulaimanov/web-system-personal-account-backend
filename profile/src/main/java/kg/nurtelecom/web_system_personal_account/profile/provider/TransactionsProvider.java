@@ -7,7 +7,6 @@ import kg.nurtelecom.web_system_personal_account.profile.payload.response.PageRe
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.RecentTransactionDto;
 
 public interface TransactionsProvider {
-
     List<RecentTransactionDto> getRecentTransactions(UUID userId, int limit);
 
     PageResponse<RecentTransactionDto> getTransactions(UUID userId, LocalDate from, LocalDate to, int page, int size);

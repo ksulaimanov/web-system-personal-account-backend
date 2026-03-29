@@ -1,13 +1,12 @@
 package kg.nurtelecom.web_system_personal_account.auth.redis;
 
+import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import kg.nurtelecom.web_system_personal_account.common.exception.RedisUnavailableException;
 import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.data.redis.RedisSystemException;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
-import java.util.concurrent.TimeUnit;
 
 @Service
 public class RedisService {

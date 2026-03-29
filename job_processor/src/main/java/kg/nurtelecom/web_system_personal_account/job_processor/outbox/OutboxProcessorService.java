@@ -1,17 +1,16 @@
 package kg.nurtelecom.web_system_personal_account.job_processor.outbox;
 
+import java.time.Duration;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.backoff.OutboxBackoffCalculator;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Duration;
-import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
 
 @Service
 @Slf4j
@@ -43,12 +42,12 @@ public class OutboxProcessorService {
     public void processBatch() {
         MDC.put("instance_id", instanceId);
         try {
-            long startTime = System.currentTimeMillis();
             log.info("Outbox job started");
-
+            
             int batchSize = getBatchSize();
             List<OutboxEvent> candidates = repository.findEligible(batchSize);
             int selectedCount = candidates.size();
+            long startTime = System.currentTimeMillis();
 
             if (selectedCount == 0) {
                 logBatchFinished(startTime, 0, 0, 0, 0, 0);
@@ -58,7 +57,6 @@ public class OutboxProcessorService {
             Duration lockDuration = getLockDuration();
             OffsetDateTime lockedUntil = OffsetDateTime.now().plus(lockDuration);
             List<OutboxEvent> toProcess = claimEvents(candidates, lockedUntil);
-            int processedCount = toProcess.size();
 
             int succeededCount = 0;
             int retryCount = 0;
@@ -81,6 +79,8 @@ public class OutboxProcessorService {
                     }
                 }
             }
+
+            int processedCount = toProcess.size();
 
             logBatchFinished(startTime, selectedCount, processedCount, succeededCount, retryCount, failedCount);
 
@@ -134,7 +134,7 @@ public class OutboxProcessorService {
         try {
             int parsed = Integer.parseInt(value.trim());
             return parsed > 0 ? parsed : DEFAULT_BATCH_SIZE;
-        } catch (NumberFormatException e) {
+        } catch (NumberFormatException nfe) {
             return DEFAULT_BATCH_SIZE;
         }
     }

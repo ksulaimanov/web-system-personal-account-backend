@@ -1,12 +1,11 @@
 package kg.nurtelecom.web_system_personal_account.auth.storage;
 
+import java.util.Optional;
+import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.auth.redis.RedisService;
 import kg.nurtelecom.web_system_personal_account.auth.redis.model.SessionEntry;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
-
-import java.util.Optional;
-import java.util.UUID;
 
 @Component
 @AllArgsConstructor

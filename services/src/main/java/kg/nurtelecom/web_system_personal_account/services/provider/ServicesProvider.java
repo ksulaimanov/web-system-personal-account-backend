@@ -8,7 +8,6 @@ import kg.nurtelecom.web_system_personal_account.services.payload.response.Servi
 import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceOperationDto;
 
 public interface ServicesProvider {
-
     List<ServiceAvailableDto> getAvailableServices(UUID userId);
 
     List<ServiceCategoryDto> getCategoryServices(UUID userId);

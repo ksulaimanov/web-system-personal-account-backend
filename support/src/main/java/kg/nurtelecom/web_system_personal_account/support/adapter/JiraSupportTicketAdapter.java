@@ -7,6 +7,7 @@ import kg.nurtelecom.web_system_personal_account.jira.client.JiraClientPropertie
 import kg.nurtelecom.web_system_personal_account.jira.payload.request.JiraIssueBody;
 import kg.nurtelecom.web_system_personal_account.jira.payload.response.JiraIssueCreatedResponse;
 import kg.nurtelecom.web_system_personal_account.jira.payload.response.JiraIssueGetResponse;
+import kg.nurtelecom.web_system_personal_account.support.config.JiraIssueMappingProperties;
 import kg.nurtelecom.web_system_personal_account.support.enums.JiraFinanceTicketType;
 import kg.nurtelecom.web_system_personal_account.support.enums.JiraIssueType;
 import kg.nurtelecom.web_system_personal_account.support.enums.JiraTechTicketPriority;
@@ -20,7 +21,8 @@ import org.springframework.stereotype.Component;
 public class JiraSupportTicketAdapter implements SupportTicketAdapter {
 
     private final JiraAdapter jiraAdapter;
-    private final JiraClientProperties properties;
+    private final JiraClientProperties jiraClientProperties;
+    private final JiraIssueMappingProperties issueMappingProperties;
 
     @Override
     public JiraIssueCreatedResponse createTechTicket(
@@ -79,12 +81,12 @@ public class JiraSupportTicketAdapter implements SupportTicketAdapter {
 
         return JiraIssueBody.Fields.builder()
                 .project(JiraIssueBody.Project.builder()
-                        .key(properties.getProjectKey())
+                        .key(jiraClientProperties.getProjectKey())
                         .build())
                 .summary(summary)
                 .description(buildAdfDescription(description))
                 .issuetype(JiraIssueBody.IssueType.builder()
-                        .id(issueType.getId())
+                        .id(issueMappingProperties.resolveIssueTypeId(issueType))
                         .build());
     }
 

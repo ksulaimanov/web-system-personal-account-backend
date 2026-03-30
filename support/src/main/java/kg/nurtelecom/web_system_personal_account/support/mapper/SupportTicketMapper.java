@@ -22,7 +22,9 @@ public class SupportTicketMapper {
                 ticket.getTicketId(),
                 ticket.getSubject(),
                 ticket.getStatus(),
-                ticket.getJiraIssueKey()
+                ticket.getJiraIssueKey(),
+                ticket.getCreatedAt(),
+                ticket.getUpdatedAt()
         );
     }
 }

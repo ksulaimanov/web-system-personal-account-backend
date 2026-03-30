@@ -3,6 +3,7 @@ package kg.nurtelecom.web_system_personal_account.support.service;
 import jakarta.transaction.Transactional;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.support.adapter.SupportTicketAdapter;
 import kg.nurtelecom.web_system_personal_account.support.entity.SupportTicket;
@@ -46,28 +47,81 @@ public class SupportTicketServiceDefault implements SupportTicketService {
     }
 
     @Override
+    @Transactional
     public SupportTicketStatusResponse getTicketStatus(UUID userId, UUID ticketId) {
         SupportTicket ticket = repository.findById(ticketId)
                 .orElseThrow(() -> new IllegalArgumentException("Тикет не найден: " + ticketId));
 
-        if (!ticket.getUserId().equals(userId)) {
-            throw new SecurityException("Нет доступа к тикету: " + ticketId);
-        }
+        validateAccess(userId, ticket);
 
-        if (ticket.getJiraIssueKey() == null) {
-            log.warn("jiraIssueKey ещё не записан для ticketId={}", ticketId);
-            return new SupportTicketStatusResponse(ticketId, null, ticket.getStatus(), null);
-        }
+        syncTicketWithJiraIfNeeded(ticket);
 
-        return jiraAdapter.getTicketStatus(ticket.getJiraIssueKey(), ticketId);
+        return new SupportTicketStatusResponse(
+                ticket.getTicketId(),
+                ticket.getJiraIssueKey(),
+                ticket.getStatus(),
+                ticket.getResolution()
+        );
     }
 
     @Override
     public List<SupportTicketListItemResponse> getUserTickets(UUID userId) {
         List<SupportTicket> supportTickets = repository.findByUserIdOrderByCreatedAtDesc(userId);
+
+        for (SupportTicket ticket : supportTickets) {
+            syncTicketWithJiraIfNeeded(ticket);
+        }
+
         return supportTickets.stream()
                 .map(mapper::toSupportTicketListItemResponse)
                 .toList();
+    }
+
+    private void syncTicketWithJiraIfNeeded(SupportTicket ticket) {
+        if (isClosed(ticket.getStatus())) {
+            return;
+        }
+
+        if (ticket.getJiraIssueKey() == null || ticket.getJiraIssueKey().isBlank()) {
+            log.warn("jiraIssueKey ещё не записан для ticketId={}", ticket.getTicketId());
+            return;
+        }
+
+        SupportTicketStatusResponse jiraResponse =
+                jiraAdapter.getTicketStatus(ticket.getJiraIssueKey(), ticket.getTicketId());
+
+        boolean changed = false;
+
+        if (!Objects.equals(ticket.getStatus(), jiraResponse.status())) {
+            ticket.setStatus(jiraResponse.status());
+            changed = true;
+        }
+
+        if (!Objects.equals(ticket.getResolution(), jiraResponse.techComment())) {
+            ticket.setResolution(jiraResponse.techComment());
+            changed = true;
+        }
+
+        if (changed) {
+            ticket.setUpdatedAt(OffsetDateTime.now());
+            repository.save(ticket);
+
+            log.info("Тикет обновлён из Jira: ticketId={}, status={}, resolution={}",
+                    ticket.getTicketId(),
+                    ticket.getStatus(),
+                    ticket.getResolution());
+        }
+    }
+
+    private void validateAccess(UUID userId, SupportTicket ticket) {
+        if (!ticket.getUserId().equals(userId)) {
+            throw new SecurityException("Нет доступа к тикету: " + ticket.getTicketId());
+        }
+    }
+
+    private boolean isClosed(String status) {
+        return Objects.equals(status, SupportTicketStatus.CLOSED.name())
+                || Objects.equals(status, SupportTicketStatus.CLOSED.getDisplayName());
     }
 
     private void validateRequest(SupportTicketCreateRequest request) {

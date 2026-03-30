@@ -1,6 +1,9 @@
 package kg.nurtelecom.web_system_personal_account.job_processor.scheduling;
 
 import jakarta.annotation.PostConstruct;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import kg.nurtelecom.web_system_personal_account.common.scheduling.ScheduledJob;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -8,10 +11,6 @@ import org.springframework.core.env.Environment;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 @Component
 public class JobRunnerRegistry {
@@ -54,7 +53,7 @@ public class JobRunnerRegistry {
         if (enabledValue == null) {
             return false;
         }
-        return enabledValue.equalsIgnoreCase("true");
+        return "true".equalsIgnoreCase(enabledValue);
     }
 
     private String getCron(ScheduledJob job) {

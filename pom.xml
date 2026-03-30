@@ -4,15 +4,12 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
 		 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-
     <groupId>kg.nurtelecom</groupId>
     <artifactId>web-system-personal-account</artifactId>
     <version>1.0.0</version>
     <packaging>pom</packaging>
-
     <name>web-system-personal-account</name>
     <description>Модульный монолит для личного кабинета абонента</description>
-
     <modules>
         <module>common</module>
         <module>auth</module>
@@ -27,7 +24,6 @@
 
         <module>app</module>
     </modules>
-
     <properties>
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>

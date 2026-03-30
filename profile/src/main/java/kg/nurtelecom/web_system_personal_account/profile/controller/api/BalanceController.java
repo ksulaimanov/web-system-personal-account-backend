@@ -1,5 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.profile.controller.api;
 
+import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.BalanceDto;
 import kg.nurtelecom.web_system_personal_account.profile.provider.BalanceProvider;
 import lombok.RequiredArgsConstructor;
@@ -8,8 +9,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/profile/balance")

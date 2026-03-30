@@ -1,12 +1,11 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
-import kg.nurtelecom.web_system_personal_account.auth.config.OtpBlockProperties;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
+import kg.nurtelecom.web_system_personal_account.auth.config.OtpBlockProperties;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor

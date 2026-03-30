@@ -18,7 +18,7 @@ public class TelegramConfig {
 
     @Bean
     public TelegramBotsLongPollingApplication telegramBotsApplication(TelegramOtpBot bot,
-                                                                      @Value("${spring.telegram.bot.api}") String botToken) throws Exception {
+            @Value("${spring.telegram.bot.api}") String botToken) throws Exception {
         TelegramBotsLongPollingApplication application = new TelegramBotsLongPollingApplication();
         application.registerBot(botToken, bot);
 

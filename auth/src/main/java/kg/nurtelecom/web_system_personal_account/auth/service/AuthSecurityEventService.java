@@ -1,5 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
+import java.util.Map;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthSecurityEventEntity;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.enums.AuthEventType;
@@ -9,8 +10,6 @@ import kg.nurtelecom.web_system_personal_account.auth.repository.AuthSecurityEve
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.Map;
-
 @Service
 @RequiredArgsConstructor
 public class AuthSecurityEventService {
@@ -18,14 +17,14 @@ public class AuthSecurityEventService {
     private final AuthSecurityEventRepository repository;
 
     public void logEvent(
-        AuthUserEntity userEntity,
-        AuthEventType authEventType,
-        AuthMethod authMethod,
-        boolean success,
-        String failReason,
-        ClientInfo clientInfo,
-        Map<String, Object> meta
-        ) {
+            AuthUserEntity userEntity,
+            AuthEventType authEventType,
+            AuthMethod authMethod,
+            boolean success,
+            String failReason,
+            ClientInfo clientInfo,
+            Map<String, Object> meta
+    ) {
 
         AuthSecurityEventEntity event = new AuthSecurityEventEntity();
 

@@ -1,5 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.profile.service.provider;
 
+import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.common.tariff_change.TariffChangeInfo;
 import kg.nurtelecom.web_system_personal_account.common.tariff_change.TariffChangePort;
 import kg.nurtelecom.web_system_personal_account.profile.enums.TariffChangeStatus;
@@ -7,8 +8,6 @@ import kg.nurtelecom.web_system_personal_account.profile.payload.response.Tariff
 import kg.nurtelecom.web_system_personal_account.profile.provider.TariffChangeProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-
-import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -29,7 +28,7 @@ public class OutboxTariffChangeProvider implements TariffChangeProvider {
                 switch (info.status()) {
                     case PROCESSING -> TariffChangeStatus.PROCESSING;
                     case FAILED -> TariffChangeStatus.FAILED;
-        };
+                };
 
         return new TariffChangeDto(
                 status,

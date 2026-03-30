@@ -1,5 +1,12 @@
 package kg.nurtelecom.web_system_personal_account.billing.integration;
 
+import java.io.IOException;
+import java.net.ConnectException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.TimeoutException;
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingBusinessException;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingIntegrationErrorCode;
@@ -9,14 +16,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientResponseException;
-
-import java.io.IOException;
-import java.net.ConnectException;
-import java.net.SocketTimeoutException;
-import java.net.UnknownHostException;
-import java.util.List;
-import java.util.Objects;
-import java.util.concurrent.TimeoutException;
 
 @Slf4j
 @Component
@@ -79,12 +78,12 @@ public class BillingErrorHandler {
         }
 
         boolean is5xx = httpError.getStatusCode().is5xxServerError();
-        BillingIntegrationErrorCode errorCode = is5xx
-                ? BillingIntegrationErrorCode.BILLING_HTTP_5XX
-                : BillingIntegrationErrorCode.BILLING_HTTP_4XX;
-        int responseHttpStatus = is5xx
-                ? HttpStatus.SERVICE_UNAVAILABLE.value()
-                : HttpStatus.BAD_GATEWAY.value();
+        BillingIntegrationErrorCode errorCode = is5xx ? 
+                BillingIntegrationErrorCode.BILLING_HTTP_5XX : 
+                BillingIntegrationErrorCode.BILLING_HTTP_4XX;
+        int responseHttpStatus = is5xx ? 
+                HttpStatus.SERVICE_UNAVAILABLE.value() : 
+                HttpStatus.BAD_GATEWAY.value();
 
         return toIntegrationException(billingOperationName, errorCode, responseHttpStatus, !is5xx, httpError);
     }

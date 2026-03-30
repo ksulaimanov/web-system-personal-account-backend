@@ -1,11 +1,10 @@
 package kg.nurtelecom.web_system_personal_account.auth.notification;
 
-import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
-import org.springframework.stereotype.Service;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
+import org.springframework.stereotype.Service;
 
 @Service
 public class NotificationDispatcher {

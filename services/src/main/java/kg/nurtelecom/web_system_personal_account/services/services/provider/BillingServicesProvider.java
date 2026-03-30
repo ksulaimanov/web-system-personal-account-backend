@@ -1,5 +1,7 @@
 package kg.nurtelecom.web_system_personal_account.services.services.provider;
 
+import java.util.List;
+import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.auth.service.AuthUserService;
 import kg.nurtelecom.web_system_personal_account.billing.client.BillingHttpClient;
 import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceAvailableResponse;
@@ -14,9 +16,6 @@ import kg.nurtelecom.web_system_personal_account.services.payload.response.Servi
 import kg.nurtelecom.web_system_personal_account.services.provider.ServicesProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
-import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor

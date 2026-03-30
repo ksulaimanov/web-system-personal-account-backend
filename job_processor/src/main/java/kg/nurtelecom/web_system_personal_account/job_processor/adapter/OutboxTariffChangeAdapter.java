@@ -1,6 +1,9 @@
 package kg.nurtelecom.web_system_personal_account.job_processor.adapter;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.common.tariff_change.TariffChangeInfo;
 import kg.nurtelecom.web_system_personal_account.common.tariff_change.TariffChangePort;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEvent;
@@ -9,10 +12,6 @@ import kg.nurtelecom.web_system_personal_account.job_processor.outbox.handler.Ta
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -62,9 +61,9 @@ public class OutboxTariffChangeAdapter implements TariffChangePort {
     private TariffChangeRequestedPayload parsePayload(OutboxEvent event) {
         try {
             return objectMapper.treeToValue(event.getPayload(), TariffChangeRequestedPayload.class);
-        } catch (Exception e) {
+        } catch (Exception ex) {
             log.warn("failed to parse TariffChangeRequestedPayload: eventId={}, exceptionType={}",
-                    event.getEventId(), e.getClass().getSimpleName());
+                    event.getEventId(), ex.getClass().getSimpleName());
 
             return null;
         }

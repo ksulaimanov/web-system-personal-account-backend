@@ -1,5 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.job_processor.outbox.handler;
 
+import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEvent;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEventHandler;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.PermanentOutboxException;
@@ -15,9 +16,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.UUID;
-
 
 @Slf4j
 @Component

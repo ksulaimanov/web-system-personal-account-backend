@@ -1,5 +1,7 @@
 package kg.nurtelecom.web_system_personal_account.profile.controller.api;
 
+import java.util.List;
+import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.TariffDto;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.TariffPlanResponse;
 import kg.nurtelecom.web_system_personal_account.profile.service.TariffService;
@@ -9,9 +11,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor

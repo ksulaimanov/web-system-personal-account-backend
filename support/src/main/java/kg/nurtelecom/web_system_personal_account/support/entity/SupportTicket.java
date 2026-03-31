@@ -43,6 +43,9 @@ public class SupportTicket {
     @Column(name = "resolution")
     private String resolution;
 
+    @Column(name = "rating")
+    private Integer rating;
+
     @Column(name = "jira_issue_key", length = 64)
     private String jiraIssueKey;
 

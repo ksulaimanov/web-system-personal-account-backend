@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS support_tickets (
     finance_subtype VARCHAR(32),
     status         VARCHAR(32)  NOT NULL,
     resolution     TEXT,
+    rating          SMALLINT CHECK (rating BETWEEN 1 AND 5),
     jira_issue_key VARCHAR(64),
     created_at     TIMESTAMPTZ  NOT NULL,
     updated_at     TIMESTAMPTZ  NOT NULL

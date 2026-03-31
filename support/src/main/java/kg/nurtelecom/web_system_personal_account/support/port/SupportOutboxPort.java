@@ -4,4 +4,5 @@ import java.util.UUID;
 
 public interface SupportOutboxPort {
     void scheduleJiraTicketCreation(UUID ticketId);
+    void scheduleJiraTicketRating(UUID ticketId);
 }

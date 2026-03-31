@@ -5,14 +5,16 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import kg.nurtelecom.web_system_personal_account.support.adapter.model.JiraTicketStatusSyncResult;
 import kg.nurtelecom.web_system_personal_account.support.adapter.SupportTicketAdapter;
 import kg.nurtelecom.web_system_personal_account.support.entity.SupportTicket;
 import kg.nurtelecom.web_system_personal_account.support.enums.JiraIssueType;
 import kg.nurtelecom.web_system_personal_account.support.enums.SupportTicketStatus;
 import kg.nurtelecom.web_system_personal_account.support.mapper.SupportTicketMapper;
 import kg.nurtelecom.web_system_personal_account.support.payload.request.SupportTicketCreateRequest;
+import kg.nurtelecom.web_system_personal_account.support.payload.request.TicketRatingRequest;
+import kg.nurtelecom.web_system_personal_account.support.payload.response.SupportTicketDetailsResponse;
 import kg.nurtelecom.web_system_personal_account.support.payload.response.SupportTicketListItemResponse;
-import kg.nurtelecom.web_system_personal_account.support.payload.response.SupportTicketStatusResponse;
 import kg.nurtelecom.web_system_personal_account.support.port.SupportOutboxPort;
 import kg.nurtelecom.web_system_personal_account.support.repository.SupportTicketRepository;
 import lombok.RequiredArgsConstructor;
@@ -48,7 +50,7 @@ public class SupportTicketServiceDefault implements SupportTicketService {
 
     @Override
     @Transactional
-    public SupportTicketStatusResponse getTicketStatus(UUID userId, UUID ticketId) {
+    public SupportTicketDetailsResponse getTicketStatus(UUID userId, UUID ticketId) {
         SupportTicket ticket = repository.findById(ticketId)
                 .orElseThrow(() -> new IllegalArgumentException("Тикет не найден: " + ticketId));
 
@@ -56,11 +58,17 @@ public class SupportTicketServiceDefault implements SupportTicketService {
 
         syncTicketWithJiraIfNeeded(ticket);
 
-        return new SupportTicketStatusResponse(
+        return new SupportTicketDetailsResponse(
                 ticket.getTicketId(),
                 ticket.getJiraIssueKey(),
                 ticket.getStatus(),
-                ticket.getResolution()
+                ticket.getResolution(),
+                ticket.getSubject(),
+                ticket.getDescription(),
+                ticket.getCategory(),
+                ticket.getCreatedAt(),
+                ticket.getUpdatedAt(),
+                ticket.getRating()
         );
     }
 
@@ -87,7 +95,7 @@ public class SupportTicketServiceDefault implements SupportTicketService {
             return;
         }
 
-        SupportTicketStatusResponse jiraResponse =
+        JiraTicketStatusSyncResult jiraResponse =
                 jiraAdapter.getTicketStatus(ticket.getJiraIssueKey(), ticket.getTicketId());
 
         boolean changed = false;
@@ -111,6 +119,34 @@ public class SupportTicketServiceDefault implements SupportTicketService {
                     ticket.getStatus(),
                     ticket.getResolution());
         }
+    }
+
+    @Override
+    @Transactional
+    public void rateTicket(UUID userId, UUID ticketId, TicketRatingRequest request) {
+        SupportTicket ticket = repository.findById(ticketId)
+                .orElseThrow(() -> new IllegalArgumentException("Тикет не найден: " + ticketId));
+
+        validateAccess(userId, ticket);
+
+        String status = ticket.getStatus();
+        boolean isResolved = SupportTicketStatus.RESOLVED.getDisplayName().equals(status)
+                || SupportTicketStatus.RESOLVED.name().equals(status);
+
+        if (!isResolved) {
+            throw new IllegalStateException(
+                    "Оценку можно поставить только после перехода тикета в статус «Решена»"
+            );
+        }
+
+        ticket.setRating(request.rating());
+        ticket.setUpdatedAt(OffsetDateTime.now());
+        repository.save(ticket);
+
+        outboxPort.scheduleJiraTicketRating(ticketId);
+
+        log.info("Тикет оценён: ticketId={}, rating={}, userId={}",
+                ticketId, request.rating(), userId);
     }
 
     private void validateAccess(UUID userId, SupportTicket ticket) {

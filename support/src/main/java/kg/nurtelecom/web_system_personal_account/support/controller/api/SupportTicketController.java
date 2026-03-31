@@ -5,8 +5,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.support.payload.request.SupportTicketCreateRequest;
+import kg.nurtelecom.web_system_personal_account.support.payload.request.TicketRatingRequest;
+import kg.nurtelecom.web_system_personal_account.support.payload.response.SupportTicketDetailsResponse;
 import kg.nurtelecom.web_system_personal_account.support.payload.response.SupportTicketListItemResponse;
-import kg.nurtelecom.web_system_personal_account.support.payload.response.SupportTicketStatusResponse;
 import kg.nurtelecom.web_system_personal_account.support.service.SupportTicketService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -42,10 +43,20 @@ public class SupportTicketController {
     }
 
     @GetMapping("/{ticketId}")
-    public ResponseEntity<SupportTicketStatusResponse> getTicketStatus(@PathVariable UUID ticketId) {
+    public ResponseEntity<SupportTicketDetailsResponse> getTicketStatus(@PathVariable UUID ticketId) {
         UUID userId = resolveUserId();
 
         return ResponseEntity.ok(service.getTicketStatus(userId, ticketId));
+    }
+
+    @PostMapping("/{ticketId}/rate")
+    public ResponseEntity<Map<String, UUID>> rateTicket(
+            @PathVariable UUID ticketId,
+            @Valid @RequestBody TicketRatingRequest request) {
+        UUID userId = resolveUserId();
+        service.rateTicket(userId, ticketId, request);
+
+        return ResponseEntity.ok(Map.of("ticketId", ticketId));
     }
 
     private UUID resolveUserId() {

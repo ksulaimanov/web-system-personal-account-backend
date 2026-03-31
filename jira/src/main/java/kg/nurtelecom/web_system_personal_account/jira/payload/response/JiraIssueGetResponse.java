@@ -20,6 +20,13 @@ public record JiraIssueGetResponse(
         return fields.status().name();
     }
 
+    public String customRating() {
+        if (fields == null || fields.customfield_10040() == null) {
+            return null;
+        }
+        return fields.customfield_10040().value();
+    }
+
     public String latestCommentText() {
         if (fields == null || fields.comment() == null) {
             return null;
@@ -48,7 +55,15 @@ public record JiraIssueGetResponse(
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Fields(
             Status status,
-            Comment comment
+            Comment comment,
+            CustomFieldOption customfield_10039,
+            CustomFieldOption customfield_10040
+    ) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record CustomFieldOption(
+            String id,
+            String value
     ) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)

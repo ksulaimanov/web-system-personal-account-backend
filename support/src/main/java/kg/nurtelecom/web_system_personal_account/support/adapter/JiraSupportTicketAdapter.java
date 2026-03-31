@@ -8,12 +8,12 @@ import kg.nurtelecom.web_system_personal_account.jira.client.JiraClientPropertie
 import kg.nurtelecom.web_system_personal_account.jira.payload.request.JiraIssueBody;
 import kg.nurtelecom.web_system_personal_account.jira.payload.response.JiraIssueCreatedResponse;
 import kg.nurtelecom.web_system_personal_account.jira.payload.response.JiraIssueGetResponse;
+import kg.nurtelecom.web_system_personal_account.support.adapter.model.JiraTicketStatusSyncResult;
 import kg.nurtelecom.web_system_personal_account.support.config.JiraIssueMappingProperties;
 import kg.nurtelecom.web_system_personal_account.support.entity.SupportTicket;
 import kg.nurtelecom.web_system_personal_account.support.enums.JiraFinanceTicketType;
 import kg.nurtelecom.web_system_personal_account.support.enums.JiraIssueType;
 import kg.nurtelecom.web_system_personal_account.support.enums.JiraTechTicketPriority;
-import kg.nurtelecom.web_system_personal_account.support.payload.response.SupportTicketStatusResponse;
 import kg.nurtelecom.web_system_personal_account.support.repository.SupportTicketRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -69,7 +69,7 @@ public class JiraSupportTicketAdapter implements SupportTicketAdapter {
     }
 
     @Override
-    public SupportTicketStatusResponse getTicketStatus(String jiraIssueKey, UUID ticketId) {
+    public JiraTicketStatusSyncResult getTicketStatus(String jiraIssueKey, UUID ticketId) {
         JiraIssueGetResponse response = jiraAdapter.getIssue(jiraIssueKey);
 
         SupportTicket ticket = repository.findSupportTicketByTicketId(ticketId);
@@ -77,12 +77,7 @@ public class JiraSupportTicketAdapter implements SupportTicketAdapter {
         ticket.setUpdatedAt(OffsetDateTime.now());
         repository.save(ticket);
 
-        return new SupportTicketStatusResponse(
-                ticketId,
-                jiraIssueKey,
-                response.statusName(),
-                response.latestCommentText()
-        );
+        return new JiraTicketStatusSyncResult(response.statusName(), response.latestCommentText());
     }
 
     private JiraIssueBody.Fields.FieldsBuilder baseFields(

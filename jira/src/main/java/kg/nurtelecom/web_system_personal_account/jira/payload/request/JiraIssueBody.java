@@ -25,6 +25,7 @@ public class JiraIssueBody {
         private Priority priority;
 
         private CustomFieldOption customfield_10039;
+        private CustomFieldOption customfield_10040;
     }
 
     @Data

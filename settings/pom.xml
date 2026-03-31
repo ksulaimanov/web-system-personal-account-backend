@@ -23,6 +23,11 @@
         </dependency>
 
         <dependency>
+            <groupId>kg.nurtelecom</groupId>
+            <artifactId>web-system-personal-account-auth</artifactId>
+        </dependency>
+
+        <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <optional>true</optional>

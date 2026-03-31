@@ -11,6 +11,7 @@ import kg.nurtelecom.web_system_personal_account.support.enums.JiraIssueType;
 import kg.nurtelecom.web_system_personal_account.support.enums.SupportTicketStatus;
 import kg.nurtelecom.web_system_personal_account.support.mapper.SupportTicketMapper;
 import kg.nurtelecom.web_system_personal_account.support.payload.request.SupportTicketCreateRequest;
+import kg.nurtelecom.web_system_personal_account.support.payload.request.TicketRatingRequest;
 import kg.nurtelecom.web_system_personal_account.support.payload.response.SupportTicketListItemResponse;
 import kg.nurtelecom.web_system_personal_account.support.payload.response.SupportTicketStatusResponse;
 import kg.nurtelecom.web_system_personal_account.support.port.SupportOutboxPort;
@@ -111,6 +112,34 @@ public class SupportTicketServiceDefault implements SupportTicketService {
                     ticket.getStatus(),
                     ticket.getResolution());
         }
+    }
+
+    @Override
+    @Transactional
+    public void rateTicket(UUID userId, UUID ticketId, TicketRatingRequest request) {
+        SupportTicket ticket = repository.findById(ticketId)
+                .orElseThrow(() -> new IllegalArgumentException("Тикет не найден: " + ticketId));
+
+        validateAccess(userId, ticket);
+
+        String status = ticket.getStatus();
+        boolean isResolved = SupportTicketStatus.RESOLVED.getDisplayName().equals(status)
+                || SupportTicketStatus.RESOLVED.name().equals(status);
+
+        if (!isResolved) {
+            throw new IllegalStateException(
+                    "Оценку можно поставить только после перехода тикета в статус «Решена»"
+            );
+        }
+
+        ticket.setRating(request.rating());
+        ticket.setUpdatedAt(OffsetDateTime.now());
+        repository.save(ticket);
+
+        outboxPort.scheduleJiraTicketRating(ticketId);
+
+        log.info("Тикет оценён: ticketId={}, rating={}, userId={}",
+                ticketId, request.rating(), userId);
     }
 
     private void validateAccess(UUID userId, SupportTicket ticket) {

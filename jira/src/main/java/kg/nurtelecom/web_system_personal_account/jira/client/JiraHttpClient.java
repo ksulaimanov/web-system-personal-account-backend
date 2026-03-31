@@ -1,7 +1,7 @@
 package kg.nurtelecom.web_system_personal_account.jira.client;
 
-import kg.nurtelecom.web_system_personal_account.jira.adapter.JiraAdapter;
 import kg.nurtelecom.web_system_personal_account.common.exception.jira.JiraHttpClientException;
+import kg.nurtelecom.web_system_personal_account.jira.adapter.JiraAdapter;
 import kg.nurtelecom.web_system_personal_account.jira.payload.request.JiraIssueBody;
 import kg.nurtelecom.web_system_personal_account.jira.payload.response.JiraIssueCreatedResponse;
 import kg.nurtelecom.web_system_personal_account.jira.payload.response.JiraIssueGetResponse;
@@ -20,7 +20,7 @@ import org.springframework.web.client.RestClientException;
 public class JiraHttpClient implements JiraAdapter {
 
     private static final String ISSUE_PATH = "/rest/api/3/issue";
-    private static final String GET_FIELDS = "status,comment";
+    private static final String GET_FIELDS = "status,comment,customfield_10039,customfield_10040";
 
     private final RestClient jiraRestClient;
 
@@ -98,6 +98,38 @@ public class JiraHttpClient implements JiraAdapter {
             );
         } catch (RestClientException ex) {
             log.error("Jira временно недоступна при получении задачи {}: {}",
+                    issueKey, ex.getMessage());
+            throw new JiraHttpClientException("Jira временно недоступна", ex, false);
+        }
+    }
+
+    @Override
+    public void updateIssue(String issueKey, JiraIssueBody body) {
+        try {
+            jiraRestClient.put()
+                    .uri(ISSUE_PATH + "/" + issueKey)
+                    .body(body)
+                    .retrieve()
+                    .onStatus(HttpStatusCode::is4xxClientError, (req, res) -> {
+                        throw new HttpClientErrorException(
+                                res.getStatusCode(),
+                                "Jira отклонил обновление задачи: " + issueKey
+                        );
+                    })
+                    .toBodilessEntity();
+
+            log.info("Задача обновлена в Jira: key={}", issueKey);
+
+        } catch (JiraHttpClientException ex) {
+            throw ex;
+        } catch (HttpClientErrorException ex) {
+            log.error("Jira 4xx при обновлении задачи {}: status={}, body={}",
+                    issueKey, ex.getStatusCode(), ex.getResponseBodyAsString());
+            throw new JiraHttpClientException(
+                    "Jira 4xx error при update: " + ex.getStatusCode(), ex, true
+            );
+        } catch (RestClientException ex) {
+            log.error("Jira временно недоступна при обновлении задачи {}: {}",
                     issueKey, ex.getMessage());
             throw new JiraHttpClientException("Jira временно недоступна", ex, false);
         }

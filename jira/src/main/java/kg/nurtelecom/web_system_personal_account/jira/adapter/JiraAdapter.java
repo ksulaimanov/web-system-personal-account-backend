@@ -8,4 +8,6 @@ public interface JiraAdapter {
     JiraIssueCreatedResponse createIssue(JiraIssueBody request);
 
     JiraIssueGetResponse getIssue(String issueKey);
+
+    void updateIssue(String issueKey, JiraIssueBody body);
 }

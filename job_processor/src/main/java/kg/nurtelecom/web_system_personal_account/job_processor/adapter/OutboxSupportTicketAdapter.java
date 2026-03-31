@@ -38,4 +38,20 @@ public class OutboxSupportTicketAdapter implements SupportOutboxPort {
 
         log.debug("Outbox-событие ticket.create_in_jira запланировано для ticketId={}", ticketId);
     }
+
+    @Override
+    public void scheduleJiraTicketRating(UUID ticketId) {
+        OutboxEvent event = new OutboxEvent();
+        event.setAggregateType(AGGREGATE_TYPE);
+        event.setAggregateId(ticketId);
+        event.setEventType(OutboxEventType.TICKET_RATE_IN_JIRA.getValue());
+        event.setStatus(OutboxStatus.PENDING);
+
+        ObjectNode emptyPayload = objectMapper.createObjectNode();
+        event.setPayload(emptyPayload);
+
+        outboxEventRepository.save(event);
+
+        log.debug("Outbox-событие ticket.rate_in_jira запланировано для ticketId={}", ticketId);
+    }
 }

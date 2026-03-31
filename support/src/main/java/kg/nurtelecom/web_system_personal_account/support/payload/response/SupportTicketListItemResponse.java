@@ -9,6 +9,7 @@ public record SupportTicketListItemResponse(
         String status,
         String jiraIssueKey,
         OffsetDateTime createdAt,
-        OffsetDateTime updatedAt
+        OffsetDateTime updatedAt,
+        Integer rating
 ) {
 }

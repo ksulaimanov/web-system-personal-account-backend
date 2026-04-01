@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import kg.nurtelecom.web_system_personal_account.auth.payload.ClientInfo;
 import kg.nurtelecom.web_system_personal_account.auth.payload.request.*;
+import kg.nurtelecom.web_system_personal_account.auth.security.AuthenticatedUserProvider;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
 import kg.nurtelecom.web_system_personal_account.auth.security.SessionIdExtractor;
 import kg.nurtelecom.web_system_personal_account.auth.service.AuthFlowService;
@@ -16,11 +17,9 @@ import kg.nurtelecom.web_system_personal_account.settings.payload.request.InitEm
 import kg.nurtelecom.web_system_personal_account.settings.service.ChangeEmailService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -33,6 +32,7 @@ public class AuthUserController {
     private final SessionCookieService sessionCookieService;
     private final ClientInfoExtractorService clientInfoExtractorService;
     private final ChangeEmailService changeEmailService;
+    private final AuthenticatedUserProvider authenticatedUserProvider;
 
     @PostMapping("/start")
     public ResponseEntity<AuthResult> startAuth(
@@ -140,9 +140,8 @@ public class AuthUserController {
     public ResponseEntity<Map<String, Object>> initEmailChange(
             @RequestBody @Valid ChangeEmailInitRequest request
     ) {
-        UUID userId = resolveUserId();
         InitEmailChangeRequest command = new InitEmailChangeRequest(
-                userId,
+                authenticatedUserProvider.getUserId(),
                 request.currentPassword(),
                 request.newEmail()
         );
@@ -154,9 +153,8 @@ public class AuthUserController {
     public ResponseEntity<Map<String, Object>> confirmEmailChange(
             @RequestBody @Valid ChangeEmailConfirmRequest request
     ) {
-        UUID userId = resolveUserId();
         ConfirmEmailChangeRequest command = new ConfirmEmailChangeRequest(
-                userId,
+                authenticatedUserProvider.getUserId(),
                 request.newEmail(),
                 request.otp()
         );
@@ -173,11 +171,5 @@ public class AuthUserController {
         sessionService.logout(sessionId);
         sessionCookieService.clearSessionCookie(httpResponse);
         return ResponseEntity.ok().build();
-    }
-
-    private UUID resolveUserId() {
-        return (UUID) SecurityContextHolder.getContext()
-                .getAuthentication()
-                .getPrincipal();
     }
 }

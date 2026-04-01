@@ -11,6 +11,7 @@ import kg.nurtelecom.web_system_personal_account.auth.service.AuthFlowService;
 import kg.nurtelecom.web_system_personal_account.auth.service.ClientInfoExtractorService;
 import kg.nurtelecom.web_system_personal_account.auth.service.SessionCookieService;
 import kg.nurtelecom.web_system_personal_account.auth.service.SessionService;
+import kg.nurtelecom.web_system_personal_account.settings.payload.request.ConfirmEmailChangeRequest;
 import kg.nurtelecom.web_system_personal_account.settings.payload.request.InitEmailChangeRequest;
 import kg.nurtelecom.web_system_personal_account.settings.service.ChangeEmailService;
 import lombok.RequiredArgsConstructor;
@@ -146,6 +147,20 @@ public class AuthUserController {
                 request.newEmail()
         );
         changeEmailService.initEmailChange(command);
+        return ResponseEntity.ok(Map.of());
+    }
+
+    @PostMapping("/change-email/confirm")
+    public ResponseEntity<Map<String, Object>> confirmEmailChange(
+            @RequestBody @Valid ChangeEmailConfirmRequest request
+    ) {
+        UUID userId = resolveUserId();
+        ConfirmEmailChangeRequest command = new ConfirmEmailChangeRequest(
+                userId,
+                request.newEmail(),
+                request.otp()
+        );
+        changeEmailService.confirmEmailChange(command);
         return ResponseEntity.ok(Map.of());
     }
 

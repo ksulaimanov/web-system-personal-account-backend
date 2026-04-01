@@ -4,29 +4,21 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import kg.nurtelecom.web_system_personal_account.auth.payload.ClientInfo;
-import kg.nurtelecom.web_system_personal_account.auth.payload.request.ChangeEmailConfirmRequest;
-import kg.nurtelecom.web_system_personal_account.auth.payload.request.ChangeEmailInitRequest;
 import kg.nurtelecom.web_system_personal_account.auth.payload.request.EmailRequest;
 import kg.nurtelecom.web_system_personal_account.auth.payload.request.OtpVerifyRequest;
 import kg.nurtelecom.web_system_personal_account.auth.payload.request.PasswordChangeRequest;
 import kg.nurtelecom.web_system_personal_account.auth.payload.request.PasswordRequest;
 import kg.nurtelecom.web_system_personal_account.auth.payload.request.StartAuthRequest;
 import kg.nurtelecom.web_system_personal_account.auth.payload.request.TelegramRequest;
-import kg.nurtelecom.web_system_personal_account.auth.security.AuthenticatedUserProvider;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
 import kg.nurtelecom.web_system_personal_account.auth.security.SessionIdExtractor;
 import kg.nurtelecom.web_system_personal_account.auth.service.AuthFlowService;
 import kg.nurtelecom.web_system_personal_account.auth.service.ClientInfoExtractorService;
 import kg.nurtelecom.web_system_personal_account.auth.service.SessionCookieService;
 import kg.nurtelecom.web_system_personal_account.auth.service.SessionService;
-import kg.nurtelecom.web_system_personal_account.settings.payload.request.ConfirmEmailChangeRequest;
-import kg.nurtelecom.web_system_personal_account.settings.payload.request.InitEmailChangeRequest;
-import kg.nurtelecom.web_system_personal_account.settings.service.ChangeEmailService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -38,8 +30,6 @@ public class AuthUserController {
     private final SessionIdExtractor sessionIdExtractor;
     private final SessionCookieService sessionCookieService;
     private final ClientInfoExtractorService clientInfoExtractorService;
-    private final ChangeEmailService changeEmailService;
-    private final AuthenticatedUserProvider authenticatedUserProvider;
 
     @PostMapping("/start")
     public ResponseEntity<AuthResult> startAuth(
@@ -141,32 +131,6 @@ public class AuthUserController {
         );
 
         return ResponseEntity.ok(result);
-    }
-
-    @PostMapping("/change-email/init")
-    public ResponseEntity<Map<String, Object>> initEmailChange(
-            @RequestBody @Valid ChangeEmailInitRequest request
-    ) {
-        InitEmailChangeRequest command = new InitEmailChangeRequest(
-                authenticatedUserProvider.getUserId(),
-                request.currentPassword(),
-                request.newEmail()
-        );
-        changeEmailService.initEmailChange(command);
-        return ResponseEntity.ok(Map.of());
-    }
-
-    @PostMapping("/change-email/confirm")
-    public ResponseEntity<Map<String, Object>> confirmEmailChange(
-            @RequestBody @Valid ChangeEmailConfirmRequest request
-    ) {
-        ConfirmEmailChangeRequest command = new ConfirmEmailChangeRequest(
-                authenticatedUserProvider.getUserId(),
-                request.newEmail(),
-                request.otp()
-        );
-        changeEmailService.confirmEmailChange(command);
-        return ResponseEntity.ok(Map.of());
     }
 
     @PostMapping("/logout")

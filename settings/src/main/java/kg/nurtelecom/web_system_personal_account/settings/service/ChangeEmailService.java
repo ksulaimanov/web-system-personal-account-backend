@@ -34,8 +34,8 @@ public class ChangeEmailService {
     private final EmailChangeOtpStorage otpStorage;
 
 
-    public void initEmailChange(InitEmailChangeRequest command) {
-        AuthUserEntity user = requireUserById(command.userId());
+    public void initEmailChange(UUID userId, InitEmailChangeRequest command) {
+        AuthUserEntity user = requireUserById(userId);
 
         verifyCurrentPassword(user, command.currentPassword());
 
@@ -45,7 +45,7 @@ public class ChangeEmailService {
         String code = otpService.buildOtp();
 
         EmailChangeOtpEntry entry = new EmailChangeOtpEntry(
-                command.userId(),
+                userId,
                 normalizedEmail,
                 code,
                 0,
@@ -53,27 +53,27 @@ public class ChangeEmailService {
                 null
         );
 
-        otpStorage.save(command.userId(), entry);
+        otpStorage.save(userId, entry);
         notificationDispatcher.sendOtp(normalizedEmail, AuthChannel.EMAIL, code);
     }
 
     @Transactional
-    public void confirmEmailChange(ConfirmEmailChangeRequest command) {
+    public void confirmEmailChange(UUID userId, ConfirmEmailChangeRequest command) {
         String normalizedEmail = AuthUserDataNormalizer.normalizeEmail(command.newEmail());
 
-        EmailChangeOtpEntry entry = otpStorage.find(command.userId())
+        EmailChangeOtpEntry entry = otpStorage.find(userId)
                 .orElseThrow(() -> new ChangeEmailException(ChangeEmailErrorCode.OTP_EXPIRED));
 
         checkNotBlocked(entry);
-        verifyOtpCode(command.userId(), entry, normalizedEmail, command.otp());
+        verifyOtpCode(userId, entry, normalizedEmail, command.otp());
 
         verifyEmailUniqueness(normalizedEmail);
 
-        AuthUserEntity user = requireUserById(command.userId());
+        AuthUserEntity user = requireUserById(userId);
         user.setEmail(normalizedEmail);
         userRepository.save(user);
 
-        otpStorage.delete(command.userId());
+        otpStorage.delete(userId);
     }
 
 

@@ -9,6 +9,7 @@ import kg.nurtelecom.web_system_personal_account.common.exception.NotificationEx
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingBusinessException;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingIntegrationException;
 import kg.nurtelecom.web_system_personal_account.profile.exception.TariffChangeAlreadyInProgressException;
+import kg.nurtelecom.web_system_personal_account.settings.exception.ChangeEmailException;
 import lombok.extern.slf4j.Slf4j;
 import org.postgresql.util.PSQLException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -211,6 +212,26 @@ public class GlobalExceptionHandler {
                 HttpStatus.CONFLICT,
                 ErrorCode.CONFLICT,
                 billingBusinessFailure.getOutboxSanitizedMessage(),
+                null
+        );
+    }
+
+    @ExceptionHandler(ChangeEmailException.class)
+    public ResponseEntity<ErrorResponse> handleChangeEmail(
+            ChangeEmailException changeEmailFailure,
+            HttpServletRequest request
+    ) {
+        ErrorCode errorCode = changeEmailFailure.getCode();
+        String customMessage = changeEmailFailure.getCustomMessage();
+        String responseMessage = customMessage == null || customMessage.isBlank()
+                ? errorCode.getMessage()
+                : customMessage;
+
+        return this.respond(
+                request,
+                errorCode.getStatus(),
+                errorCode,
+                responseMessage,
                 null
         );
     }

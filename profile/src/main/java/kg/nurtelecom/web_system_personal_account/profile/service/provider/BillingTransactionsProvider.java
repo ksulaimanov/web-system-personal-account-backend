@@ -1,5 +1,12 @@
 package kg.nurtelecom.web_system_personal_account.profile.service.provider;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.auth.service.AuthUserService;
 import kg.nurtelecom.web_system_personal_account.billing.client.BillingHttpClient;
 import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingPageResponse;
@@ -9,14 +16,6 @@ import kg.nurtelecom.web_system_personal_account.profile.payload.response.Recent
 import kg.nurtelecom.web_system_personal_account.profile.provider.TransactionsProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.ZoneOffset;
-import java.util.List;
-import java.util.UUID;
 
 import static kg.nurtelecom.web_system_personal_account.billing.util.BillingMoneyUtils.toMajor;
 
@@ -85,8 +84,8 @@ public class BillingTransactionsProvider implements TransactionsProvider {
         BigDecimal amount = toMajor(Math.abs(transactionResponse.amount()));
 
         String description = (
-                transactionResponse.description() != null && !transactionResponse.description().isBlank())
-                ? transactionResponse.description() : transactionResponse.title();
+                transactionResponse.description() != null && !transactionResponse.description().isBlank()) ? 
+                transactionResponse.description() : transactionResponse.title();
 
         String status = transactionResponse.type() != null ? transactionResponse.type().toUpperCase() : "UNKNOWN";
 

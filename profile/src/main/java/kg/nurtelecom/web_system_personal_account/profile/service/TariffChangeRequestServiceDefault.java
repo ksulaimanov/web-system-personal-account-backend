@@ -1,6 +1,7 @@
 package kg.nurtelecom.web_system_personal_account.profile.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.auth.service.AuthUserService;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEvent;
 import kg.nurtelecom.web_system_personal_account.job_processor.outbox.OutboxEventRepository;
@@ -14,8 +15,6 @@ import org.postgresql.util.ServerErrorMessage;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor

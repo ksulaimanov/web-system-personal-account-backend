@@ -11,7 +11,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
-public interface SupportTicketRepository  extends JpaRepository<SupportTicket, UUID> {
+public interface SupportTicketRepository extends JpaRepository<SupportTicket, UUID> {
 
     @Modifying
     @Query("""
@@ -23,20 +23,13 @@ public interface SupportTicketRepository  extends JpaRepository<SupportTicket, U
     int setJiraIssueKeyIfAbsent(@Param("ticketId") UUID ticketId,
                                 @Param("jiraIssueKey") String jiraIssueKey);
 
-    @Query("""
-            select t from SupportTicket t 
-            where t.userId = :userId 
-            and t.status in :statuses 
-            order by t.createdAt desc
-            """)
-    List<SupportTicket> findOpenByUserId(@Param("userId") UUID userId,
-                                         @Param("statuses") List<String> statuses,
-                                         Pageable pageable);
-
-
     List<SupportTicket> findByUserIdAndStatusInOrderByCreatedAtDesc(
             UUID userId,
             Collection<String> statuses,
             Pageable pageable
     );
+
+    List<SupportTicket> findByUserIdOrderByCreatedAtDesc(UUID userId);
+
+    SupportTicket findSupportTicketByTicketId(UUID ticketId);
 }

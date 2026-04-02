@@ -1,11 +1,10 @@
 package kg.nurtelecom.web_system_personal_account.profile.service;
 
+import java.util.List;
+import java.util.function.Supplier;
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
-import java.util.function.Supplier;
 
 @Component
 @Slf4j

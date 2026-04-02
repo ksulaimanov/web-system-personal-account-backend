@@ -2,6 +2,8 @@ package kg.nurtelecom.web_system_personal_account.profile.controller.api;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import java.time.LocalDate;
+import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.PageResponse;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.RecentTransactionDto;
 import kg.nurtelecom.web_system_personal_account.profile.service.TransactionService;
@@ -15,8 +17,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.LocalDate;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/profile/transactions")

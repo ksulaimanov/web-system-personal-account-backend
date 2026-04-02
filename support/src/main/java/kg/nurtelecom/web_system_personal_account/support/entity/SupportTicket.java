@@ -1,12 +1,11 @@
 package kg.nurtelecom.web_system_personal_account.support.entity;
 
-import java.time.OffsetDateTime;
-import java.util.UUID;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.OffsetDateTime;
+import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -32,11 +31,20 @@ public class SupportTicket {
     @Column(name = "category", nullable = false, length = 64)
     private String category;
 
+    @Column(name = "priority", length = 16)
+    private String priority;
+
+    @Column(name = "finance_subtype", length = 32)
+    private String financeSubtype;
+
     @Column(name = "status", nullable = false, length = 32)
     private String status;
 
     @Column(name = "resolution")
     private String resolution;
+
+    @Column(name = "rating")
+    private Integer rating;
 
     @Column(name = "jira_issue_key", length = 64)
     private String jiraIssueKey;

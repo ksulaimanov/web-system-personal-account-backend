@@ -1,8 +1,5 @@
 package kg.nurtelecom.web_system_personal_account.support.adapter;
 
-import java.time.OffsetDateTime;
-import java.util.List;
-import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.jira.adapter.JiraAdapter;
 import kg.nurtelecom.web_system_personal_account.jira.client.JiraClientProperties;
 import kg.nurtelecom.web_system_personal_account.jira.payload.request.JiraIssueBody;
@@ -10,13 +7,14 @@ import kg.nurtelecom.web_system_personal_account.jira.payload.response.JiraIssue
 import kg.nurtelecom.web_system_personal_account.jira.payload.response.JiraIssueGetResponse;
 import kg.nurtelecom.web_system_personal_account.support.adapter.model.JiraTicketStatusSyncResult;
 import kg.nurtelecom.web_system_personal_account.support.config.JiraIssueMappingProperties;
-import kg.nurtelecom.web_system_personal_account.support.entity.SupportTicket;
 import kg.nurtelecom.web_system_personal_account.support.enums.JiraFinanceTicketType;
 import kg.nurtelecom.web_system_personal_account.support.enums.JiraIssueType;
 import kg.nurtelecom.web_system_personal_account.support.enums.JiraTechTicketPriority;
-import kg.nurtelecom.web_system_personal_account.support.repository.SupportTicketRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.UUID;
 
 
 @Component
@@ -26,7 +24,6 @@ public class JiraSupportTicketAdapter implements SupportTicketAdapter {
     private final JiraAdapter jiraAdapter;
     private final JiraClientProperties jiraClientProperties;
     private final JiraIssueMappingProperties issueMappingProperties;
-    private final SupportTicketRepository repository;
 
     @Override
     public JiraIssueCreatedResponse createTechTicket(
@@ -71,11 +68,6 @@ public class JiraSupportTicketAdapter implements SupportTicketAdapter {
     @Override
     public JiraTicketStatusSyncResult getTicketStatus(String jiraIssueKey, UUID ticketId) {
         JiraIssueGetResponse response = jiraAdapter.getIssue(jiraIssueKey);
-
-        SupportTicket ticket = repository.findSupportTicketByTicketId(ticketId);
-        ticket.setStatus(response.statusName());
-        ticket.setUpdatedAt(OffsetDateTime.now());
-        repository.save(ticket);
 
         return new JiraTicketStatusSyncResult(response.statusName(), response.latestCommentText());
     }

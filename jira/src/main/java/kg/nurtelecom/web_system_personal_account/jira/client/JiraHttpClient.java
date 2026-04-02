@@ -1,5 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.jira.client;
 
+import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import kg.nurtelecom.web_system_personal_account.common.exception.jira.JiraHttpClientException;
 import kg.nurtelecom.web_system_personal_account.jira.adapter.JiraAdapter;
 import kg.nurtelecom.web_system_personal_account.jira.payload.request.JiraIssueBody;
@@ -41,24 +42,23 @@ public class JiraHttpClient implements JiraAdapter {
                     .body(JiraIssueCreatedResponse.class);
 
             if (response == null || response.key() == null || response.key().isBlank()) {
-                throw new JiraHttpClientException("Jira вернул пустой ключ задачи", true);
+                throw new JiraHttpClientException("Jira вернул пустой ключ задачи");
             }
 
             log.info("Создана задача в Jira: key={}, id={}", response.key(), response.id());
-            return response;
 
-        } catch (JiraHttpClientException ex) {
-            throw ex;
+            return response;
         } catch (HttpClientErrorException ex) {
-            log.error("Jira 4xx при создании задачи: summary={}, status={}, body={}",
-                    body.getFields().getSummary(), ex.getStatusCode(), ex.getResponseBodyAsString());
+            log.error("Jira 4xx при создании задачи: traceId={}, summary={}, status={}, body={}",
+                    ErrorResponse.currentTraceId(), body.getFields().getSummary(), ex.getStatusCode(), ex.getResponseBodyAsString());
+
             throw new JiraHttpClientException(
-                    "Jira 4xx error: " + ex.getStatusCode(), ex, true
+                    "Jira 4xx error: " + ex.getStatusCode(), ex
             );
         } catch (RestClientException ex) {
-            log.error("Jira временно недоступна при создании задачи: summary={}, error={}",
-                    body.getFields().getSummary(), ex.getMessage());
-            throw new JiraHttpClientException("Jira временно недоступна", ex, false);
+            log.error("Jira временно недоступна при создании задачи: traceId={}, summary={}, error={}",
+                    ErrorResponse.currentTraceId(), body.getFields().getSummary(), ex.getMessage());
+            throw new JiraHttpClientException("Jira временно недоступна", ex);
         }
     }
 
@@ -79,27 +79,23 @@ public class JiraHttpClient implements JiraAdapter {
                     .body(JiraIssueGetResponse.class);
 
             if (response == null) {
-                throw new JiraHttpClientException(
-                        "Jira вернул null для задачи: " + issueKey, true
-                );
+                throw new JiraHttpClientException("Jira вернул null для задачи: " + issueKey);
             }
 
-            log.debug("Получена задача из Jira: key={}, status={}",
-                    issueKey, response.statusName());
+            log.debug("Получена задача из Jira: key={}, status={}", issueKey, response.statusName());
+
             return response;
 
-        } catch (JiraHttpClientException ex) {
-            throw ex;
         } catch (HttpClientErrorException ex) {
-            log.error("Jira 4xx при получении задачи {}: status={}, body={}",
-                    issueKey, ex.getStatusCode(), ex.getResponseBodyAsString());
-            throw new JiraHttpClientException(
-                    "Jira 4xx error: " + ex.getStatusCode(), ex, true
-            );
+            log.error("Jira 4xx при получении задачи {}: traceId={}, status={}, body={}",
+                    ErrorResponse.currentTraceId(), issueKey, ex.getStatusCode(), ex.getResponseBodyAsString());
+
+            throw new JiraHttpClientException("Jira 4xx error: " + ex.getStatusCode(), ex);
         } catch (RestClientException ex) {
-            log.error("Jira временно недоступна при получении задачи {}: {}",
-                    issueKey, ex.getMessage());
-            throw new JiraHttpClientException("Jira временно недоступна", ex, false);
+            log.error("Jira временно недоступна при получении задачи {}: traceId={}, {}",
+                    ErrorResponse.currentTraceId(), issueKey, ex.getMessage());
+
+            throw new JiraHttpClientException("Jira временно недоступна", ex);
         }
     }
 
@@ -119,19 +115,16 @@ public class JiraHttpClient implements JiraAdapter {
                     .toBodilessEntity();
 
             log.info("Задача обновлена в Jira: key={}", issueKey);
-
-        } catch (JiraHttpClientException ex) {
-            throw ex;
         } catch (HttpClientErrorException ex) {
-            log.error("Jira 4xx при обновлении задачи {}: status={}, body={}",
-                    issueKey, ex.getStatusCode(), ex.getResponseBodyAsString());
-            throw new JiraHttpClientException(
-                    "Jira 4xx error при update: " + ex.getStatusCode(), ex, true
-            );
+            log.error("Jira 4xx при обновлении задачи {}: traceId={}, status={}, body={}",
+                    ErrorResponse.currentTraceId(), issueKey, ex.getStatusCode(), ex.getResponseBodyAsString());
+
+            throw new JiraHttpClientException("Jira 4xx error при update: " + ex.getStatusCode(), ex);
         } catch (RestClientException ex) {
-            log.error("Jira временно недоступна при обновлении задачи {}: {}",
-                    issueKey, ex.getMessage());
-            throw new JiraHttpClientException("Jira временно недоступна", ex, false);
+            log.error("Jira временно недоступна при обновлении задачи {}: traceId={}, {}",
+                    ErrorResponse.currentTraceId(), issueKey, ex.getMessage());
+
+            throw new JiraHttpClientException("Jira временно недоступна", ex);
         }
     }
 }

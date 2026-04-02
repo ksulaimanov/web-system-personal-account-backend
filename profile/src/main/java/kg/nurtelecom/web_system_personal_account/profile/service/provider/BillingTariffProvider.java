@@ -23,10 +23,10 @@ public class BillingTariffProvider implements TariffProvider {
     private final AuthUserService authUserService;
 
     @Override
-    public TariffDto getTariff(UUID userId) {
+    public TariffDto getTariff(UUID userId, String language) {
         String ban = authUserService.getBanByUserId(userId);
 
-        BillingProfileResponse profile = billingHttpClient.getProfile(ban);
+        BillingProfileResponse profile = billingHttpClient.getProfile(ban, language);
 
         if (profile == null || profile.currentPricePlan() == null) {
             return null;
@@ -36,9 +36,9 @@ public class BillingTariffProvider implements TariffProvider {
     }
 
     @Override
-    public List<TariffPlanResponse> getAvailableTariffPlans(UUID userId) {
+    public List<TariffPlanResponse> getAvailableTariffPlans(UUID userId, String language) {
         String ban = authUserService.getBanByUserId(userId);
-        List<BillingTariffPlanResponse> plans = billingHttpClient.getAvailableTariffPlans(ban);
+        List<BillingTariffPlanResponse> plans = billingHttpClient.getAvailableTariffPlans(ban, language);
 
         if (plans == null) {
             return List.of();

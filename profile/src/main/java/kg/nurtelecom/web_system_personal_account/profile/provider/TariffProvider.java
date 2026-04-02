@@ -6,7 +6,7 @@ import kg.nurtelecom.web_system_personal_account.profile.payload.response.Tariff
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.TariffPlanResponse;
 
 public interface TariffProvider {
-    TariffDto getTariff(UUID userId);
+    TariffDto getTariff(UUID userId, String language);
     
-    List<TariffPlanResponse> getAvailableTariffPlans(UUID userId);
+    List<TariffPlanResponse> getAvailableTariffPlans(UUID userId, String language);
 }

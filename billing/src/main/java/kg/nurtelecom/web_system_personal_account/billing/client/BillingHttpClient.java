@@ -39,10 +39,11 @@ public class BillingHttpClient {
         }
     }
 
-    public BillingProfileResponse getProfile(String ban) {
+    public BillingProfileResponse getProfile(String ban, String language) {
         try {
             return billingRestClient.get()
                     .uri("/api/profiles/{ban}", ban)
+                    .header("Accept-Language", language)
                     .retrieve()
                     .body(BillingProfileResponse.class);
         } catch (Exception ex) {
@@ -105,10 +106,11 @@ public class BillingHttpClient {
         }
     }
 
-    public List<BillingTariffPlanResponse> getAvailableTariffPlans(String ban) {
+    public List<BillingTariffPlanResponse> getAvailableTariffPlans(String ban, String language) {
         try {
             return billingRestClient.get()
                     .uri("/api/price-plans/{ban}/available", ban)
+                    .header("Accept-Language", language)
                     .retrieve()
                     .body(new ParameterizedTypeReference<List<BillingTariffPlanResponse>>() {});
         } catch (Exception ex) {

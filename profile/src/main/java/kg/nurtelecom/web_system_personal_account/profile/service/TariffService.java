@@ -14,11 +14,11 @@ public class TariffService {
 
     private final TariffProvider tariffProvider;
 
-    public TariffDto getCurrentTariff(UUID userId) {
-        return tariffProvider.getTariff(userId);
+    public TariffDto getCurrentTariff(UUID userId, String language) {
+        return tariffProvider.getTariff(userId, language);
     }
 
-    public List<TariffPlanResponse> getAvailableTariffPlans(UUID userId) {
-        return tariffProvider.getAvailableTariffPlans(userId);
+    public List<TariffPlanResponse> getAvailableTariffPlans(UUID userId, String language) {
+        return tariffProvider.getAvailableTariffPlans(userId, language);
     }
 }

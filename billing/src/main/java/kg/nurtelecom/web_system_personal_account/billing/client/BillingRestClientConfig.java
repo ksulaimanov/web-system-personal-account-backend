@@ -19,7 +19,6 @@ public class BillingRestClientConfig {
         return RestClient.builder()
                 .baseUrl(properties.getBaseUrl())
                 .defaultHeader("Service-Api-Key", properties.getApiKey())
-                .defaultHeader("Accept-Language", "RU")
                 .requestFactory(factory)
                 .build();
     }

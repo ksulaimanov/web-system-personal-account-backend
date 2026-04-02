@@ -32,7 +32,7 @@ public class ProfileService {
 
     private final ProfileLimitsProperties profileLimitsProperties;
 
-    public ProfileResponse getProfile(UUID userId) {
+    public ProfileResponse getProfile(UUID userId, String language) {
 
         BalanceDto balance = profileBlockFetcher.getObjectBlock(
                 BLOCK_BALANCE,
@@ -41,7 +41,7 @@ public class ProfileService {
 
         TariffDto tariff = profileBlockFetcher.getObjectBlock(
                 BLOCK_TARIFF,
-                () -> tariffProvider.getTariff(userId)
+                () -> tariffProvider.getTariff(userId, language)
         );
 
         List<ServiceEnabledDto> activeServices = profileBlockFetcher.getListBlock(

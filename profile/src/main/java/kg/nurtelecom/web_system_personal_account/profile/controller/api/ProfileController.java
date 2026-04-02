@@ -18,13 +18,13 @@ public class ProfileController {
     private final ProfileService profileService;
 
     @GetMapping
-    public ResponseEntity<ProfileResponse> getProfile() {
+    public ResponseEntity<ProfileResponse> getProfile(String language) {
 
         UUID userId = (UUID) SecurityContextHolder.getContext()
                 .getAuthentication()
                 .getPrincipal();
 
-        ProfileResponse response = profileService.getProfile(userId);
+        ProfileResponse response = profileService.getProfile(userId, language);
 
         return ResponseEntity.ok(response);
     }

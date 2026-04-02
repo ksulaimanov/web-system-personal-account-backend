@@ -7,6 +7,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
 @Configuration
@@ -20,7 +21,7 @@ public class JiraRestClientConfig {
         factory.setReadTimeout((int) properties.getReadTimeout().toMillis());
 
         String credentials = properties.getEmail() + ":" + properties.getApiToken();
-        String basicAuth = "Basic " + Base64.getEncoder().encodeToString(credentials.getBytes());
+        String basicAuth = "Basic " + Base64.getEncoder().encodeToString(credentials.getBytes(StandardCharsets.UTF_8));
 
         return RestClient.builder()
                 .baseUrl(properties.getBaseUrl())

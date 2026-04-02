@@ -75,6 +75,7 @@ public class SupportTicketServiceDefault implements SupportTicketService {
     }
 
     @Override
+    @Transactional
     public List<SupportTicketListItemResponse> getUserTickets(UUID userId) {
         List<SupportTicket> supportTickets = repository.findByUserIdOrderByCreatedAtDesc(userId);
 

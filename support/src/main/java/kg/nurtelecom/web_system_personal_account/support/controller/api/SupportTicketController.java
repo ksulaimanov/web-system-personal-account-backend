@@ -28,7 +28,7 @@ public class SupportTicketController {
 
     @GetMapping
     public ResponseEntity<List<SupportTicketListItemResponse>> getTickets() {
-        UUID userId = resolveUserId();
+        UUID userId = resolveAuthenticatedUserId();
         List<SupportTicketListItemResponse> userTickets = service.getUserTickets(userId);
 
         return ResponseEntity.ok(userTickets);
@@ -36,7 +36,7 @@ public class SupportTicketController {
 
     @PostMapping
     public ResponseEntity<Map<String, UUID>> createTicket(@Valid @RequestBody SupportTicketCreateRequest request) {
-        UUID userId = resolveUserId();
+        UUID userId = resolveAuthenticatedUserId();
         UUID ticketId = service.createTicket(userId, request);
 
         return ResponseEntity.ok(Map.of("ticketId", ticketId));
@@ -44,7 +44,7 @@ public class SupportTicketController {
 
     @GetMapping("/{ticketId}")
     public ResponseEntity<SupportTicketDetailsResponse> getTicketStatus(@PathVariable UUID ticketId) {
-        UUID userId = resolveUserId();
+        UUID userId = resolveAuthenticatedUserId();
 
         return ResponseEntity.ok(service.getTicketStatus(userId, ticketId));
     }
@@ -53,13 +53,21 @@ public class SupportTicketController {
     public ResponseEntity<Map<String, UUID>> rateTicket(
             @PathVariable UUID ticketId,
             @Valid @RequestBody TicketRatingRequest request) {
-        UUID userId = resolveUserId();
+        UUID userId = resolveAuthenticatedUserId();
         service.rateTicket(userId, ticketId, request);
 
         return ResponseEntity.ok(Map.of("ticketId", ticketId));
     }
 
-    private UUID resolveUserId() {
-        return (UUID) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    private UUID resolveAuthenticatedUserId() {
+        Object principal = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getPrincipal();
+
+        if (principal instanceof UUID userId) {
+            return userId;
+        }
+
+        throw new IllegalArgumentException("Invalid principal type");
     }
 }

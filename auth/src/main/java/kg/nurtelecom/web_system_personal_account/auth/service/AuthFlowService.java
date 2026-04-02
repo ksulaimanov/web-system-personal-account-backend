@@ -1,18 +1,30 @@
 package kg.nurtelecom.web_system_personal_account.auth.service;
 
+import java.util.Collections;
+import java.util.Map;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
-import kg.nurtelecom.web_system_personal_account.auth.enums.*;
+import kg.nurtelecom.web_system_personal_account.auth.enums.AuthChannel;
+import kg.nurtelecom.web_system_personal_account.auth.enums.AuthEventType;
+import kg.nurtelecom.web_system_personal_account.auth.enums.AuthMethod;
+import kg.nurtelecom.web_system_personal_account.auth.enums.AuthReason;
+import kg.nurtelecom.web_system_personal_account.auth.enums.AuthStatus;
 import kg.nurtelecom.web_system_personal_account.auth.payload.ClientInfo;
 import kg.nurtelecom.web_system_personal_account.auth.payload.response.AuthResult;
 import kg.nurtelecom.web_system_personal_account.auth.telegram.TelegramLinkService;
 import kg.nurtelecom.web_system_personal_account.auth.util.AuthUserDataNormalizer;
-import kg.nurtelecom.web_system_personal_account.common.exception.auth.*;
+import kg.nurtelecom.web_system_personal_account.common.exception.auth.EmailAlreadyUsedException;
+import kg.nurtelecom.web_system_personal_account.common.exception.auth.EmailRequiredException;
+import kg.nurtelecom.web_system_personal_account.common.exception.auth.InvalidOtpException;
+import kg.nurtelecom.web_system_personal_account.common.exception.auth.InvalidPasswordException;
+import kg.nurtelecom.web_system_personal_account.common.exception.auth.InvalidPhoneException;
+import kg.nurtelecom.web_system_personal_account.common.exception.auth.OtpBlockedException;
+import kg.nurtelecom.web_system_personal_account.common.exception.auth.OtpExpiredException;
+import kg.nurtelecom.web_system_personal_account.common.exception.auth.PasswordAlreadySetException;
+import kg.nurtelecom.web_system_personal_account.common.exception.auth.TelegramNotLinkedException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
-import java.util.Map;
 
 @Slf4j
 @Service
@@ -48,12 +60,12 @@ public class AuthFlowService {
     }
 
     public AuthResult requestEmailOtp(String phone, String email) {
-        String normalizedPhone = requireNormalizedPhone(phone);
-        String normalizedEmail;
-
+        
         validateEmailRequired(email);
-        normalizedEmail = normalizeEmail(email);
 
+        String normalizedEmail = normalizeEmail(email);
+        String normalizedPhone = requireNormalizedPhone(phone);
+        
         ensureEmailNotTaken(normalizedPhone, normalizedEmail);
 
         otpService.issueOtp(normalizedPhone, normalizedEmail, AuthChannel.EMAIL);
@@ -256,11 +268,11 @@ public class AuthFlowService {
                     clientInfo,
                     meta == null ? Collections.emptyMap() : meta
             );
-        } catch (Exception e) {
+        } catch (Exception ex) {
             log.error(
                     "Audit logging failed: userId={}, eventType={}, method={}, success={}",
                     user != null ? user.getId() : null,
-                    eventType, method, success, e);
+                    eventType, method, success, ex);
         }
     }
 

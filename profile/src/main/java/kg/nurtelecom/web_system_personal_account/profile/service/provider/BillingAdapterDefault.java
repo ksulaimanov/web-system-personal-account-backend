@@ -13,8 +13,8 @@ public class BillingAdapterDefault implements BillingAdapter {
     private final BillingHttpClient billingHttpClient;
 
     @Override
-    public String getCurrentTariffPlan(String ban) {
-        BillingProfileResponse profile = billingHttpClient.getProfile(ban);
+    public String getCurrentTariffPlan(String ban, String language) {
+        BillingProfileResponse profile = billingHttpClient.getProfile(ban, language);
 
         if (profile == null || profile.currentPricePlan() == null) {
             return null;

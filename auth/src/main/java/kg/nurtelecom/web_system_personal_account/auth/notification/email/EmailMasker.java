@@ -21,9 +21,9 @@ public final class EmailMasker {
             return localPart.charAt(0) + "*" + domainPart;
         }
 
-        return localPart.charAt(0)
-                + "***"
-                + localPart.charAt(localPart.length() - 1)
-                + domainPart;
+        return localPart.charAt(0) + 
+                "***" + 
+                localPart.charAt(localPart.length() - 1) + 
+                domainPart;
     }
 }

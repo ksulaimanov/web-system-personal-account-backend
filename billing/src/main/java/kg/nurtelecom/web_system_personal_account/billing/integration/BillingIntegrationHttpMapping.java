@@ -1,4 +1,4 @@
-package kg.nurtelecom.web_system_personal_account.exception;
+package kg.nurtelecom.web_system_personal_account.billing.integration;
 
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorCode;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingIntegrationException;

@@ -1,5 +1,6 @@
 package kg.nurtelecom.web_system_personal_account.auth.telegram;
 
+import java.util.List;
 import kg.nurtelecom.web_system_personal_account.auth.util.AuthUserDataNormalizer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -13,8 +14,6 @@ import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.Keyboard
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.KeyboardRow;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
-
-import java.util.List;
 
 @Component
 @Slf4j
@@ -37,7 +36,7 @@ public class TelegramOtpBot implements LongPollingSingleThreadUpdateConsumer {
             return;
         }
         if (message.hasText()) {
-            sendInstructionMessage(message,chatId);
+            sendInstructionMessage(message, chatId);
         }
     }
 
@@ -86,10 +85,12 @@ public class TelegramOtpBot implements LongPollingSingleThreadUpdateConsumer {
 
         SendMessage reply = SendMessage.builder()
                 .chatId(chatId)
-                .text("""
+                .text(
+                    """
                         Вы успешно привязали телеграм\uD83E\uDD16\s
                         
-                        Вернитесь на сайт и нажмите кнопку <pre>Получить код</pre>""")
+                        Вернитесь на сайт и нажмите кнопку <pre>Получить код</pre>
+                    """)
                 .parseMode("HTML")
                 .build();
         try {

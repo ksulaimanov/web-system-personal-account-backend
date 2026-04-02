@@ -3,6 +3,8 @@ package kg.nurtelecom.web_system_personal_account.auth.service;
 import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import java.util.Optional;
+import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.auth.entity.AuthUserEntity;
 import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserRepository;
 import kg.nurtelecom.web_system_personal_account.auth.util.AuthUserDataNormalizer;
@@ -11,9 +13,6 @@ import kg.nurtelecom.web_system_personal_account.common.exception.billing.BanNot
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
-
-import java.util.Optional;
-import java.util.UUID;
 
 @Validated
 @Service

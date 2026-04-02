@@ -1,17 +1,23 @@
 package kg.nurtelecom.web_system_personal_account.billing.client;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import kg.nurtelecom.web_system_personal_account.billing.integration.BillingErrorHandler;
 import kg.nurtelecom.web_system_personal_account.billing.payload.request.TransactionFilterRequest;
-import kg.nurtelecom.web_system_personal_account.billing.payload.response.*;
+import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingBalanceResponse;
+import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingPageResponse;
+import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingProfileResponse;
+import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceAvailableResponse;
+import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceCategoryResponse;
+import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceEnabledResponse;
+import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingServiceOperationResponse;
+import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingTariffPlanResponse;
+import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingTransactionResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
-
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
-
 
 @Component
 @RequiredArgsConstructor
@@ -33,10 +39,11 @@ public class BillingHttpClient {
         }
     }
 
-    public BillingProfileResponse getProfile(String ban) {
+    public BillingProfileResponse getProfile(String ban, String language) {
         try {
             return billingRestClient.get()
                     .uri("/api/profiles/{ban}", ban)
+                    .header("Accept-Language", language)
                     .retrieve()
                     .body(BillingProfileResponse.class);
         } catch (Exception ex) {
@@ -99,10 +106,11 @@ public class BillingHttpClient {
         }
     }
 
-    public List<BillingTariffPlanResponse> getAvailableTariffPlans(String ban) {
+    public List<BillingTariffPlanResponse> getAvailableTariffPlans(String ban, String language) {
         try {
             return billingRestClient.get()
                     .uri("/api/price-plans/{ban}/available", ban)
+                    .header("Accept-Language", language)
                     .retrieve()
                     .body(new ParameterizedTypeReference<List<BillingTariffPlanResponse>>() {});
         } catch (Exception ex) {

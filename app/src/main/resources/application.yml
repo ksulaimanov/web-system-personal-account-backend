@@ -54,6 +54,21 @@ billing:
     connect-timeout: 3s
     read-timeout: 5s
 
+jira:
+  client:
+    base-url: ${JIRA_BASE_URL}
+    email: ${JIRA_EMAIL}
+    api-token: ${JIRA_API_TOKEN}
+    project-key: ${JIRA_PROJECT_KEY}
+    connect-timeout: 3s
+    read-timeout: 5s
+  issue-mapping:
+    issue-type:
+      tech: ${JIRA_ISSUE_TYPE_TECH:10003}
+      tariff: ${JIRA_ISSUE_TYPE_TARIFF:10006}
+      finance: ${JIRA_ISSUE_TYPE_FINANCE:10004}
+      other: ${JIRA_ISSUE_TYPE_OTHER:10005}
+
 otp:
   ttl: ${OTP_TTL_SECONDS}
   block:
@@ -70,7 +85,12 @@ otp:
 auth:
   security:
     public-paths:
-      - /api/auth/**
+      - /api/auth/start
+      - /api/auth/otp/email
+      - /api/auth/otp/telegram
+      - /api/auth/otp/verify
+      - /api/auth/login/password
+      - /api/auth/password/setup
       - /health
 
 session:

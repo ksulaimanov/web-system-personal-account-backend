@@ -1,8 +1,7 @@
 package kg.nurtelecom.web_system_personal_account.profile.payload.response;
 
-import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceEnabledDto;
-
 import java.util.List;
+import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceEnabledDto;
 
 public record ProfileResponse(
         BalanceDto balance,
@@ -12,17 +11,17 @@ public record ProfileResponse(
         List<OpenTicketDto> openTickets,
         TariffChangeDto tariffChange
 ) {
-        public ProfileResponse {
-                activeServices = activeServices == null
-                        ? List.of()
-                        : List.copyOf(activeServices);
+    public ProfileResponse {
+        activeServices = activeServices == null ?
+                List.of() :
+                List.copyOf(activeServices);
 
-                recentTransactions = recentTransactions == null
-                        ? List.of()
-                        : List.copyOf(recentTransactions);
+        recentTransactions = recentTransactions == null ?
+                List.of() :
+                List.copyOf(recentTransactions);
 
-                openTickets = openTickets == null
-                        ? List.of()
-                        : List.copyOf(openTickets);
-        }
+        openTickets = openTickets == null ?
+                List.of() :
+                List.copyOf(openTickets);
+    }
 }

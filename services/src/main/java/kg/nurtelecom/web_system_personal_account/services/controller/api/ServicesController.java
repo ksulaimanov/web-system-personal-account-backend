@@ -1,5 +1,7 @@
 package kg.nurtelecom.web_system_personal_account.services.controller.api;
 
+import java.util.List;
+import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceAvailableDto;
 import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceCategoryDto;
 import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceEnabledDto;
@@ -10,9 +12,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor

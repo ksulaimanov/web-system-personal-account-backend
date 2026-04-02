@@ -4,8 +4,11 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import kg.nurtelecom.web_system_personal_account.auth.redis.model.SessionEntry;
+import java.io.IOException;
+import java.util.List;
+import java.util.Optional;
 import kg.nurtelecom.web_system_personal_account.auth.config.AuthSecurityProperties;
+import kg.nurtelecom.web_system_personal_account.auth.redis.model.SessionEntry;
 import kg.nurtelecom.web_system_personal_account.auth.security.SessionIdExtractor;
 import kg.nurtelecom.web_system_personal_account.auth.security.handler.JsonAuthenticationEntryPoint;
 import kg.nurtelecom.web_system_personal_account.auth.service.SessionService;
@@ -18,10 +21,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import java.io.IOException;
-import java.util.List;
-import java.util.Optional;
-
 @Component
 @RequiredArgsConstructor
 public class SessionAuthenticationFilter extends OncePerRequestFilter {
@@ -31,6 +30,10 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
     private final SessionIdExtractor sessionIdExtractor;
     private final AuthSecurityProperties authSecurityProperties;
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
+    private static final List<String> AUTHENTICATED_PATHS = List.of(
+            "/api/auth/change-email/init",
+            "/api/auth/change-email/confirm"
+    );
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -76,11 +79,20 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private boolean isPublicPath(String path) {
+        if (isAuthenticatedPath(path)) {
+            return false;
+        }
+
         return authSecurityProperties.getPublicPaths()
                 .stream()
                 .anyMatch(pattern -> pathMatcher
                         .match(pattern, path)
                 );
+    }
+
+    private boolean isAuthenticatedPath(String path) {
+        return AUTHENTICATED_PATHS.stream()
+                .anyMatch(pattern -> pathMatcher.match(pattern, path));
     }
 
     private static final class SessionInvalidException

@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface SupportTicketRepository extends JpaRepository<SupportTicket, UUID> {
@@ -30,6 +31,4 @@ public interface SupportTicketRepository extends JpaRepository<SupportTicket, UU
     );
 
     List<SupportTicket> findByUserIdOrderByCreatedAtDesc(UUID userId);
-
-    SupportTicket findSupportTicketByTicketId(UUID ticketId);
 }

@@ -5,6 +5,8 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+
+import kg.nurtelecom.web_system_personal_account.common.exception.jira.TicketNotFoundException;
 import kg.nurtelecom.web_system_personal_account.support.adapter.model.JiraTicketStatusSyncResult;
 import kg.nurtelecom.web_system_personal_account.support.adapter.SupportTicketAdapter;
 import kg.nurtelecom.web_system_personal_account.support.entity.SupportTicket;
@@ -52,7 +54,7 @@ public class SupportTicketServiceDefault implements SupportTicketService {
     @Transactional
     public SupportTicketDetailsResponse getTicketStatus(UUID userId, UUID ticketId) {
         SupportTicket ticket = repository.findById(ticketId)
-                .orElseThrow(() -> new IllegalArgumentException("Тикет не найден: " + ticketId));
+                .orElseThrow(() -> new TicketNotFoundException("Тикет не найден: " + ticketId));
 
         validateAccess(userId, ticket);
 
@@ -125,9 +127,10 @@ public class SupportTicketServiceDefault implements SupportTicketService {
     @Transactional
     public void rateTicket(UUID userId, UUID ticketId, TicketRatingRequest request) {
         SupportTicket ticket = repository.findById(ticketId)
-                .orElseThrow(() -> new IllegalArgumentException("Тикет не найден: " + ticketId));
+                .orElseThrow(() -> new TicketNotFoundException("Тикет не найден: " + ticketId));
 
         validateAccess(userId, ticket);
+        syncTicketWithJiraIfNeeded(ticket);
 
         String status = ticket.getStatus();
         boolean isResolved = SupportTicketStatus.RESOLVED.getDisplayName().equals(status)

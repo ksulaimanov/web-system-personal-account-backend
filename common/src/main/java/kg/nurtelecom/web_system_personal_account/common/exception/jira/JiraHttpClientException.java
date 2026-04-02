@@ -1,20 +1,22 @@
 package kg.nurtelecom.web_system_personal_account.common.exception.jira;
 
+import kg.nurtelecom.web_system_personal_account.common.error.ErrorCode;
+import kg.nurtelecom.web_system_personal_account.common.exception.CodeAwareException;
 import lombok.Getter;
 
 @Getter
-public class JiraHttpClientException extends RuntimeException {
+public class JiraHttpClientException extends RuntimeException implements CodeAwareException {
 
-    private final boolean permanent;
-
-    public JiraHttpClientException(String message, boolean permanent) {
+    public JiraHttpClientException(String message) {
         super(message);
-        this.permanent = permanent;
     }
 
-    public JiraHttpClientException(String message, Throwable cause, boolean permanent) {
+    public JiraHttpClientException(String message, Throwable cause) {
         super(message, cause);
-        this.permanent = permanent;
     }
 
+    @Override
+    public ErrorCode getCode() {
+        return ErrorCode.JIRA_UNAVAILABLE;
+    }
 }

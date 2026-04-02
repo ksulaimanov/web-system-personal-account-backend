@@ -85,7 +85,12 @@ otp:
 auth:
   security:
     public-paths:
-      - /api/auth/**
+      - /api/auth/start
+      - /api/auth/otp/email
+      - /api/auth/otp/telegram
+      - /api/auth/otp/verify
+      - /api/auth/login/password
+      - /api/auth/password/setup
       - /health
 
 session:

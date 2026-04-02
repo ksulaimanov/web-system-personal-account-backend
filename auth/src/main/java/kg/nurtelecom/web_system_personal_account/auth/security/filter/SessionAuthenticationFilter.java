@@ -30,6 +30,10 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
     private final SessionIdExtractor sessionIdExtractor;
     private final AuthSecurityProperties authSecurityProperties;
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
+    private static final List<String> AUTHENTICATED_PATHS = List.of(
+            "/api/auth/change-email/init",
+            "/api/auth/change-email/confirm"
+    );
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -75,11 +79,20 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private boolean isPublicPath(String path) {
+        if (isAuthenticatedPath(path)) {
+            return false;
+        }
+
         return authSecurityProperties.getPublicPaths()
                 .stream()
                 .anyMatch(pattern -> pathMatcher
                         .match(pattern, path)
                 );
+    }
+
+    private boolean isAuthenticatedPath(String path) {
+        return AUTHENTICATED_PATHS.stream()
+                .anyMatch(pattern -> pathMatcher.match(pattern, path));
     }
 
     private static final class SessionInvalidException

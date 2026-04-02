@@ -42,6 +42,10 @@ public class SecurityConfig {
                         .accessDeniedHandler(accessDeniedHandler)
                 )
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(
+                                "/api/auth/change-email/init",
+                                "/api/auth/change-email/confirm"
+                        ).authenticated()
                         .requestMatchers(authSecurityProperties.getPublicPaths().toArray(String[]::new)).permitAll()
                         .anyRequest().authenticated()
                 )

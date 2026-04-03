@@ -1,12 +1,11 @@
-package kg.nurtelecom.web_system_personal_account.profile.service.provider;
+package kg.nurtelecom.web_system_personal_account.transactions.service.provider;
 
 import kg.nurtelecom.web_system_personal_account.auth.service.AuthUserService;
 import kg.nurtelecom.web_system_personal_account.billing.client.BillingHttpClient;
 import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingPageResponse;
 import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingTransactionResponse;
-import kg.nurtelecom.web_system_personal_account.profile.payload.response.PageResponse;
-import kg.nurtelecom.web_system_personal_account.profile.payload.response.RecentTransactionDto;
-import kg.nurtelecom.web_system_personal_account.profile.provider.TransactionsProvider;
+import kg.nurtelecom.web_system_personal_account.transactions.payload.response.PageResponse;
+import kg.nurtelecom.web_system_personal_account.transactions.payload.response.RecentTransactionDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;

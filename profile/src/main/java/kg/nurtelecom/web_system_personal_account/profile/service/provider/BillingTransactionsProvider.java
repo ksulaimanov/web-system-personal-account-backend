@@ -56,7 +56,7 @@ public class BillingTransactionsProvider implements TransactionsProvider {
     }
 
     public RecentTransactionDto toDto(BillingTransactionResponse transactionResponse) {
-        BigDecimal amount = toMajor(Math.abs(transactionResponse.amount()));
+        BigDecimal amount = toMajor(transactionResponse.amount());
 
         String description = (transactionResponse.description() != null && !transactionResponse.description().isBlank())
                 ? transactionResponse.description() : transactionResponse.title();

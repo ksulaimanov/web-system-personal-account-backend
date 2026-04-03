@@ -22,6 +22,7 @@ public enum ErrorCode {
     OTP_BLOCKED(HttpStatus.BAD_REQUEST, "Verification code is blocked"),
     TOO_MANY_ATTEMPTS(HttpStatus.BAD_REQUEST, "Too many attempts. Please try again later"),
     EMAIL_ALREADY_USED(HttpStatus.BAD_REQUEST, "Email is already in use"),
+    EMAIL_NOT_BELONGS_TO_USER(HttpStatus.BAD_REQUEST, "The email address doesn't belong to the user"),
     EMAIL_REQUIRED(HttpStatus.BAD_REQUEST, "Email is required"),
     TELEGRAM_NOT_LINKED(HttpStatus.BAD_REQUEST, "Telegram account is not linked"),
     PASSWORD_ALREADY_SET(HttpStatus.BAD_REQUEST, "Password is already set"),

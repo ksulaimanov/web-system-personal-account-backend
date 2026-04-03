@@ -1,4 +1,4 @@
-package kg.nurtelecom.web_system_personal_account.profile.payload.request;
+package kg.nurtelecom.web_system_personal_account.transactions.payload.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;

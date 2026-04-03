@@ -2,8 +2,10 @@ package kg.nurtelecom.web_system_personal_account.transactions.payload.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import kg.nurtelecom.web_system_personal_account.transactions.payload.validation.ValidTransactionDateRange;
 
 
+@ValidTransactionDateRange
 public record ProfileTransactionRequest(
         @NotBlank
         @Pattern(

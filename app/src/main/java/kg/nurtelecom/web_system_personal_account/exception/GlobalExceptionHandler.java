@@ -7,6 +7,7 @@ import kg.nurtelecom.web_system_personal_account.billing.integration.BillingInte
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorCode;
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import kg.nurtelecom.web_system_personal_account.common.exception.CodeAwareException;
+import kg.nurtelecom.web_system_personal_account.common.exception.ClientFacingErrorException;
 import kg.nurtelecom.web_system_personal_account.common.exception.NotificationErrorCode;
 import kg.nurtelecom.web_system_personal_account.common.exception.NotificationException;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingBusinessException;
@@ -25,9 +26,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.NoHandlerFoundException;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @RestControllerAdvice
 @Slf4j
@@ -217,6 +215,19 @@ public class GlobalExceptionHandler {
                 billingBusinessFailure.getOutboxSanitizedMessage(),
                 null
         );
+    }
+
+    @ExceptionHandler(ClientFacingErrorException.class)
+    public ResponseEntity<ErrorResponse> handleCodeAwareRuntime(
+            ClientFacingErrorException exception,
+            HttpServletRequest request
+    ) {
+        ErrorCode errorCode = exception.getCode();
+        String message = exception.getMessage();
+        if (message == null || message.isBlank()) {
+            message = errorCode.getMessage();
+        }
+        return this.respond(request, errorCode.getStatus(), errorCode, message, null);
     }
 
     @ExceptionHandler(ChangeEmailException.class)

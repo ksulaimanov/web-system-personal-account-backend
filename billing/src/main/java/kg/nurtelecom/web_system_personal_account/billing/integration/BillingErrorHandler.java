@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
+import java.net.http.HttpConnectTimeoutException;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeoutException;
@@ -21,6 +22,7 @@ import org.springframework.web.client.RestClientResponseException;
 @Component
 public class BillingErrorHandler {
 
+    private static final int MAX_CAUSE_CHAIN_DEPTH = 20;
     private static final String ERROR_BUSINESS_REJECTION = "BILLING_BUSINESS_REJECTION";
 
     private static final List<Class<? extends Exception>> NETWORK_EXCEPTION_TYPES = List.of(
@@ -32,7 +34,8 @@ public class BillingErrorHandler {
 
     private static final List<Class<? extends Exception>> TIMEOUT_EXCEPTION_TYPES = List.of(
             TimeoutException.class,
-            SocketTimeoutException.class
+            SocketTimeoutException.class,
+            HttpConnectTimeoutException.class
     );
 
     public RuntimeException mapFailure(String billingOperationName, Exception failure) {
@@ -53,7 +56,7 @@ public class BillingErrorHandler {
         if (failure instanceof RestClientResponseException e) {
             return fromHttpError(billingOperationName, e);
         }
-        if (isTimeoutException(failure)) {
+        if (hasTimeoutInCauseChain(failure)) {
             return fromTimeout(billingOperationName, failure);
         }
         if (isNetworkException(failure)) {
@@ -66,8 +69,19 @@ public class BillingErrorHandler {
         return NETWORK_EXCEPTION_TYPES.stream().anyMatch(type -> type.isInstance(failure));
     }
 
-    private boolean isTimeoutException(Exception failure) {
-        return TIMEOUT_EXCEPTION_TYPES.stream().anyMatch(type -> type.isInstance(failure));
+    private boolean hasTimeoutInCauseChain(Exception failure) {
+        Throwable current = failure;
+        for (int depth = 0; depth < MAX_CAUSE_CHAIN_DEPTH && current != null; depth++) {
+            if (current instanceof Exception exceptionInChain) {
+                boolean matchesTimeoutType = TIMEOUT_EXCEPTION_TYPES.stream()
+                        .anyMatch(timeoutType -> timeoutType.isInstance(exceptionInChain));
+                if (matchesTimeoutType) {
+                    return true;
+                }
+            }
+            current = current.getCause();
+        }
+        return false;
     }
 
     private RuntimeException fromHttpError(String billingOperationName, RestClientResponseException httpError) {

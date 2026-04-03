@@ -1,5 +1,7 @@
 package kg.nurtelecom.web_system_personal_account.billing.integration;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
@@ -7,11 +9,15 @@ import java.net.UnknownHostException;
 import java.net.http.HttpConnectTimeoutException;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.TimeoutException;
+import kg.nurtelecom.web_system_personal_account.common.error.ErrorCode;
 import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
+import kg.nurtelecom.web_system_personal_account.common.exception.ClientFacingErrorException;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingBusinessException;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingIntegrationErrorCode;
 import kg.nurtelecom.web_system_personal_account.common.exception.billing.BillingIntegrationException;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -20,10 +26,14 @@ import org.springframework.web.client.RestClientResponseException;
 
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class BillingErrorHandler {
 
     private static final int MAX_CAUSE_CHAIN_DEPTH = 20;
     private static final String ERROR_BUSINESS_REJECTION = "BILLING_BUSINESS_REJECTION";
+    private static final String BILLING_JSON_CODE_DATA_NOT_FOUND = "billing_data_not_found";
+
+    private final ObjectMapper objectMapper;
 
     private static final List<Class<? extends Exception>> NETWORK_EXCEPTION_TYPES = List.of(
             ResourceAccessException.class,
@@ -52,6 +62,9 @@ public class BillingErrorHandler {
         }
         if (failure instanceof BillingBusinessException e) {
             return e;
+        }
+        if (failure instanceof ClientFacingErrorException clientFacingException) {
+            return clientFacingException;
         }
         if (failure instanceof RestClientResponseException e) {
             return fromHttpError(billingOperationName, e);
@@ -91,6 +104,11 @@ public class BillingErrorHandler {
             return fromBusinessRejection(billingOperationName, httpError);
         }
 
+        Optional<RuntimeException> billingDomainFailure = tryResolveBillingDomainError(billingOperationName, httpError);
+        if (billingDomainFailure.isPresent()) {
+            return billingDomainFailure.get();
+        }
+
         boolean is5xx = httpError.getStatusCode().is5xxServerError();
         BillingIntegrationErrorCode errorCode = is5xx ? 
                 BillingIntegrationErrorCode.BILLING_HTTP_5XX : 
@@ -100,6 +118,42 @@ public class BillingErrorHandler {
                 HttpStatus.BAD_GATEWAY.value();
 
         return toIntegrationException(billingOperationName, errorCode, responseHttpStatus, !is5xx, httpError);
+    }
+
+    private Optional<String> readBillingCodeFromBody(String rawBody) {
+        try {
+            return Optional.of(objectMapper.readTree(rawBody).path("code").asText(""));
+        } catch (Exception parsingFailure) {
+            return Optional.empty();
+        }
+    }
+
+    private RuntimeException billingDataNotFoundFailure(
+        String billingOperationName,
+        RestClientResponseException httpError
+    ) {
+        logFailure(billingOperationName, "BILLING_DOMAIN_" + BILLING_JSON_CODE_DATA_NOT_FOUND, false, httpError);
+        return new ClientFacingErrorException(
+            ErrorCode.BILLING_DATA_NOT_FOUND,
+            ErrorCode.BILLING_DATA_NOT_FOUND.getMessage(),
+            httpError
+        );
+    }
+
+    private Optional<RuntimeException> tryResolveBillingDomainError(
+        String billingOperationName,
+        RestClientResponseException httpError
+    ) {
+        if (httpError.getStatusCode().value() != HttpStatus.NOT_FOUND.value()) {
+            return Optional.empty();
+        }
+        String rawBody = httpError.getResponseBodyAsString();
+        if (rawBody == null || rawBody.isBlank()) {
+            return Optional.empty();
+        }
+        return readBillingCodeFromBody(rawBody)
+                .filter(BILLING_JSON_CODE_DATA_NOT_FOUND::equals)
+                .map(ignored -> billingDataNotFoundFailure(billingOperationName, httpError));
     }
 
     private RuntimeException fromBusinessRejection(

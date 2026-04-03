@@ -19,6 +19,7 @@
         <module>billing</module>
         <module>jira</module>
         <module>settings</module>
+        <module>transactions</module>
 
         <module>job_processor</module>
 
@@ -81,6 +82,11 @@
             <dependency>
                 <groupId>kg.nurtelecom</groupId>
                 <artifactId>web-system-personal-account-settings</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>kg.nurtelecom</groupId>
+                <artifactId>web-system-personal-account-transactions</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

@@ -1,0 +1,35 @@
+package kg.nurtelecom.web_system_personal_account.profile.service;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.UUID;
+import kg.nurtelecom.web_system_personal_account.profile.payload.response.PageResponse;
+import kg.nurtelecom.web_system_personal_account.profile.payload.response.RecentTransactionDto;
+import kg.nurtelecom.web_system_personal_account.profile.provider.TransactionsProvider;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class TransactionService {
+    private static final DateTimeFormatter DATETIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    private final TransactionsProvider transactionsProvider;
+
+    public PageResponse<RecentTransactionDto> getTransactions(
+            UUID userId, LocalDate from, LocalDate to, Pageable pageable) {
+        return transactionsProvider.getTransactions(userId, from, to, pageable);
+    }
+
+    public LocalDate parseToLocalDate(String datetime) {
+        try {
+            return LocalDateTime.parse(datetime, DATETIME_FORMAT).toLocalDate();
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException(
+                    "Invalid date format: '" + datetime + "'. Expected: yyyy-MM-dd HH:mm:ss", e);
+        }
+    }
+}

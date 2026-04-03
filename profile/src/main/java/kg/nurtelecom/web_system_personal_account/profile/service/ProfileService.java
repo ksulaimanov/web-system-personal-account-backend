@@ -11,8 +11,10 @@ import kg.nurtelecom.web_system_personal_account.services.provider.ServicesProvi
 import kg.nurtelecom.web_system_personal_account.transactions.payload.response.RecentTransactionDto;
 import kg.nurtelecom.web_system_personal_account.transactions.service.provider.TransactionsProvider;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -60,10 +62,12 @@ public class ProfileService {
 
         List<RecentTransactionDto> recentTransactions = profileBlockFetcher.getListBlock(
                 BLOCK_TRANSACTIONS,
-                () -> transactionsProvider.getRecentTransactions(
+                () -> transactionsProvider.getTransactions(
                         userId,
-                        profileLimitsProperties.transactions()
-                )
+                        LocalDate.now().minusDays(30),
+                        LocalDate.now(),
+                        PageRequest.of(0, 20)
+                ).items()
         );
 
         List<OpenTicketDto> openTickets = profileBlockFetcher.getListBlock(

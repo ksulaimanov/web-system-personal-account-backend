@@ -1,14 +1,20 @@
 package kg.nurtelecom.web_system_personal_account.profile.service;
 
-import java.util.List;
-import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.profile.config.ProfileLimitsProperties;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.*;
-import kg.nurtelecom.web_system_personal_account.profile.provider.*;
+import kg.nurtelecom.web_system_personal_account.profile.provider.BalanceProvider;
+import kg.nurtelecom.web_system_personal_account.profile.provider.TariffChangeProvider;
+import kg.nurtelecom.web_system_personal_account.profile.provider.TariffProvider;
+import kg.nurtelecom.web_system_personal_account.profile.provider.TicketsProvider;
 import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceEnabledDto;
 import kg.nurtelecom.web_system_personal_account.services.provider.ServicesProvider;
+import kg.nurtelecom.web_system_personal_account.transactions.payload.response.RecentTransactionDto;
+import kg.nurtelecom.web_system_personal_account.transactions.service.provider.TransactionsProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor

@@ -2,6 +2,7 @@ package kg.nurtelecom.web_system_personal_account.profile.payload.response;
 
 import java.util.List;
 import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceEnabledDto;
+import kg.nurtelecom.web_system_personal_account.transactions.payload.response.RecentTransactionDto;
 
 public record ProfileResponse(
         BalanceDto balance,

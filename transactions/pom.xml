@@ -23,11 +23,12 @@
         </dependency>
         <dependency>
             <groupId>kg.nurtelecom</groupId>
-            <artifactId>web-system-personal-account-billing</artifactId>
+            <artifactId>web-system-personal-account-auth</artifactId>
         </dependency>
+
         <dependency>
             <groupId>kg.nurtelecom</groupId>
-            <artifactId>web-system-personal-account-auth</artifactId>
+            <artifactId>web-system-personal-account-billing</artifactId>
         </dependency>
 
         <dependency>

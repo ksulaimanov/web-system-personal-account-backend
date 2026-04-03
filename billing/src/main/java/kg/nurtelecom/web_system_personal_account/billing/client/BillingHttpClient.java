@@ -16,6 +16,7 @@ import kg.nurtelecom.web_system_personal_account.billing.payload.response.Billin
 import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingTransactionResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -119,17 +120,18 @@ public class BillingHttpClient {
     }
 
     public BillingPageResponse<BillingTransactionResponse> getTransactions(
-            String ban, LocalDateTime from, LocalDateTime to, int page, int size) {
+            String ban, LocalDateTime from, LocalDateTime to, Pageable pageable) {
         try {
             TransactionFilterRequest body = new TransactionFilterRequest(
                     from.format(BILLING_DATE_FORMAT),
                     to.format(BILLING_DATE_FORMAT)
             );
+
             return billingRestClient.post()
-                    .uri(u -> u.path("/api/transactions/{ban}")
-                            .queryParam("page", page)
-                            .queryParam("size", size)
-                            .queryParam("sort", "id,desc")
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/api/transactions/{ban}")
+                            .queryParam("page", pageable.getPageNumber())
+                            .queryParam("size", pageable.getPageSize())
                             .build(ban))
                     .body(body)
                     .retrieve()

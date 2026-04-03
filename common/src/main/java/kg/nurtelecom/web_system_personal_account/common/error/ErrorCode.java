@@ -28,7 +28,8 @@ public enum ErrorCode {
     BAN_NOT_FOUND(HttpStatus.NOT_FOUND, "Ban Not Found"),
     REDIS_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Redis unavailable"),
     TICKET_NOT_FOUND(HttpStatus.NOT_FOUND, "Ticket not found"),
-    JIRA_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Jira unavailable");
+    JIRA_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Jira unavailable"),
+    BILLING_DATA_NOT_FOUND(HttpStatus.NOT_FOUND, "Данные в биллинге не найдены");
 
     private final HttpStatus status;
     private final String message;

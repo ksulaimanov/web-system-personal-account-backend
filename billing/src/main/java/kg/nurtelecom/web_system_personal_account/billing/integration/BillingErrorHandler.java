@@ -85,16 +85,21 @@ public class BillingErrorHandler {
     private boolean hasTimeoutInCauseChain(Exception failure) {
         Throwable current = failure;
         for (int depth = 0; depth < MAX_CAUSE_CHAIN_DEPTH && current != null; depth++) {
-            if (current instanceof Exception exceptionInChain) {
-                boolean matchesTimeoutType = TIMEOUT_EXCEPTION_TYPES.stream()
-                        .anyMatch(timeoutType -> timeoutType.isInstance(exceptionInChain));
-                if (matchesTimeoutType) {
-                    return true;
-                }
+            if (isTimeoutCauseLink(current)) {
+                return true;
             }
             current = current.getCause();
         }
         return false;
+    }
+
+    private boolean isTimeoutCauseLink(Throwable link) {
+        return link instanceof Exception chainException && matchesKnownTimeoutType(chainException);
+    }
+
+    private boolean matchesKnownTimeoutType(Exception exceptionInChain) {
+        return TIMEOUT_EXCEPTION_TYPES.stream()
+                .anyMatch(timeoutType -> timeoutType.isInstance(exceptionInChain));
     }
 
     private RuntimeException fromHttpError(String billingOperationName, RestClientResponseException httpError) {

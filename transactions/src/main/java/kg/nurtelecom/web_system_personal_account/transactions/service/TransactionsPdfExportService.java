@@ -90,4 +90,20 @@ public class TransactionsPdfExportService {
                 .setFontColor(TEXT_SECONDARY)
                 .setMarginBottom(18));
     }
+
+    private void addFooter(Document document, PdfFont regularFont) {
+        document.add(new Paragraph("Данный документ является информационным и сформирован автоматически системой WSPA.")
+                .setFont(regularFont)
+                .setFontSize(8)
+                .setFontColor(TEXT_SECONDARY)
+                .setMarginTop(16)
+                .setMarginBottom(2));
+
+        document.add(new Paragraph("Дата формирования: "
+                + TransactionsPdfFormatUtils.formatDateTime(LocalDateTime.now()))
+                .setFont(regularFont)
+                .setFontSize(8)
+                .setFontColor(TEXT_SECONDARY)
+                .setMarginTop(0));
+    }
 }

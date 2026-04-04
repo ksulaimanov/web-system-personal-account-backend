@@ -172,6 +172,112 @@ public class TransactionsPdfExportService {
         return cell;
     }
 
+    private void addTransactionsTable(
+            Document document,
+            List<RecentTransactionsDto> transactions,
+            PdfFont regularFont,
+            PdfFont boldFont
+    ) {
+        document.add(new Paragraph("Список операций (" + transactions.size() + ")")
+                .setFont(boldFont)
+                .setFontSize(13)
+                .setFontColor(TEXT_PRIMARY)
+                .setMarginBottom(8));
+
+        Table table = new Table(UnitValue.createPercentArray(new float[]{25, 55, 20}))
+                .useAllAvailableWidth()
+                .setBorder(new SolidBorder(BORDER_COLOR, 1));
+
+        table.addHeaderCell(createHeaderCell("Дата и время", boldFont));
+        table.addHeaderCell(createHeaderCell("Описание", boldFont));
+        table.addHeaderCell(createHeaderCell("Сумма", boldFont).setTextAlignment(TextAlignment.RIGHT));
+
+        if (transactions.isEmpty()) {
+            Cell emptyCell = new Cell(1, 3)
+                    .setBorder(new SolidBorder(BORDER_COLOR, 1))
+                    .setPadding(22)
+                    .setTextAlignment(TextAlignment.CENTER);
+
+            emptyCell.add(new Paragraph("За выбранный период операций не найдено")
+                    .setFont(regularFont)
+                    .setFontSize(9)
+                    .setFontColor(TEXT_PRIMARY)
+                    .setMargin(0));
+
+            table.addCell(emptyCell);
+            document.add(table);
+            return;
+        }
+
+        boolean alternate = false;
+        for (RecentTransactionsDto transaction : transactions) {
+            Color rowBackground = alternate ? ROW_ALT_BACKGROUND : ColorConstants.WHITE;
+
+            table.addCell(createBodyCell(
+                    TransactionsPdfFormatUtils.formatDateTime(transaction.date()),
+                    regularFont,
+                    rowBackground,
+                    TEXT_PRIMARY,
+                    TextAlignment.LEFT
+            ));
+            table.addCell(createBodyCell(
+                    TransactionsPdfFormatUtils.safeDescription(transaction.description()),
+                    regularFont,
+                    rowBackground,
+                    TEXT_PRIMARY,
+                    TextAlignment.LEFT
+            ));
+            table.addCell(createBodyCell(
+                    TransactionsPdfFormatUtils.formatRowAmount(transaction.amount()),
+                    boldFont,
+                    rowBackground,
+                    transaction.amount().compareTo(BigDecimal.ZERO) < 0 ? NEGATIVE : POSITIVE,
+                    TextAlignment.RIGHT
+            ));
+
+            alternate = !alternate;
+        }
+
+        document.add(table);
+    }
+
+    private Cell createHeaderCell(String value, PdfFont boldFont) {
+        Cell cell = new Cell()
+                .setBackgroundColor(HEADER_BACKGROUND)
+                .setBorder(new SolidBorder(BORDER_COLOR, 1))
+                .setPadding(9);
+
+        cell.add(new Paragraph(value)
+                .setFont(boldFont)
+                .setFontSize(9)
+                .setFontColor(TEXT_PRIMARY)
+                .setMargin(0));
+
+        return cell;
+    }
+
+    private Cell createBodyCell(
+            String value,
+            PdfFont font,
+            Color backgroundColor,
+            Color textColor,
+            TextAlignment textAlignment
+    ) {
+        Cell cell = new Cell()
+                .setBackgroundColor(backgroundColor)
+                .setBorder(new SolidBorder(BORDER_COLOR, 1))
+                .setPadding(9)
+                .setTextAlignment(textAlignment);
+
+        cell.add(new Paragraph(value)
+                .setFont(font)
+                .setFontSize(9)
+                .setFontColor(textColor)
+                .setMargin(0));
+
+        return cell;
+    }
+
     private void addFooter(Document document, PdfFont regularFont) {
         document.add(new Paragraph("Данный документ является информационным и сформирован автоматически системой WSPA.")
                 .setFont(regularFont)

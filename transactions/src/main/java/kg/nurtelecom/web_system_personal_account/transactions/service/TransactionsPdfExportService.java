@@ -4,27 +4,15 @@ import com.itextpdf.kernel.colors.Color;
 import com.itextpdf.kernel.colors.ColorConstants;
 import com.itextpdf.kernel.colors.DeviceRgb;
 import com.itextpdf.kernel.font.PdfFont;
-import com.itextpdf.kernel.geom.PageSize;
-import com.itextpdf.kernel.pdf.PdfDocument;
-import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.layout.Document;
-import com.itextpdf.layout.borders.SolidBorder;
-import com.itextpdf.layout.element.Cell;
 import com.itextpdf.layout.element.Paragraph;
-import com.itextpdf.layout.element.Table;
-import com.itextpdf.layout.element.Text;
-import com.itextpdf.layout.properties.TextAlignment;
-import com.itextpdf.layout.properties.UnitValue;
 import kg.nurtelecom.web_system_personal_account.transactions.payload.response.RecentTransactionsDto;
 import kg.nurtelecom.web_system_personal_account.transactions.payload.response.TransactionsSummary;
 import kg.nurtelecom.web_system_personal_account.transactions.util.TransactionsPdfFormatUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.io.IOException;
-import java.io.OutputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -61,5 +49,45 @@ public class TransactionsPdfExportService {
         }
 
         return new TransactionsSummary(expense, income, income.subtract(expense));
+    }
+
+    private void addHeader(
+            Document document,
+            LocalDate from,
+            LocalDate to,
+            PdfFont regularFont,
+            PdfFont boldFont
+    ) {
+        document.add(new Paragraph("WSPA")
+                .setFont(boldFont)
+                .setFontSize(21)
+                .setFontColor(TEXT_PRIMARY)
+                .setMarginBottom(4));
+
+        document.add(new Paragraph("Личный кабинет — Финансовая детализация")
+                .setFont(regularFont)
+                .setFontSize(10)
+                .setFontColor(TEXT_SECONDARY)
+                .setMarginBottom(18));
+
+        document.add(new Paragraph("Детализация операций")
+                .setFont(boldFont)
+                .setFontSize(20)
+                .setFontColor(TEXT_PRIMARY)
+                .setMarginBottom(8));
+
+        document.add(new Paragraph("Период: "
+                + TransactionsPdfFormatUtils.formatStartOfDay(from) + " — " + TransactionsPdfFormatUtils.formatEndOfDay(to))
+                .setFont(regularFont)
+                .setFontSize(10)
+                .setFontColor(TEXT_SECONDARY)
+                .setMarginBottom(3));
+
+        document.add(new Paragraph("Документ сформирован: "
+                + TransactionsPdfFormatUtils.formatDateTime(LocalDateTime.now()))
+                .setFont(regularFont)
+                .setFontSize(10)
+                .setFontColor(TEXT_SECONDARY)
+                .setMarginBottom(18));
     }
 }

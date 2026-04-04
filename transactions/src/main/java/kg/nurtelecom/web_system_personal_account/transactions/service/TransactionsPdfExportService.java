@@ -48,6 +48,41 @@ public class TransactionsPdfExportService {
     private final TransactionsService transactionsService;
     private final TransactionsPdfFontProvider fontProvider;
 
+    public void exportToPdf(LocalDate from, LocalDate to, Pageable pageable, OutputStream out) {
+        LocalDate effectiveTo = to != null ? to : LocalDate.now();
+        LocalDate effectiveFrom = from != null ? from : effectiveTo.minusDays(DEFAULT_RANGE_DAYS);
+
+        if (effectiveFrom.isAfter(effectiveTo)) {
+            throw new IllegalArgumentException("from must be less than or equal to to");
+        }
+
+        List<RecentTransactionsDto> transactions = transactionsService
+                .getTransactions(effectiveFrom, effectiveTo, pageable)
+                .items();
+
+        TransactionsSummary summary = computeSummary(transactions);
+
+        try {
+            PdfWriter writer = new PdfWriter(out);
+            PdfDocument pdfDocument = new PdfDocument(writer);
+            Document document = new Document(pdfDocument, PageSize.A4);
+            document.setMargins(28, 28, 28, 28);
+
+            PdfFont regularFont = fontProvider.createRegularFont();
+            PdfFont boldFont = fontProvider.createBoldFontOrFallback(regularFont);
+
+            addHeader(document, effectiveFrom, effectiveTo, regularFont, boldFont);
+            addSummary(document, summary, regularFont, boldFont);
+            addTransactionsTable(document, transactions, regularFont, boldFont);
+            addFooter(document, regularFont);
+
+            document.close();
+        } catch (IOException ex) {
+            log.error("PDF generation failed", ex);
+            throw new IllegalStateException("Could not generate transactions PDF", ex);
+        }
+    }
+
     private TransactionsSummary computeSummary(List<RecentTransactionsDto> transactions) {
         BigDecimal income = BigDecimal.ZERO;
         BigDecimal expense = BigDecimal.ZERO;

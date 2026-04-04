@@ -8,7 +8,7 @@ import kg.nurtelecom.web_system_personal_account.profile.service.provider.Tariff
 import kg.nurtelecom.web_system_personal_account.profile.service.provider.TicketsProvider;
 import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceEnabledDto;
 import kg.nurtelecom.web_system_personal_account.services.provider.ServicesProvider;
-import kg.nurtelecom.web_system_personal_account.transactions.payload.response.RecentTransactionDto;
+import kg.nurtelecom.web_system_personal_account.transactions.payload.response.RecentTransactionsDto;
 import kg.nurtelecom.web_system_personal_account.transactions.service.provider.TransactionsProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -60,7 +60,7 @@ public class ProfileService {
                 )
         );
 
-        List<RecentTransactionDto> recentTransactions = profileBlockFetcher.getListBlock(
+        List<RecentTransactionsDto> recentTransactions = profileBlockFetcher.getListBlock(
                 BLOCK_TRANSACTIONS,
                 () -> transactionsProvider.getTransactions(
                         userId,

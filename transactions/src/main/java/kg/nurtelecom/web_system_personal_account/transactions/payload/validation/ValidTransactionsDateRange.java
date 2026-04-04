@@ -9,8 +9,8 @@ import java.lang.annotation.Target;
 
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-@Constraint(validatedBy = TransactionDateRangeValidator.class)
-public @interface ValidTransactionDateRange {
+@Constraint(validatedBy = TransactionsDateRangeValidator.class)
+public @interface ValidTransactionsDateRange {
 
     String message() default "endDate must be greater than or equal to startDate";
 

@@ -5,16 +5,16 @@ import jakarta.validation.ConstraintValidatorContext;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import kg.nurtelecom.web_system_personal_account.transactions.payload.request.ProfileTransactionRequest;
+import kg.nurtelecom.web_system_personal_account.transactions.payload.request.ProfileTransactionsRequest;
 
-public class TransactionDateRangeValidator
-        implements ConstraintValidator<ValidTransactionDateRange, ProfileTransactionRequest> {
+public class TransactionsDateRangeValidator
+        implements ConstraintValidator<ValidTransactionsDateRange, ProfileTransactionsRequest> {
 
     private static final DateTimeFormatter DATETIME_FORMAT =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     @Override
-    public boolean isValid(ProfileTransactionRequest request, ConstraintValidatorContext context) {
+    public boolean isValid(ProfileTransactionsRequest request, ConstraintValidatorContext context) {
         if (request == null) {
             return true;
         }

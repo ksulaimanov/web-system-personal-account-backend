@@ -5,7 +5,7 @@ import kg.nurtelecom.web_system_personal_account.billing.client.BillingHttpClien
 import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingPageResponse;
 import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingTransactionResponse;
 import kg.nurtelecom.web_system_personal_account.transactions.payload.response.PageResponse;
-import kg.nurtelecom.web_system_personal_account.transactions.payload.response.RecentTransactionDto;
+import kg.nurtelecom.web_system_personal_account.transactions.payload.response.RecentTransactionsDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
@@ -29,7 +29,7 @@ public class BillingTransactionsProvider implements TransactionsProvider {
     private final AuthUserService authUserService;
 
     @Override
-    public PageResponse<RecentTransactionDto> getTransactions(
+    public PageResponse<RecentTransactionsDto> getTransactions(
             UUID userId,
             LocalDate from,
             LocalDate to,
@@ -47,14 +47,14 @@ public class BillingTransactionsProvider implements TransactionsProvider {
             return new PageResponse<>(List.of(), 0, true);
         }
 
-        List<RecentTransactionDto> items = billingPage.content().stream()
+        List<RecentTransactionsDto> items = billingPage.content().stream()
                 .map(this::toDto)
                 .toList();
 
         return new PageResponse<>(items, billingPage.totalElements(), billingPage.last());
     }
 
-    public RecentTransactionDto toDto(BillingTransactionResponse transactionResponse) {
+    public RecentTransactionsDto toDto(BillingTransactionResponse transactionResponse) {
         BigDecimal amount = toMajor(transactionResponse.amount());
 
         String description = (transactionResponse.description() != null && !transactionResponse.description().isBlank())
@@ -62,7 +62,7 @@ public class BillingTransactionsProvider implements TransactionsProvider {
 
         String status = transactionResponse.type() != null ? transactionResponse.type().toUpperCase() : "UNKNOWN";
 
-        return new RecentTransactionDto(
+        return new RecentTransactionsDto(
                 String.valueOf(transactionResponse.id()),
                 transactionResponse.createDateTime(),
                 description,

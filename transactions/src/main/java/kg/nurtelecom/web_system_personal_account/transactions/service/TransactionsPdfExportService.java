@@ -28,6 +28,7 @@ import java.io.OutputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Slf4j
@@ -81,6 +82,12 @@ public class TransactionsPdfExportService {
             log.error("PDF generation failed", ex);
             throw new IllegalStateException("Could not generate transactions PDF", ex);
         }
+    }
+
+    public String buildFilename(LocalDate from, LocalDate to) {
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+        return "transactions_" + from.format(fmt) + "_" + to.format(fmt) + ".pdf";
     }
 
     private TransactionsSummary computeSummary(List<RecentTransactionsDto> transactions) {

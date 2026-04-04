@@ -4,15 +4,27 @@ import com.itextpdf.kernel.colors.Color;
 import com.itextpdf.kernel.colors.ColorConstants;
 import com.itextpdf.kernel.colors.DeviceRgb;
 import com.itextpdf.kernel.font.PdfFont;
+import com.itextpdf.kernel.geom.PageSize;
+import com.itextpdf.kernel.pdf.PdfDocument;
+import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.layout.Document;
+import com.itextpdf.layout.borders.SolidBorder;
+import com.itextpdf.layout.element.Cell;
 import com.itextpdf.layout.element.Paragraph;
+import com.itextpdf.layout.element.Table;
+import com.itextpdf.layout.element.Text;
+import com.itextpdf.layout.properties.TextAlignment;
+import com.itextpdf.layout.properties.UnitValue;
 import kg.nurtelecom.web_system_personal_account.transactions.payload.response.RecentTransactionsDto;
 import kg.nurtelecom.web_system_personal_account.transactions.payload.response.TransactionsSummary;
 import kg.nurtelecom.web_system_personal_account.transactions.util.TransactionsPdfFormatUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+import java.io.OutputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -89,6 +101,75 @@ public class TransactionsPdfExportService {
                 .setFontSize(10)
                 .setFontColor(TEXT_SECONDARY)
                 .setMarginBottom(18));
+    }
+
+    private void addSummary(Document document, TransactionsSummary summary, PdfFont regularFont, PdfFont boldFont) {
+        Table cards = new Table(UnitValue.createPercentArray(new float[]{1, 1, 1}))
+                .useAllAvailableWidth()
+                .setFontSize(16)
+                .setMarginBottom(20);
+
+        cards.addCell(createSummaryCell(
+                "Расходы",
+                "Всего списаний",
+                TransactionsPdfFormatUtils.formatSummaryExpense(summary.totalExpense()),
+                NEGATIVE,
+                regularFont,
+                boldFont
+        ));
+        cards.addCell(createSummaryCell(
+                "Пополнения",
+                "Всего зачислений",
+                TransactionsPdfFormatUtils.formatSummaryIncome(summary.totalIncome()),
+                POSITIVE,
+                regularFont,
+                boldFont
+        ));
+        cards.addCell(createSummaryCell(
+                "Итого",
+                "Итоговый баланс",
+                TransactionsPdfFormatUtils.formatSummaryTotal(summary.netBalance()),
+                summary.netBalance().compareTo(BigDecimal.ZERO) < 0 ? NEGATIVE : POSITIVE,
+                regularFont,
+                boldFont
+        ));
+
+        document.add(cards);
+    }
+
+    private Cell createSummaryCell(
+            String title,
+            String subtitle,
+            String amount,
+            Color amountColor,
+            PdfFont regularFont,
+            PdfFont boldFont
+    ) {
+        Cell cell = new Cell()
+                .setBorder(new SolidBorder(BORDER_COLOR, 1))
+                .setPadding(12)
+                .setBackgroundColor(ColorConstants.WHITE);
+
+        cell.add(new Paragraph(title)
+                .setFont(boldFont)
+                .setFontSize(11)
+                .setFontColor(TEXT_PRIMARY)
+                .setMarginBottom(5));
+
+        cell.add(new Paragraph(subtitle)
+                .setFont(regularFont)
+                .setFontSize(9)
+                .setFontColor(TEXT_SECONDARY)
+                .setMarginBottom(8));
+
+        cell.add(new Paragraph()
+                .add(new Text(amount)
+                .setFont(boldFont)
+                .setFontSize(16)
+                .setFontColor(amountColor))
+                .setMarginBottom(0));
+
+        return cell;
     }
 
     private void addFooter(Document document, PdfFont regularFont) {

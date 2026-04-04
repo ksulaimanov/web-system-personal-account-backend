@@ -2,7 +2,7 @@ package kg.nurtelecom.web_system_personal_account.profile.controller.api;
 
 import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.BalanceDto;
-import kg.nurtelecom.web_system_personal_account.profile.provider.BalanceProvider;
+import kg.nurtelecom.web_system_personal_account.profile.service.provider.BalanceProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;

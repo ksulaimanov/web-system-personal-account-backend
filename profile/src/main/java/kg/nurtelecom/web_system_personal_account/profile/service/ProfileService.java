@@ -2,9 +2,14 @@ package kg.nurtelecom.web_system_personal_account.profile.service;
 
 import kg.nurtelecom.web_system_personal_account.profile.config.ProfileLimitsProperties;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.*;
-import kg.nurtelecom.web_system_personal_account.profile.provider.*;
+import kg.nurtelecom.web_system_personal_account.profile.service.provider.BalanceProvider;
+import kg.nurtelecom.web_system_personal_account.profile.service.provider.TariffChangeProvider;
+import kg.nurtelecom.web_system_personal_account.profile.service.provider.TariffProvider;
+import kg.nurtelecom.web_system_personal_account.profile.service.provider.TicketsProvider;
 import kg.nurtelecom.web_system_personal_account.services.payload.response.ServiceEnabledDto;
 import kg.nurtelecom.web_system_personal_account.services.provider.ServicesProvider;
+import kg.nurtelecom.web_system_personal_account.transactions.payload.response.RecentTransactionsDto;
+import kg.nurtelecom.web_system_personal_account.transactions.service.provider.TransactionsProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -55,7 +60,7 @@ public class ProfileService {
                 )
         );
 
-        List<RecentTransactionDto> recentTransactions = profileBlockFetcher.getListBlock(
+        List<RecentTransactionsDto> recentTransactions = profileBlockFetcher.getListBlock(
                 BLOCK_TRANSACTIONS,
                 () -> transactionsProvider.getTransactions(
                         userId,

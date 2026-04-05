@@ -8,7 +8,6 @@ public record EmailRequest(
         @NotBlank
         String phone,
 
-        @NotBlank
         @Email
         String email
 

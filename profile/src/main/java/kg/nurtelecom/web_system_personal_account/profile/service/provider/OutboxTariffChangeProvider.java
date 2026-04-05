@@ -5,7 +5,6 @@ import kg.nurtelecom.web_system_personal_account.common.tariff_change.TariffChan
 import kg.nurtelecom.web_system_personal_account.common.tariff_change.TariffChangePort;
 import kg.nurtelecom.web_system_personal_account.profile.enums.TariffChangeStatus;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.TariffChangeDto;
-import kg.nurtelecom.web_system_personal_account.profile.provider.TariffChangeProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

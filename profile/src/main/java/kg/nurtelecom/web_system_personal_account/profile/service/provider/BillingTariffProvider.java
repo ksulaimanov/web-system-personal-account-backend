@@ -9,7 +9,6 @@ import kg.nurtelecom.web_system_personal_account.billing.payload.response.Billin
 import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingTariffPlanResponse;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.TariffDto;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.TariffPlanResponse;
-import kg.nurtelecom.web_system_personal_account.profile.provider.TariffProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

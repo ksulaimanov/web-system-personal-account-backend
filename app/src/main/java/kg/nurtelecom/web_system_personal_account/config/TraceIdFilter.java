@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import kg.nurtelecom.web_system_personal_account.common.error.ErrorResponse;
 import org.slf4j.MDC;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -20,7 +21,6 @@ public class TraceIdFilter extends OncePerRequestFilter {
 
     private static final Pattern TRACE_ID_PATTERN = Pattern.compile("^[0-9a-fA-F]{32}$");
     private static final String TRACE_ID_HEADER = "X-Trace-Id";
-    private static final String TRACE_ID_MDC_KEY = "traceId";
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -29,13 +29,13 @@ public class TraceIdFilter extends OncePerRequestFilter {
     ) throws ServletException, IOException {
         String traceId = getOrCreateTraceId(request);
         try {
-            MDC.put(TRACE_ID_MDC_KEY, traceId);
+            MDC.put(ErrorResponse.TRACE_ID_MDC_KEY, traceId);
             if (request.getRequestURI().startsWith("/api")) {
                 response.setHeader(TRACE_ID_HEADER, traceId);
             }
             filterChain.doFilter(request, response);
         } finally {
-            MDC.remove(TRACE_ID_MDC_KEY);
+            MDC.remove(ErrorResponse.TRACE_ID_MDC_KEY);
         }
     }
 

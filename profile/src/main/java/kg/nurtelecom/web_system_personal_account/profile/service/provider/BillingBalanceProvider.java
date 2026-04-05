@@ -7,7 +7,6 @@ import kg.nurtelecom.web_system_personal_account.auth.repository.AuthUserReposit
 import kg.nurtelecom.web_system_personal_account.billing.client.BillingHttpClient;
 import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingBalanceResponse;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.BalanceDto;
-import kg.nurtelecom.web_system_personal_account.profile.provider.BalanceProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

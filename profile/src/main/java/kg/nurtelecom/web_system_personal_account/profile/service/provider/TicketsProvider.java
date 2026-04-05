@@ -1,4 +1,4 @@
-package kg.nurtelecom.web_system_personal_account.profile.provider;
+package kg.nurtelecom.web_system_personal_account.profile.service.provider;
 
 import java.util.List;
 import java.util.UUID;

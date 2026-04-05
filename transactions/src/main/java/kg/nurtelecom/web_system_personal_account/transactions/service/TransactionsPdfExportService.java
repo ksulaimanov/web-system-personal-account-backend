@@ -207,7 +207,7 @@ public class TransactionsPdfExportService {
         cell.add(new Paragraph()
                 .add(new Text(amount)
                 .setFont(boldFont)
-                .setFontSize(16)
+                .setFontSize(12)
                 .setFontColor(amountColor))
                 .setMarginBottom(0));
 

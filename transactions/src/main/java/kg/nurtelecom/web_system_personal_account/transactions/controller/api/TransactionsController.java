@@ -42,7 +42,7 @@ public class TransactionsController {
         return ResponseEntity.ok(transactions);
     }
 
-    @PostMapping("/export")
+    @PostMapping(value = "/export", produces = MediaType.APPLICATION_PDF_VALUE)
     public void exportTransactionsPdf(
             @RequestBody @Valid ProfileTransactionsRequest filter,
             @PageableDefault(size = 20) Pageable pageable,

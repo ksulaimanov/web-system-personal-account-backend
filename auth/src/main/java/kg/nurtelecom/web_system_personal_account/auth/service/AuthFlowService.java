@@ -49,16 +49,11 @@ public class AuthFlowService {
     }
 
     public AuthResult requestEmailOtp(String phone, String email) {
-        
-        validateEmailRequired(email);
-
-        String normalizedEmail = normalizeEmail(email);
         String normalizedPhone = requireNormalizedPhone(phone);
-        
-        ensureEmailNotTaken(normalizedPhone, normalizedEmail);
-        ensureEmailBelongsToUser(normalizedPhone, normalizedEmail);
 
-        otpService.issueOtp(normalizedPhone, normalizedEmail, AuthChannel.EMAIL);
+        String targetEmail = validateEmailFromUser(normalizedPhone, email);
+
+        otpService.issueOtp(normalizedPhone, targetEmail, AuthChannel.EMAIL);
 
         return otpSent(AuthChannel.EMAIL);
     }
@@ -279,8 +274,8 @@ public class AuthFlowService {
         String normalizedEmail = email;
 
         if (channel == AuthChannel.EMAIL) {
-            validateEmailRequired(email);
-            normalizedEmail = normalizeEmail(email);
+            validateEmailFromUser(phone, email);
+            normalizedEmail = AuthUserDataNormalizer.normalizeEmail(email);
         }
         String ban = AuthUserDataNormalizer.normalizeBan(phone);
 
@@ -300,14 +295,24 @@ public class AuthFlowService {
         return null;
     }
 
-    private void validateEmailRequired(String email) {
+    private String validateEmailFromUser(String normalizedPhone, String email) {
         if (email == null || email.isBlank()) {
-            throw new EmailRequiredException();
-        }
-    }
+            AuthUserEntity userEntity = userService.getUserByPhone(normalizedPhone);
+            String savedEmail = userEntity.getEmail();
 
-    private String normalizeEmail(String email) {
-        return email.trim().toLowerCase();
+            if (savedEmail == null || savedEmail.isBlank()) {
+                throw new EmailRequiredException();
+            }
+
+            return savedEmail;
+        }
+
+        String normalizedEmail = AuthUserDataNormalizer.normalizeEmail(email);
+
+        ensureEmailNotTaken(normalizedPhone, normalizedEmail);
+        ensureEmailBelongsToUser(normalizedPhone, normalizedEmail);
+
+        return normalizedEmail;
     }
 
     private void ensureEmailNotTaken(String phone, String email) {

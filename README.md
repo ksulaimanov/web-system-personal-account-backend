@@ -13,6 +13,8 @@ web-system-personal-account-profile
 web-system-personal-account-services
 web-system-personal-account-support
 web-system-personal-account-billing
+web-system-personal-account-jira
+web-system-personal-account-transactions
 web-system-personal-account-settings
 web-system-personal-account-job-processor
 web-system-personal-account-app
@@ -113,6 +115,11 @@ JIRA_EMAIL=
 JIRA_API_TOKEN=
 JIRA_PROJECT_KEY=
 
+JIRA_ISSUE_TYPE_TECH=10003
+JIRA_ISSUE_TYPE_TARIFF=10006
+JIRA_ISSUE_TYPE_FINANCE=10004
+JIRA_ISSUE_TYPE_OTHER=10005
+
 # Outbox service
 OUTBOX_JOB_ENABLED=true
 OUTBOX_CRON="0/10 * * * * *"
@@ -127,7 +134,7 @@ Before running the backend, make sure the billing service is up:
 java -jar ./billing-service.jar --app.initial-commands-file-location=profiles.json
 ```
 
-Billing API docs available at: [http://localhost:48080/docs](http://localhost:48080/docs)
+Billing API docs available at: http://localhost:48080/docs
 
 Set the billing connection in your `.env`:
 

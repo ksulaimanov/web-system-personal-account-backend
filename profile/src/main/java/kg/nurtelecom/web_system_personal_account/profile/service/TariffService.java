@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.TariffDto;
 import kg.nurtelecom.web_system_personal_account.profile.payload.response.TariffPlanResponse;
-import kg.nurtelecom.web_system_personal_account.profile.provider.TariffProvider;
+import kg.nurtelecom.web_system_personal_account.profile.service.provider.TariffProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

@@ -1,10 +1,12 @@
-package kg.nurtelecom.web_system_personal_account.profile.payload.request;
+package kg.nurtelecom.web_system_personal_account.transactions.payload.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import kg.nurtelecom.web_system_personal_account.transactions.payload.validation.ValidTransactionsDateRange;
 
 
-public record ProfileTransactionRequest(
+@ValidTransactionsDateRange
+public record ProfileTransactionsRequest(
         @NotBlank
         @Pattern(
                 regexp = "\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}",

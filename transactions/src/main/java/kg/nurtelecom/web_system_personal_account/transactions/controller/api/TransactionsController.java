@@ -42,7 +42,7 @@ public class TransactionsController {
         return ResponseEntity.ok(transactions);
     }
 
-    @PostMapping(value = "/export", produces = MediaType.APPLICATION_PDF_VALUE)
+    @PostMapping(value = "/export")
     public void exportTransactionsPdf(
             @RequestBody @Valid ProfileTransactionsRequest filter,
             @PageableDefault(size = 20) Pageable pageable,
@@ -54,10 +54,10 @@ public class TransactionsController {
 
         String filename = transactionsPdfExportService.buildFilename(from, to);
 
+        transactionsPdfExportService.exportToPdf(from, to, pageable, response.getOutputStream());
+
         response.setContentType(MediaType.APPLICATION_PDF_VALUE);
         response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"");
-
-        transactionsPdfExportService.exportToPdf(from, to, pageable, response.getOutputStream());
         response.getOutputStream().flush();
     }
 }

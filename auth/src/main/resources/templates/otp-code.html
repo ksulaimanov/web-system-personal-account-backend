@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8">
+	<title>Код подтверждения</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f4f5f7; font-family:Arial, Helvetica, sans-serif; color:#172b4d;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#f4f5f7; margin:0; padding:24px 0;">
+	<tr>
+		<td align="center">
+			<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="width:600px; max-width:600px; background-color:#ffffff; border-radius:12px; overflow:hidden;">
+				<tr>
+					<td style="padding:32px 40px 20px 40px; text-align:center; border-bottom:1px solid #ebecf0;">
+						<div style="font-size:28px; font-weight:700; color:#0052cc; letter-spacing:0.5px;">
+							WSPA
+						</div>
+					</td>
+				</tr>
+
+				<tr>
+					<td style="padding:36px 40px 12px 40px;">
+						<div style="font-size:28px; line-height:36px; font-weight:700; margin-bottom:12px;">
+							Здравствуйте<span th:if="${userName != null and !#strings.isEmpty(userName)}">, <span th:text="${userName}">пользователь</span></span>!
+						</div>
+
+						<div style="font-size:16px; line-height:24px; color:#42526e; margin-bottom:24px;">
+							Для входа в систему подтвердите свою личность.
+						</div>
+
+						<div style="font-size:14px; line-height:20px; color:#6b778c; margin-bottom:12px;">
+							Ваш проверочный код:
+						</div>
+
+						<div style="font-size:40px; line-height:48px; font-weight:700; letter-spacing:4px; color:#172b4d; text-align:center; padding:20px 16px; background:#f4f5f7; border-radius:12px; margin-bottom:24px;"
+								 th:text="${code}">
+							2526 7563
+						</div>
+
+						<div style="font-size:14px; line-height:22px; color:#6b778c;">
+							Если это были не вы, просто проигнорируйте это письмо.
+						</div>
+					</td>
+				</tr>
+
+				<tr>
+					<td style="padding:24px 40px 32px 40px; border-top:1px solid #ebecf0; text-align:center; font-size:12px; line-height:18px; color:#6b778c;">
+						Это автоматическое сообщение. Пожалуйста, не отвечайте на него.
+					</td>
+				</tr>
+			</table>
+		</td>
+	</tr>
+</table>
+</body>
+</html>

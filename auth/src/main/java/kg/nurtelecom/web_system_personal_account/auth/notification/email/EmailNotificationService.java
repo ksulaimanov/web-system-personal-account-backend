@@ -15,20 +15,25 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
 
+import java.nio.charset.StandardCharsets;
+
 @Component
 @Slf4j
 public class EmailNotificationService implements NotificationService {
 
     private final JavaMailSender mailSender;
+    private final OtpEmailTemplateRenderer templateRenderer;
     private final String subject;
     private final String from;
 
     public EmailNotificationService(
             JavaMailSender mailSender,
+            OtpEmailTemplateRenderer templateRenderer,
             @Value("${spring.mail.subject}") String subject,
             @Value("${spring.mail.username}") String from
     ) {
         this.mailSender = mailSender;
+        this.templateRenderer = templateRenderer;
         this.subject = subject;
         this.from = from;
     }
@@ -61,12 +66,21 @@ public class EmailNotificationService implements NotificationService {
 
         try {
             MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, false);
 
-            helper.setFrom(from);
+            MimeMessageHelper helper = new MimeMessageHelper(
+                    message,
+                    MimeMessageHelper.MULTIPART_MODE_MIXED_RELATED,
+                    StandardCharsets.UTF_8.name()
+            );
+
+            String userName = extractNameFromEmail(email);
+            String htmlBody = templateRenderer.renderHtml(userName, code);
+            String textBody = templateRenderer.renderText(userName, code);
+
+            helper.setFrom(new InternetAddress(from, "WSPA"));
             helper.setTo(email);
             helper.setSubject(subject);
-            helper.setText(buildBody(code), true);
+            helper.setText(textBody, htmlBody);
 
             mailSender.send(message);
 
@@ -76,8 +90,7 @@ public class EmailNotificationService implements NotificationService {
                     AuthChannel.EMAIL,
                     maskedEmail
             );
-
-        } catch (MailException | MessagingException exception) {
+        } catch (MailException | MessagingException | java.io.UnsupportedEncodingException exception) {
             log.warn(
                     "traceId={} channel={} destination={} status=failed errorClass={}",
                     traceId,
@@ -96,14 +109,6 @@ public class EmailNotificationService implements NotificationService {
         }
     }
 
-    private String buildBody(String code) {
-        return """
-                <p>Your verification code:</p>
-                <h2>%s</h2>
-                <p>If you didn't request this code, ignore this email.</p>
-                """.formatted(code);
-    }
-
     private boolean isValidEmail(String email) {
         try {
             InternetAddress address = new InternetAddress(email);
@@ -114,12 +119,15 @@ public class EmailNotificationService implements NotificationService {
         }
     }
 
-    private String resolveTraceId() {
-        return ErrorResponse.currentTraceId();
+    private String extractNameFromEmail(String email) {
+        if (email == null || !email.contains("@")) {
+            return "пользователь";
+        }
+        String localPart = email.substring(0, email.indexOf('@'));
+        return localPart.isBlank() ? "пользователь" : localPart;
     }
 
-    private String safeMessage(Exception exception) {
-        String message = exception.getMessage();
-        return message == null ? "unknown_error" : message;
+    private String resolveTraceId() {
+        return ErrorResponse.currentTraceId();
     }
 }

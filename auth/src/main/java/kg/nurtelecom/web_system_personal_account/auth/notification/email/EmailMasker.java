@@ -1,10 +1,11 @@
 package kg.nurtelecom.web_system_personal_account.auth.notification.email;
 
-public final class EmailMasker {
+import lombok.experimental.UtilityClass;
 
-    private EmailMasker() {}
+@UtilityClass
+public class EmailMasker {
 
-    public static String maskEmail(String email) {
+    public String maskEmail(String email) {
         if (email == null || email.isBlank()) {
             return "***";
         }

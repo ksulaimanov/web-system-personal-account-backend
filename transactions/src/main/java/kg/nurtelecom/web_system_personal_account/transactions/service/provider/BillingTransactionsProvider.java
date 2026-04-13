@@ -6,6 +6,7 @@ import kg.nurtelecom.web_system_personal_account.billing.payload.response.Billin
 import kg.nurtelecom.web_system_personal_account.billing.payload.response.BillingTransactionResponse;
 import kg.nurtelecom.web_system_personal_account.transactions.payload.response.PageResponse;
 import kg.nurtelecom.web_system_personal_account.transactions.payload.response.RecentTransactionsDto;
+import kg.nurtelecom.web_system_personal_account.transactions.payload.response.TransactionsSummary;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
@@ -52,6 +53,36 @@ public class BillingTransactionsProvider implements TransactionsProvider {
                 .toList();
 
         return new PageResponse<>(items, billingPage.totalElements(), billingPage.last());
+    }
+
+    @Override
+    public TransactionsSummary getTransactionTotals(UUID userId, LocalDate from, LocalDate to) {
+        String ban = authUserService.getBanByUserId(userId);
+
+        LocalDateTime effectiveTo = (to != null) ? to.atTime(LocalTime.MAX) : LocalDateTime.now();
+        LocalDateTime effectiveFrom = (from != null) ? from.atStartOfDay() : effectiveTo.minusDays(DAYS_BACK);
+
+        Pageable unpaged = org.springframework.data.domain.PageRequest.of(0, 100_000);
+        var billingPage = billingHttpClient.getTransactions(ban, effectiveFrom, effectiveTo, unpaged);
+
+        if (billingPage == null || billingPage.content() == null) {
+            return new TransactionsSummary(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
+        }
+
+        BigDecimal income = BigDecimal.ZERO;
+        BigDecimal expense = BigDecimal.ZERO;
+
+        for (var tx : billingPage.content()) {
+            BigDecimal rawAmount = tx.amount() != null ? tx.amount() : BigDecimal.ZERO;
+            BigDecimal amount = kg.nurtelecom.web_system_personal_account.billing.util.BillingMoneyUtils.toMajor(rawAmount);
+            if (amount.compareTo(BigDecimal.ZERO) >= 0) {
+                income = income.add(amount);
+            } else {
+                expense = expense.add(amount.abs());
+            }
+        }
+
+        return new TransactionsSummary(income, expense, income.subtract(expense));
     }
 
     public RecentTransactionsDto toDto(BillingTransactionResponse transactionResponse) {

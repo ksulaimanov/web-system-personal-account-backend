@@ -20,7 +20,6 @@ import kg.nurtelecom.web_system_personal_account.transactions.payload.response.T
 import kg.nurtelecom.web_system_personal_account.transactions.util.TransactionsPdfFormatUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -57,11 +56,9 @@ public class TransactionsPdfExportService {
             throw new IllegalArgumentException("from must be less than or equal to to");
         }
 
-        List<RecentTransactionsDto> transactions = transactionsService
-                .getTransactions(effectiveFrom, effectiveTo, pageable)
-                .items();
-
-        TransactionsSummary summary = computeSummary(transactions);
+        var pageResponse = transactionsService.getTransactions(effectiveFrom, effectiveTo, pageable);
+        List<RecentTransactionsDto> transactions = pageResponse.items();
+        TransactionsSummary summary = pageResponse.summary();
 
         try {
             PdfWriter writer = new PdfWriter(out);
@@ -90,20 +87,6 @@ public class TransactionsPdfExportService {
         return "transactions_" + from.format(fmt) + "_" + to.format(fmt) + ".pdf";
     }
 
-    private TransactionsSummary computeSummary(List<RecentTransactionsDto> transactions) {
-        BigDecimal income = BigDecimal.ZERO;
-        BigDecimal expense = BigDecimal.ZERO;
-
-        for (RecentTransactionsDto transaction : transactions) {
-            if (transaction.amount().compareTo(BigDecimal.ZERO) >= 0) {
-                income = income.add(transaction.amount());
-            } else {
-                expense = expense.add(transaction.amount().abs());
-            }
-        }
-
-        return new TransactionsSummary(expense, income, income.subtract(expense));
-    }
 
     private void addHeader(
             Document document,
@@ -170,8 +153,8 @@ public class TransactionsPdfExportService {
         cards.addCell(createSummaryCell(
                 "Итого",
                 "Итоговый баланс",
-                TransactionsPdfFormatUtils.formatSummaryTotal(summary.netBalance()),
-                summary.netBalance().compareTo(BigDecimal.ZERO) < 0 ? NEGATIVE : POSITIVE,
+                TransactionsPdfFormatUtils.formatSummaryTotal(summary.balance()),
+                summary.balance().compareTo(BigDecimal.ZERO) < 0 ? NEGATIVE : POSITIVE,
                 regularFont,
                 boldFont
         ));

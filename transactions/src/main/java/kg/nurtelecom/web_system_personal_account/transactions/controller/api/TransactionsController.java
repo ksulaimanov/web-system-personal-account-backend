@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import kg.nurtelecom.web_system_personal_account.transactions.payload.request.ProfileTransactionsRequest;
 import kg.nurtelecom.web_system_personal_account.transactions.payload.response.PageResponse;
 import kg.nurtelecom.web_system_personal_account.transactions.payload.response.RecentTransactionsDto;
+import kg.nurtelecom.web_system_personal_account.transactions.payload.response.TransactionsPageResponse;
 import kg.nurtelecom.web_system_personal_account.transactions.service.TransactionsPdfExportService;
 import kg.nurtelecom.web_system_personal_account.transactions.service.TransactionsService;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +30,7 @@ public class TransactionsController {
     private final TransactionsPdfExportService transactionsPdfExportService;
 
     @PostMapping
-    public ResponseEntity<PageResponse<RecentTransactionsDto>> getTransactions(
+    public ResponseEntity<TransactionsPageResponse> getTransactions(
             @RequestBody @Valid ProfileTransactionsRequest filter,
             @PageableDefault(size = 20) Pageable pageable
     ) {
@@ -37,7 +38,7 @@ public class TransactionsController {
         LocalDate from = transactionsService.parseToLocalDate(filter.startDate());
         LocalDate to = transactionsService.parseToLocalDate(filter.endDate());
 
-        PageResponse<RecentTransactionsDto> transactions = transactionsService.getTransactions(from, to, pageable);
+        TransactionsPageResponse transactions = transactionsService.getTransactions(from, to, pageable);
 
         return ResponseEntity.ok(transactions);
     }

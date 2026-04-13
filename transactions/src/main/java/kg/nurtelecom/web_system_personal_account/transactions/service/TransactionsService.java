@@ -7,6 +7,8 @@ import java.time.format.DateTimeParseException;
 import java.util.UUID;
 import kg.nurtelecom.web_system_personal_account.transactions.payload.response.PageResponse;
 import kg.nurtelecom.web_system_personal_account.transactions.payload.response.RecentTransactionsDto;
+import kg.nurtelecom.web_system_personal_account.transactions.payload.response.TransactionsPageResponse;
+import kg.nurtelecom.web_system_personal_account.transactions.payload.response.TransactionsSummary;
 import kg.nurtelecom.web_system_personal_account.transactions.service.provider.TransactionsProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -22,11 +24,14 @@ public class TransactionsService {
     private final TransactionsProvider transactionsProvider;
 
 
-    public PageResponse<RecentTransactionsDto> getTransactions(LocalDate from, LocalDate to, Pageable pageable) {
+    public TransactionsPageResponse getTransactions(LocalDate from, LocalDate to, Pageable pageable) {
 
         UUID userId = currentUserIdService.getCurrentUserId();
 
-        return transactionsProvider.getTransactions(userId, from, to, pageable);
+        PageResponse<RecentTransactionsDto> page = transactionsProvider.getTransactions(userId, from, to, pageable);
+        TransactionsSummary summary = transactionsProvider.getTransactionTotals(userId, from, to);
+
+        return new TransactionsPageResponse(page.items(), page.totalElements(), page.isLastPage(), summary);
     }
 
     public LocalDate parseToLocalDate(String datetime) {
